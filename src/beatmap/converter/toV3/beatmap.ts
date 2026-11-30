@@ -25,8 +25,8 @@ function tag(name: string): string[] {
  * ```
  *
  * **WARNING:** Custom data may be lost on conversion, as well as other incompatible attributes.
- * @throws If track transforms cannot be represented safely, or global rotation
- * constraints cannot preserve slider endpoints and shared custom-data aliases.
+ * @throws If track transforms cannot be represented safely, or different lanes
+ * at the same beat cannot be represented by one rotation timeline.
  */
 export function toV3Beatmap<T extends IWrapBeatmap>(
    data: T,

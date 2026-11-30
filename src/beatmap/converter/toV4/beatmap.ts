@@ -2,30 +2,7 @@ import { getLogger } from '../../../logger.ts';
 import type { IWrapBeatmap } from '../../schema/wrapper/types/beatmap.ts';
 import { toV3Beatmap } from '../toV3/beatmap.ts';
 import { legacyRotationLaneAt } from '../../schema/v4/_legacyRotation.ts';
-import { createRotationLaneLookup } from '../../helpers/rotation.ts';
-
-type RotationObject =
-   | IWrapBeatmap['difficulty']['arcs' | 'bombNotes' | 'chains' | 'colorNotes' | 'obstacles'][
-      number
-   ]
-   | IWrapBeatmap['lightshow']['waypoints'][number];
-
-function assignTimelineRotations(
-   objects: readonly RotationObject[],
-   laneAt: (beat: number) => number,
-   skipHoles: boolean,
-): void {
-   for (let i = 0; i < objects.length; i++) {
-      if (skipHoles && !(i in objects)) continue;
-      const object = objects[i];
-      object.laneRotation = laneAt(object.time);
-      if ('tailLaneRotation' in object) {
-         // The v3 game loader samples BeatToRotation independently for each endpoint.
-         object.tailLaneRotation = laneAt(object.tailTime);
-      }
-   }
-}
-
+import { assignTimelineRotations, createRotationLaneLookup } from '../../helpers/rotation.ts';
 
 function tag(name: string): string[] {
    return ['convert', 'toV4Beatmap', name];

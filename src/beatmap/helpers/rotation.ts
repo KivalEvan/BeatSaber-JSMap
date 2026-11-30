@@ -4,7 +4,7 @@ import type {
    IWrapGridObject,
    IWrapRotationEvent,
 } from '../schema/wrapper/types/mod.ts';
-import { assertLegacyRotationOnly } from '../schema/v4/_legacyRotation.ts';
+import { prepareV4Rotation } from './_rotation.ts';
 
 /** Creates a mapper function that derives lane rotation properties from grid objects based on legacy rotation events. */
 export function createRotationLaneLookup<T extends IWrapRotationEvent>(
@@ -53,70 +53,9 @@ export function assignTimelineRotations<T extends IWrapGridObject | IWrapBaseSli
    }
 }
 
-function sameLane(a: number, b: number): boolean {
-   return a === b || (a - b) % 360 === 0;
-}
-
 /** Backports lane rotation object properties to a global timeline of rotation events. */
 export function convertV4Rotation<T extends IWrapBeatmap>(
    bm: T,
 ): void {
-   if (bm.difficulty.rotationEvents.length) {
-      assertLegacyRotationOnly(bm);
-      return;
-   }
-
-   const objects = [
-      bm.difficulty.arcs,
-      bm.difficulty.bombNotes,
-      bm.difficulty.chains,
-      bm.difficulty.colorNotes,
-      bm.difficulty.obstacles,
-      bm.lightshow.waypoints,
-   ].flat();
-   const samples: { time: number; laneRotation: number }[] = [];
-   for (let i = 0; i < objects.length; i++) {
-      const obj = objects[i];
-      samples.push(obj);
-      if ('tailLaneRotation' in obj) {
-         samples.push({ time: obj.tailTime, laneRotation: obj.tailLaneRotation });
-      }
-   }
-   samples.sort((a, b) => a.time - b.time);
-
-   const lanes: Record<number, number> = {};
-   for (let i = 0; i < samples.length; i++) {
-      const { time, laneRotation } = samples[i];
-      if (!(time in lanes)) {
-         lanes[time] = laneRotation;
-      } else if (!sameLane(lanes[time], laneRotation)) {
-         throw new Error(
-            `Cannot convert conflicting rotation constraints at beat ${time}: ` +
-               `lanes ${lanes[time]} and ${laneRotation} require different global rotations.`,
-         );
-      }
-   }
-
-   if (samples.length) {
-      bm.difficulty.rotationEvents = [];
-      let currentRotation = 0;
-      for (let i = 0; i < samples.length; i++) {
-         const { time } = samples[i];
-         const laneRotation = lanes[time];
-         const difference = laneRotation - currentRotation;
-         if (difference === 0) continue;
-         currentRotation = laneRotation;
-         bm.difficulty.rotationEvents.push({
-            time,
-            rotation: difference,
-            executionTime: 0,
-            customData: {},
-         });
-      }
-   }
-   for (let i = 0; i < objects.length; i++) {
-      const obj = objects[i];
-      obj.laneRotation = 0;
-      if ('tailLaneRotation' in obj) obj.tailLaneRotation = 0;
-   }
+   prepareV4Rotation(bm)?.();
 }

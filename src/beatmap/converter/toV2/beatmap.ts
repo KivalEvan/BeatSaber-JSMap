@@ -11,7 +11,7 @@ import eventToV2 from '../customData/eventToV2.ts';
 import objectToV2 from '../customData/objectToV2.ts';
 import { renameCustomDataKey } from '../customData/_helpers.ts';
 import { trackAnimationToV2 } from '../customData/trackAnimation.ts';
-import { convertV4Rotation } from '../../helpers/rotation.ts';
+import { prepareV4Rotation } from '../../helpers/_rotation.ts';
 
 function tag(name: string): string[] {
    return ['convert', 'toV2Beatmap', name];
@@ -24,8 +24,8 @@ function tag(name: string): string[] {
  * ```
  *
  * **WARNING:** Chain and other new stuff will be gone!
- * @throws If track transforms cannot be represented safely, or global rotation
- * constraints cannot preserve slider endpoints and shared custom-data aliases.
+ * @throws If track transforms cannot be represented safely, or different lanes
+ * at the same beat cannot be represented by one rotation timeline.
  */
 export function toV2Beatmap<T extends IWrapBeatmap>(
    data: T,
@@ -47,11 +47,18 @@ export function toV2Beatmap<T extends IWrapBeatmap>(
          data.version = 2;
          fromV3(data);
          break;
-      case 4:
+      case 4: {
+         const { fakeBombNotes, fakeColorNotes, fakeObstacles } = data.difficulty.customData;
+         const applyRotation = prepareV4Rotation(data, {
+            bombNotes: fakeBombNotes?.map((obj) => obj.b ?? 0),
+            colorNotes: fakeColorNotes?.map((obj) => obj.b ?? 0),
+            obstacles: fakeObstacles?.map((obj) => obj.b ?? 0),
+         });
          data.version = 2;
          fromV3(data); // because they're the same anyway
-         fromV4(data);
+         applyRotation?.();
          break;
+      }
       default:
          logger?.tWarn(
             tag('main'),
@@ -347,8 +354,4 @@ function fromV3<T extends IWrapBeatmap>(bm: T) {
          continue;
       }
    }
-}
-
-function fromV4<T extends IWrapBeatmap>(bm: T) {
-   convertV4Rotation(bm);
 }

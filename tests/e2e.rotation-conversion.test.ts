@@ -16,7 +16,7 @@ import {
    toV4Beatmap,
    type v3,
    type v4,
-   type wrapper,
+   wrapper,
 } from './deps.ts';
 import {
    assertFixtureJson,
@@ -106,8 +106,8 @@ function orientationView(beatmap: wrapper.IWrapBeatmap): wrapper.IWrapBeatmap {
             // remains absolute and applies to both endpoints instead.
             object.tailLaneRotation = angle(override ?? tail);
          }
-         // A supported yaw may remain mod data or become a native lane. Compare
-         // its effective angle above, and protect every OTHER custom-data field.
+         // Compare the effective angle separately from the mod metadata that
+         // supplied it. Tests for authored overrides also check the raw data.
          delete object.customData.worldRotation;
          if (beatmap.version === 2) delete object.customData._rotation;
       }
@@ -117,7 +117,7 @@ function orientationView(beatmap: wrapper.IWrapBeatmap): wrapper.IWrapBeatmap {
    return view;
 }
 
-Deno.test('E2E rotation: modified Phoenix scalar/vector overrides beat vanilla events, including between slider endpoints', async (t) => {
+Deno.test('E2E rotation: modified Phoenix keeps scalar and vector overrides separate from vanilla lanes', async (t) => {
    const source = fixture<v3.IDifficulty>('The Phoenix/Expert360Degree.dat');
    const overrides: (number | [number, number, number])[] = [
       0,
@@ -179,14 +179,30 @@ Deno.test('E2E rotation: modified Phoenix scalar/vector overrides beat vanilla e
       const objects = spawnGroups(transferred).flatMap(([, objects]) => [...objects]);
       const customData = objects.map((object) => object.customData);
       assert(customData[0] === transferredSource.colorNotes![0].customData);
+      const timeline = transferred.difficulty.rotationEvents;
       toV4Beatmap(transferred);
       objects.forEach((object, i) => assert(object.customData === customData[i]));
-      assertEquals(transferredSource.colorNotes![0].customData!.worldRotation, undefined);
-      assertEquals(transferredSource.colorNotes![1].customData!.worldRotation, [0, 90, 0]);
+      for (const [key, group] of spawnGroups(transferred)) {
+         group.forEach((object, i) => {
+            const override = key === 'waypoints' || (key === 'colorNotes' && i === group.length - 1)
+               ? undefined
+               : overrides[i % overrides.length];
+            assertEquals(object.customData.worldRotation, override);
+            assertEquals(object.laneRotation, Math.round(rotationAt(timeline, object.time) % 360));
+            if ('tailLaneRotation' in object) {
+               assertEquals(
+                  object.tailLaneRotation,
+                  Math.round(rotationAt(timeline, object.tailTime) % 360),
+               );
+            }
+         });
+      }
+      assertEquals(onSave.beatmap.difficulty.colorNotes[0].customData.worldRotation, 0);
+      assertEquals(onSave.beatmap.difficulty.colorNotes[1].customData.worldRotation, [0, 90, 0]);
       assertEquals(JSON.stringify(source), original);
       assertFixtureJson(orientationView(transferred), expected, 'Transferred v3 to v4');
    });
-   await t.step('v3 fallback does not replace vector overrides with the vanilla lane', () => {
+   await t.step('v3 backport retains authored overrides', () => {
       assertFixtureJson(
          orientationView(loadDifficulty(returned, 3, { forceConvert: false })),
          expected,
@@ -395,205 +411,82 @@ for (const conflict of ['tail/tail', 'head/tail'] as const) {
          const before = json(loaded);
          const error = assertThrows(() => saveDifficulty(loaded, target), Error);
          assert(/rotat|lane|tail|endpoint/i.test(error.message), 'Actionable rotation error');
-         // v2 sets its version before its existing mod pass. The rotation
-         // planner itself must reject without changing any payload fields.
-         assertFixtureJson({ ...loaded, version: 4 }, before, 'No partial rotation mutation');
+         assertFixtureJson(loaded, before, 'No partial rotation mutation');
          assertEquals(JSON.stringify(source), original);
       }
    });
 }
 
-function conflictingEndpointSource(): v4.IDifficulty {
-   const source = endpointV4Source();
-   source.colorNotesData!.push(
-      { x: 0, y: 0, c: 1, d: 1, customData: { probe: ['zero', false] } },
-      { x: 1, y: 0, c: 1, d: 1, customData: { probe: ['sixty', 0] } },
-      { x: 2, y: 0, c: 1, d: 1, customData: { worldRotation: 0, probe: ['scalar'] } },
-      { x: 3, y: 0, c: 1, d: 1, customData: { worldRotation: [0, -90, 0], probe: ['vector'] } },
-   );
-   source.colorNotes = [
-      { b: 2, r: 0, i: 2 },
-      { b: 1.5, r: 60, i: 3 },
-      { b: 2, r: 90, i: 4 },
-      { b: 2, r: 90, i: 5 },
-   ];
-   source.bombNotes = [{ b: 2, r: -30, i: 0 }];
-   source.bombNotesData = [{ x: 0, y: 1, customData: { probe: ['bomb'] } }];
-   source.obstacles = [{ b: 2, r: 0, i: 0 }];
-   source.obstaclesData = [{ x: 0, y: 0, w: 1, h: 3, d: 0.25, customData: { probe: ['wall'] } }];
-   source.arcs = [
-      { hb: 1, tb: 2, hr: 15, tr: 45, hi: 0, ti: 1, ai: 0 },
-      { hb: 2, tb: 3, hr: 405, tr: 90, hi: 0, ti: 1, ai: 1 },
-      { hb: 1.25, tb: 2, hr: 0, tr: 360, hi: 0, ti: 1, ai: 2 },
-      { hb: 1, tb: 2, hr: -75, tr: 120, hi: 0, ti: 1, ai: 3 },
-   ];
-   source.arcsData = [0, 1, 2, 3].map((i) => ({
-      m: 1,
-      tm: 0.5,
-      a: 1,
-      customData: { probe: ['arc', i], ...(i === 3 ? { worldRotation: [0, -45, 0] } : {}) },
-   }));
-   source.chains = [
-      { hb: 1.5, tb: 2, hr: 30, tr: 45, i: 0, ci: 0 },
-      { hb: 1.75, tb: 2, hr: -360, tr: 0, i: 0, ci: 1 },
-   ];
-   source.chainsData = [0, 1].map((i) => ({
-      tx: 2,
-      ty: 0,
-      c: 3,
-      s: 0.75,
-      customData: { probe: ['chain', i] },
-   }));
-   return source;
-}
-
-for (const target of [2, 3] as const) {
-   for (const customDataOwnership of ['copy', 'transfer'] as const) {
-      Deno.test(`E2E rotation: v${target} plans unequal endpoints before optional overrides (${customDataOwnership})`, () => {
-         const source = conflictingEndpointSource();
-         const lightshow = legacyLightshow();
-         // Diagnostic data: keep all lighting, but use a version-neutral custom
-         // field so this check isolates rotation rather than Chroma renaming.
-         lightshow.basicEventsData![0].customData = { probe: [1, 0.5, 0] };
-         for (const waypoint of lightshow.waypoints!) waypoint.r = 75;
-         const original = JSON.stringify([source, lightshow]);
-         const loaded = loadDifficulty(source, 4, { customDataOwnership, forceConvert: false });
-         loaded.lightshow = loadLightshow(lightshow, 4, { customDataOwnership }).lightshow;
-         const expected = orientationView(loaded);
-         const objects = spawnGroups(loaded).flatMap(([, objects]) => [...objects]);
-         const dataRefs = objects.map((obj) => obj.customData);
-         const vector = loaded.difficulty.colorNotes[3].customData.worldRotation;
-         const convert = target === 2 ? toV2Beatmap : toV3Beatmap;
-         assert(convert(loaded) === loaded);
-         assertFixtureJson(orientationView(loaded), expected, 'Every endpoint and shared field');
-         const key = target === 2 ? '_rotation' : 'worldRotation';
-         assertEquals(loaded.difficulty.colorNotes[0].customData[key], 0);
-         assertEquals(loaded.difficulty.colorNotes[1].customData[key], 60);
-         assertEquals(loaded.difficulty.colorNotes[2].customData[key], 0);
-         assert(loaded.difficulty.colorNotes[3].customData[key] === vector);
-         assertEquals(loaded.difficulty.arcs[0].customData[key], undefined);
-         assertEquals(loaded.difficulty.arcs[1].customData[key], undefined);
-         assertEquals(loaded.difficulty.arcs[2].customData[key], 0);
-         assertEquals(rotationAt(loaded.difficulty.rotationEvents, 2), 45);
-         if (target === 3) {
-            objects.forEach((obj, i) => assert(obj.customData === dataRefs[i]));
-            const reloaded = loadDifficulty(json(saveDifficulty(loaded, 3)), 3, {
-               forceConvert: false,
-            });
-            assertFixtureJson(orientationView(reloaded), expected, 'Serialized v3 reload');
-            assertFixtureJson(orientationView(saveV4(reloaded).beatmap), expected, 'v4 return');
-         }
-         if (customDataOwnership === 'copy') {
-            assertEquals(JSON.stringify([source, lightshow]), original);
-         } else if (target === 3) {
-            assert(
-               loaded.difficulty.colorNotes[0].customData === source.colorNotesData![2].customData,
-            );
-            assertEquals(source.colorNotesData![2].customData!.worldRotation, 0);
-         }
-         if (target === 3) {
-            // Return without a JSON reload breaking the transferred waypoint
-            // alias. Both records must consume the same scalar override.
-            toV4Beatmap(loaded);
-            assertFixtureJson(
-               orientationView(loaded),
-               expected,
-               'Direct return retains shared override',
-            );
-            objects.forEach((obj, i) => assert(obj.customData === dataRefs[i]));
-         }
+for (const [target, convert] of [[2, toV2Beatmap], [3, toV3Beatmap]] as const) {
+   Deno.test(`E2E rotation: v${target} rejects conflicting endpoint lanes without changing shared data`, () => {
+      const source = endpointV4Source();
+      source.colorNotes = [{ b: 2.5, r: 0, i: 0 }, { b: 3, r: 90, i: 0 }];
+      source.colorNotesData![0].customData = { track: 'keep', worldRotation: 0 };
+      const loaded = loadDifficulty(source, 4, {
+         customDataOwnership: 'transfer',
+         forceConvert: false,
       });
-   }
+      const before = json(loaded);
+      const original = json(source);
+      const [first, second] = loaded.difficulty.colorNotes;
+      const shared = first.customData;
+      assert(shared === second.customData);
+
+      assertThrows(() => convert(loaded), Error, 'conflicting rotation constraints at beat 2.5');
+      assertFixtureJson(loaded, before, 'Failed conversion must not write anything');
+      assertEquals(source, original);
+      assert(first.customData === shared && second.customData === shared);
+
+      // A compatible native lane can share the same mod metadata without it
+      // taking precedence over either note or the slider tail.
+      first.laneRotation = 45;
+      const expected = orientationView(loaded);
+      convert(loaded);
+      assertEquals(rotationAt(loaded.difficulty.rotationEvents, 2.5), 45);
+      assertEquals(rotationAt(loaded.difficulty.rotationEvents, 3), 90);
+      if (target === 3) assert(first.customData === shared && second.customData === shared);
+      assertEquals(first.customData[target === 2 ? '_rotation' : 'worldRotation'], 0);
+      if (target === 3) assertFixtureJson(orientationView(loaded), expected, 'Shared fields');
+   });
 }
 
-Deno.test('E2E rotation: modified Angel Voices uses per-object overrides around unequal arc endpoints', () => {
-   const source = fixture<v4.IDifficulty>('Angel Voices/ExpertPlusStandard.dat');
-   const lightshow = fixture<v4.ILightshow>('Angel Voices/ExpertPlusStandard.lightshow.dat');
-   assertExists(source.arcs);
-   assert(source.arcs.length > 0);
-   source.arcs[0].hr = 15;
-   source.arcs[0].tr = 30;
-   const original = JSON.stringify([source, lightshow]);
-   const expected = orientationView(loadV4(source, lightshow));
-   const loaded = loadV4(source, lightshow);
-   toV3Beatmap(loaded);
-   assertFixtureJson(orientationView(loaded), expected, 'Every in-memory field, including v4 NJS');
-   // NJS events have no v3 JSON representation. Verify them above, then compare
-   // every shared field through the actual v3 serialization boundary.
-   const shared = json(expected);
-   shared.difficulty.njsEvents = [];
-   for (const group of shared.lightshow.lightColorEventBoxGroups) {
-      for (const box of group.boxes) {
-         for (const event of box.events) {
-            // v3's EXTEND transition does not carry a separate easing value.
-            if (event.previous) event.easing = -1;
-            else assert([-1, 0].includes(event.easing), 'Non-extend easing is v3-representable');
-         }
-      }
-   }
-   const intermediate = loadDifficulty(json(saveDifficulty(loaded, 3)), 3, { forceConvert: false });
-   assertFixtureJson(
-      orientationView(intermediate),
-      shared,
-      'All original shared fields through v3',
-   );
-   assertFixtureJson(
-      orientationView(saveV4(intermediate).beatmap),
-      shared,
-      'All shared fields return',
-   );
-   assertEquals(JSON.stringify([source, lightshow]), original);
-});
-
-Deno.test('E2E rotation: shared custom-data aliases constrain fallback without destructive writes', () => {
-   const source = conflictingEndpointSource();
-   source.colorNotes = [{ b: 2, r: 0, i: 2 }, { b: 3, r: 90, i: 2 }];
-   const loaded = loadDifficulty(source, 4, {
-      customDataOwnership: 'transfer',
-      forceConvert: false,
+Deno.test('E2E rotation: v2 plans the zero lanes of reinserted fake objects before writing', () => {
+   const beatmap = wrapper.createBeatmap({
+      version: 4,
+      difficulty: {
+         colorNotes: [{ time: 1, laneRotation: 45, customData: { track: ' keep ' } }],
+         customData: { fakeColorNotes: [{ b: 1, customData: { track: ' fake ' } }] },
+      },
    });
-   assert(
-      loaded.difficulty.colorNotes[0].customData === loaded.difficulty.colorNotes[1].customData,
-   );
-   const before = JSON.stringify(loaded);
-   const original = JSON.stringify(source);
-   assertThrows(() => toV3Beatmap(loaded), Error, 'shared custom data');
+   const before = json(beatmap);
+   const notes = beatmap.difficulty.colorNotes;
+   const first = notes[0];
+   assertThrows(() => toV2Beatmap(beatmap), Error, 'conflicting rotation constraints at beat 1');
+   assertFixtureJson(beatmap, before, 'Failed planning preserves both real and fake records');
+
+   beatmap.difficulty.customData.fakeColorNotes![0].b = 2;
+   assert(toV2Beatmap(beatmap) === beatmap);
+   assert(beatmap.difficulty.colorNotes === notes && notes[0] === first);
+   assertEquals(beatmap.version, 2);
+   assertEquals(notes.map(({ time, laneRotation }) => [time, laneRotation]), [[1, 0], [2, 0]]);
+   assertEquals(notes[1].customData._track, ' fake ');
+   assertEquals(notes[1].customData._fake, true);
    assertEquals(
-      JSON.stringify(loaded),
-      before,
-      'Reject before changing lanes, custom data or version',
+      beatmap.difficulty.rotationEvents.map(({ time, rotation }) => [time, rotation]),
+      [[1, 45], [2, -45]],
    );
-   assertEquals(JSON.stringify(source), original);
-
-   // The same alias group is representable when its first note is not at a
-   // competing required endpoint. Its two different lanes must use events,
-   // rather than an override that would change both aliased records.
-   source.colorNotes[0].b = 1.875;
-   const possible = loadDifficulty(source, 4, {
-      customDataOwnership: 'transfer',
-      forceConvert: false,
-   });
-   const expected = orientationView(possible);
-   const data = possible.difficulty.colorNotes[0].customData;
-   toV3Beatmap(possible);
-   assert(possible.difficulty.colorNotes[0].customData === data);
-   assert(possible.difficulty.colorNotes[1].customData === data);
-   assertEquals(data.worldRotation, undefined);
-   assertFixtureJson(orientationView(possible), expected, 'Representable shared metadata');
 });
 
-Deno.test('E2E rotation: conflicting arcs and waypoints survive v4 → v2 → v4', () => {
-   const source = conflictingEndpointSource();
+Deno.test('E2E rotation: representable arcs and authored waypoint overrides survive v4 → v2 → v4', () => {
+   const source = endpointV4Source();
    const lightshow = legacyLightshow();
-   lightshow.basicEventsData![0].customData = { probe: [1, 0.5, 0] };
-   for (const waypoint of lightshow.waypoints!) waypoint.r = 75;
-   // v2 has no chain representation. This diagnostic exercises every shared
-   // v2/v4 object kind without attributing that separate format loss to lanes.
    source.chains = [];
    source.chainsData = [];
-   // Keep this rotation comparison in native v2 dimensions, not ME's packed encoding.
-   source.obstaclesData![0].h = 5;
-   source.colorNotes!.sort((a, b) => (a.b ?? 0) - (b.b ?? 0));
+   source.colorNotes = [{ b: 1, r: 15, i: 0 }, { b: 2.5, r: 45, i: 1 }];
+   source.colorNotesData![0].customData = { worldRotation: 0 };
+   lightshow.basicEventsData![0].customData = { probe: [1, 0.5, 0] };
+   lightshow.waypoints![1].r = 45;
+   lightshow.waypointsData![0].customData!.worldRotation = -30;
    const original = JSON.stringify([source, lightshow]);
    const loaded = loadV4(source, lightshow);
    // v2 only has normal basic lighting, not the later compatibility toggle.
@@ -601,16 +494,19 @@ Deno.test('E2E rotation: conflicting arcs and waypoints survive v4 → v2 → v4
    const expected = orientationView(loaded);
    const saved = json(saveDifficulty(loaded, 2));
    const returned = loadDifficulty(saved, 2, { forceConvert: false });
+   assertEquals(returned.difficulty.colorNotes[0].customData._rotation, 0);
+   assertEquals(returned.difficulty.colorNotes[1].customData._rotation, undefined);
+   assertEquals(returned.lightshow.waypoints[1].customData._rotation, -30);
+   assertEquals(rotationAt(returned.difficulty.rotationEvents, 2.5), 45);
    assertFixtureJson(
       orientationView(returned),
       expected,
       'Every v2 JSON endpoint and shared field',
    );
-   assertFixtureJson(
-      orientationView(saveV4(returned).beatmap),
-      expected,
-      'Every arc and waypoint override returns through v4 JSON',
-   );
+   const roundTrip = saveV4(returned).beatmap;
+   assertEquals(roundTrip.lightshow.waypoints[1].laneRotation, 45);
+   assertEquals(roundTrip.lightshow.waypoints[1].customData.worldRotation, -30);
+   assertFixtureJson(orientationView(roundTrip), expected, 'Every shared field returns through v4');
    assertEquals(JSON.stringify([source, lightshow]), original);
 });
 

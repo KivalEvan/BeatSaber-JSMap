@@ -2,6 +2,7 @@ import {
    assert,
    assertEquals,
    assertExists,
+   assertThrows,
    loadDifficulty,
    loadLightshow,
    saveDifficulty,
@@ -426,7 +427,7 @@ Deno.test('E2E conversion: interleaved integer/fractional spawn beats retain chr
    }
 });
 
-Deno.test('E2E conversion: modified Angel Voices retains conflicting same-beat lanes via mod data', () => {
+Deno.test('E2E conversion: modified Angel Voices rejects conflicting same-beat lanes', () => {
    const source = readFixture<v4.IDifficulty>('Angel Voices/ExpertPlusStandard.dat');
    const lightshow = readFixture<v4.ILightshow>('Angel Voices/ExpertPlusStandard.lightshow.dat');
    const angles = [0, 15, -30, 45];
@@ -449,32 +450,9 @@ Deno.test('E2E conversion: modified Angel Voices retains conflicting same-beat l
    lightshow.waypointsData = [{ x: 1, y: 2, d: 3 }];
    addCustomData(lightshow.waypointsData[0], 'waypoint');
    const original = JSON.stringify([source, lightshow]);
-   const intermediate = throughJson(saveDifficulty(loadV4(source, lightshow), 3));
-   assertEquals(
-      intermediate.rotationEvents,
-      [],
-      'One vanilla timeline cannot express conflicting lanes',
-   );
-   for (
-      const [v4Key, v3Key] of [
-         ['colorNotes', 'colorNotes'],
-         ['bombNotes', 'bombNotes'],
-         ['obstacles', 'obstacles'],
-         ['arcs', 'sliders'],
-         ['chains', 'burstSliders'],
-      ] as const
-   ) {
-      const expected = source[v4Key]!;
-      const actual = intermediate[v3Key]!;
-      assertEquals(actual.length, expected.length);
-      expected.forEach((object, i) => {
-         const rotation = 'hr' in object ? object.hr : 'r' in object ? object.r : 0;
-         assertEquals(actual[i].customData?.worldRotation ?? 0, rotation ?? 0, `${v3Key}[${i}]`);
-      });
-   }
-   assertEquals(intermediate.waypoints?.[0].customData?.worldRotation, 90);
-   const returned = saveV4(loadDifficulty(intermediate, 3));
-   assertV4DifficultyFidelity(returned.difficulty, v4DifficultyThroughV3(source));
-   assertV4LightshowFidelity(returned.lightshow, v4LightshowThroughV3(lightshow));
+   const loaded = loadV4(source, lightshow);
+   const before = throughJson(loaded);
+   assertThrows(() => saveDifficulty(loaded, 3), Error, 'conflicting rotation constraints');
+   assertFixtureJson(loaded, before, 'Rejected save preserves the wrapper');
    assertEquals(JSON.stringify([source, lightshow]), original);
 });

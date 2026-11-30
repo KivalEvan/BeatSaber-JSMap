@@ -210,7 +210,7 @@ for (const tup of schemaList) {
                _type: 14,
                _value: 1360,
                _floatValue: 0,
-               _customData: { test: true, _rotation: 0 },
+               _customData: { test: true },
             });
             break;
          case 'V1 Rotation Event':
@@ -222,3 +222,15 @@ for (const tup of schemaList) {
       }
    });
 }
+
+Deno.test('V2 rotation events keep an authored override separate from the encoded rotation', () => {
+   const event = deserializeV2RotationEvent({
+      _time: 1,
+      _type: 15,
+      _value: 6,
+      _customData: { _rotation: 20 },
+   });
+   assertEquals(event.rotation, 45);
+   assertEquals(event.customData._rotation, 20);
+   assertEquals(serializeV2RotationEvent(event)._customData, { _rotation: 20 });
+});

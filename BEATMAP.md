@@ -218,15 +218,14 @@ For this legacy cleanup, execution time comes from `spawnRotationsData.t`, not t
 precedence is defined. The game ignores the legacy tables. Current-v4 conversion preserves existing
 endpoint lanes and NJS events.
 
-v4 → v2/v3 conversion preserves existing absolute rotation overrides. It assigns unequal slider
-endpoints to the global timeline. Conflicting notes and equal-ended sliders use per-object
-overrides, including zero when the timeline is nonzero. Full-turn differences represent the same
-orientation. Arc and waypoint overrides retain the correct field name through v2 round trips.
+v4 → v2/v3 conversion builds one global rotation timeline from native object lanes. Slider heads and
+tails use their own beats, and lanes that differ by a full turn are equivalent. If objects or slider
+endpoints need different rotations at the same beat, conversion rejects them before changing the
+wrapper. It does not generate mod overrides to resolve the conflict.
 
-Conversion rejects competing required endpoint angles or shared metadata that cannot hold different
-per-object overrides. It does not split shared custom-data references or silently change a tail. In
-v2 conversion, the existing mod-data conversion runs before rotation validation. A failed call does
-not guarantee rollback of the entire wrapper.
+Authored mod overrides stay in custom data and do not set the vanilla lane or rotation event value.
+The v2 event serializer still uses extended \`_value\` encodings for angles outside the fixed event
+table. These encodings are not vanilla v2 rotation values.
 
 Downgrading arbitrary note angles uses Noodle Extensions or Mapping Extensions syntax. The caller
 must add the required mod to Info metadata. Difficulty conversion does not receive the Info file.
