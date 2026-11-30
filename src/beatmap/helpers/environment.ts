@@ -66,7 +66,8 @@ export function isV3Environment(
       environment === 'ColdplayEnvironment' ||
       environment === 'ProdigyEnvironment' ||
       environment === 'HipHopMixtape2Environment' ||
-      environment === 'Halloween2026Environment'
+      environment === 'Halloween2026Environment' ||
+      environment === 'PrismEnvironment'
    );
 }
 /** Check if environment is 360 environment. */

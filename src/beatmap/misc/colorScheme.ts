@@ -56,6 +56,7 @@ export const EnvironmentSchemeName: {
    ProdigyEnvironment: 'Prodigy',
    HipHopMixtape2Environment: 'Hip Hop Mixtape 2',
    Halloween2026Environment: 'Ghastly',
+   PrismEnvironment: 'Prism',
    MultiplayerEnvironment: 'Origins',
 } as const;
 
@@ -500,6 +501,17 @@ export const ColorScheme: {
          g: 0.930886626,
          b: 0.860804558,
       },
+   },
+   Prism: {
+      _colorLeft: { r: 0.80392158, g: 0.129411772, b: 0.376470596 },
+      _colorRight: { r: 0.643137276, g: 0.580392182, b: 0.760784328 },
+      _obstacleColor: { r: 0.392156869, g: 0, b: 0.796078444 },
+      _envColorLeft: { r: 0.674509823, g: 0.137254909, b: 0.321568638 },
+      _envColorRight: { r: 0.329411775, g: 0.709803939, b: 0.388235301 },
+      _envColorWhite: { r: 0.725490212, g: 0.725490212, b: 0.725490212 },
+      _envColorLeftBoost: { r: 0.53725493, g: 0.149019614, b: 0.580392182 },
+      _envColorRightBoost: { r: 0.007843138, g: 0.254901975, b: 0.580392182 },
+      _envColorWhiteBoost: { r: 0.725490212, g: 0.725490212, b: 0.725490212 },
    },
 } as const;
 

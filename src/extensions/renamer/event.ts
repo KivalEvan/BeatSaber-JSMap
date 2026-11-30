@@ -339,6 +339,11 @@ export const environmentTypeMap: {
       6: 'Ambient',
       7: 'Chevron',
    },
+   PrismEnvironment: {
+      4: 'Players Place',
+      5: 'Boost Colors',
+      6: 'Ambient',
+   },
    GlassDesertEnvironment: {},
    MultiplayerEnvironment: {},
 };

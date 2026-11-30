@@ -1183,6 +1183,7 @@ export const LightIDList: {
    ProdigyEnvironment: {},
    HipHopMixtape2Environment: {},
    Halloween2026Environment: {},
+   PrismEnvironment: {},
    GlassDesertEnvironment: {
       '0': [1, 2, 3, 4, 5, 6],
       '1': [1, 2, 3, 4, 5, 6, 7, 8],

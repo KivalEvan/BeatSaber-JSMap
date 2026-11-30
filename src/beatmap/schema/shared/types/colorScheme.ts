@@ -46,5 +46,6 @@ export const ColorSchemeName = [
    'Prodigy',
    'Hip Hop Mixtape 2',
    'Ghastly',
+   'Prism',
 ] as const;
 export type ColorSchemeName = Member<typeof ColorSchemeName>;
