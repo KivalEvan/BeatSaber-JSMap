@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.1.5 [2026-11-30]
+
+```diff
++ Added the Prism environment, color scheme, and lighting tracks
++ Exposed helpers for converting between rotation events and object lanes
+* Kept authored mod rotation overrides separate from vanilla rotations
+* Rejected incompatible same-beat lane rotations without partially converting the map
+```
+
 ## 3.1.4 [2026-10-23]
 
 ```diff
