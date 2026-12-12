@@ -4,7 +4,7 @@ import { entity, field, mask } from '../src/beatmap/schema/helpers.ts';
 import * as v4 from '../src/beatmap/schema/v4/declaration/mod.ts';
 import type { ISchemaDeclaration } from '../src/beatmap/schema/shared/types/schema.ts';
 import type { Version } from '../src/beatmap/schema/shared/types/version.ts';
-import { assertEquals, schemaCheck } from './deps.ts';
+import { assertEquals, assertThrows, schemaCheck } from './deps.ts';
 
 function boolean(): StandardSchemaV1 {
    return {
@@ -134,6 +134,71 @@ Deno.test('schemaCheck', async (ctx) => {
       );
       assertEquals(issues.length, 1);
    });
+});
+
+Deno.test('schemaCheck enforces fatal issues beyond the reporting limit', () => {
+   const difficulty = {
+      version: '4.0.0',
+      colorNotes: Array.from({ length: 100 }, () => ({ i: 0.5 })),
+      colorNotesData: [{ x: 'invalid' }],
+   };
+
+   assertEquals(schemaCheck(difficulty, v4.DifficultySchema, 'difficulty').length, 100);
+   assertThrows(
+      () =>
+         schemaCheck(difficulty, v4.DifficultySchema, 'difficulty', undefined, { wrongType: true }),
+      Error,
+      'colorNotesData[0].x',
+   );
+});
+
+Deno.test('schemaCheck rejects asynchronous Standard Schema validators', () => {
+   const schema: StandardSchemaV1 = {
+      '~standard': {
+         version: 1,
+         vendor: 'custom',
+         validate: () => Promise.resolve({ issues: [{ message: 'Invalid value' }] }),
+      },
+   };
+
+   assertThrows(() => schemaCheck({}, schema, 'sample'), TypeError, 'synchronous validator');
+});
+
+Deno.test('schemaCheck returns issues from nested legacy declarations', () => {
+   const schema = {
+      metadata: { type: 'object', check: { title: { type: 'string' } } },
+      notes: { type: 'array', check: { beat: { type: 'number' } } },
+   } satisfies Record<string, ISchemaDeclaration>;
+
+   const issues = schemaCheck({ metadata: {}, notes: [{}, { beat: 1 }] }, schema, 'map');
+   assertEquals(issues.map((issue) => issue.message), [
+      'Missing title in object map.metadata!',
+      'Missing beat in object map.notes[0]!',
+   ]);
+});
+
+Deno.test('schemaCheck applies numeric policies to legacy array elements', () => {
+   const schema = {
+      ids: { type: 'number', array: true, int: true, unsigned: true },
+   } satisfies Record<string, ISchemaDeclaration>;
+   const data = { ids: [0, NaN, 1.5, -1] };
+   const policies = [
+      ['nullish', 'map.ids[1] is NaN!'],
+      ['notInt', 'map.ids[2] cannot be float!'],
+      ['notUnsigned', 'map.ids[3] cannot be negative!'],
+   ] as const;
+
+   assertEquals(
+      schemaCheck(data, schema, 'map').map((issue) => issue.message),
+      policies.map(([, message]) => message),
+   );
+   for (const [policy, message] of policies) {
+      assertThrows(
+         () => schemaCheck(data, schema, 'map', undefined, { [policy]: true }),
+         Error,
+         message,
+      );
+   }
 });
 
 Deno.test('entity serialization tests', async (ctx) => {

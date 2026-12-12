@@ -140,8 +140,39 @@ function isStandardSchema<T extends StandardSchemaV1>(
    return '~standard' in schema;
 }
 
+function checkLegacyNumber(
+   value: number,
+   declaration: Extract<ISchemaDeclaration, { type: 'number' }>,
+   field: string,
+   throwOn: Partial<ISchemaCheckOptions['throwOn']>,
+   errors: StandardSchemaV1.Issue[],
+): void {
+   let category: ThrowCategory;
+   let reason: string;
+   if (Number.isNaN(value)) {
+      category = 'nullish';
+      reason = 'is NaN';
+   } else if (declaration.int && value % 1 !== 0) {
+      category = 'notInt';
+      reason = 'cannot be float';
+   } else if (declaration.unsigned && value < 0) {
+      category = 'notUnsigned';
+      reason = 'cannot be negative';
+   } else {
+      return;
+   }
+
+   handleError(
+      { message: `${field} ${reason}!` },
+      { vendor: 'bsmap', doThrow: throwOn[category] },
+      errors,
+   );
+}
+
 /**
  * Validate data against a declaration or Standard Schema.
+ *
+ * Standard Schema validation must return synchronously.
  *
  * @example schemaCheck(data, schema, 'difficulty', 3, { missing: true });
  */
@@ -158,54 +189,42 @@ export function schemaCheck<
    const logger = getLogger();
 
    if (isStandardSchema(schema)) {
-      const buffer: StandardSchemaV1.Issue[] = [];
-      const result = schema['~standard'].validate(data);
-      if ('issues' in result && result.issues) {
-         // hack: adding a manual buffer since too many issues being processed at once can cause validation to hang
-         const issueLimit = Math.min(result.issues.length, 100);
-         for (let i = 0; i < issueLimit; i++) {
-            if (i in result.issues) buffer.push(result.issues[i]);
-         }
-         // Unknown issue shapes throw if any issue category is enabled.
-         const categories = [
-            'unused',
-            'missing',
-            'nullish',
-            'wrongType',
-            'notInt',
-            'notUnsigned',
-         ] as const;
-         let anyThrow = false;
-         for (let i = 0; i < categories.length; i++) {
-            if (throwOn[categories[i]]) {
-               anyThrow = true;
-               break;
-            }
-         }
-         for (const issue of buffer) {
-            const category = classifyIssue(issue);
-            handleError(
-               issue,
-               {
-                  vendor: schema['~standard'].vendor,
-                  doThrow: category ? Boolean(throwOn[category]) : anyThrow,
-               },
-               _errors,
-            );
-         }
-         if (result.issues.length > buffer.length) {
-            logger?.tWarn(
-               tag(schema['~standard'].vendor),
-               'Max issue buffer has been reached.',
-            );
-         }
+      const standard = schema['~standard'];
+      const result = standard.validate(data);
+      if ('then' in result && typeof result.then === 'function') {
+         // The validator can still reject after this synchronous call throws.
+         void Promise.resolve(result).catch(() => undefined);
+         throw new TypeError('schemaCheck requires a synchronous validator');
       }
-      return [...buffer];
+      const issues = 'issues' in result ? result.issues : undefined;
+      if (!issues?.length) return [];
+
+      // Unknown issue shapes throw if any issue category is enabled.
+      const anyThrow = Boolean(
+         throwOn.unused || throwOn.missing || throwOn.nullish || throwOn.wrongType ||
+            throwOn.notInt || throwOn.notUnsigned,
+      );
+      const reported: StandardSchemaV1.Issue[] = [];
+      const reportLimit = Math.min(issues.length, 100);
+      const scanLimit = anyThrow ? issues.length : reportLimit;
+      for (let i = 0; i < scanLimit; i++) {
+         if (!(i in issues)) continue;
+         const issue = issues[i];
+         const category = anyThrow ? classifyIssue(issue) : undefined;
+         const doThrow = category ? Boolean(throwOn[category]) : anyThrow;
+         if (i < reportLimit) reported.push(issue);
+         else if (!doThrow) continue;
+         handleError(issue, { vendor: standard.vendor, doThrow }, _errors);
+      }
+      if (issues.length > reported.length) {
+         logger?.tWarn(tag(standard.vendor), 'Max issue buffer has been reached.');
+      }
+      return reported;
    }
 
    if (Array.isArray(data)) {
       for (let i = 0; i < data.length; i++) {
-         schemaCheck(data[i], schema, `${label}[${i}]`, version, throwOn);
+         schemaCheck(data[i], schema, `${label}[${i}]`, version, throwOn, _errors);
       }
       return _errors;
    }
@@ -279,7 +298,7 @@ export function schemaCheck<
                _errors,
             );
          }
-         schemaCheck(d, ch.check, `${label}.${key}`, version, throwOn);
+         schemaCheck(d, ch.check, `${label}.${key}`, version, throwOn, _errors);
          continue;
       }
 
@@ -294,43 +313,23 @@ export function schemaCheck<
                _errors,
             );
          } else {
-            schemaCheck(d, ch.check, `${label}.${key}`, version, throwOn);
+            schemaCheck(d, ch.check, `${label}.${key}`, version, throwOn, _errors);
          }
          continue;
       }
 
       if (ch.array) {
-         if (!Array.isArray(d)) {
-            handleError(
-               { message: `${key} is not ${ch.type} in object ${label}!` },
-               {
-                  vendor: 'bsmap',
-                  doThrow: throwOn.wrongType,
-               },
-               _errors,
-            );
-            continue;
-         }
-         let allValid = true;
-         const arrayLength = d.length;
-         for (let j = 0; j < arrayLength; j++) {
-            if (!(j in d)) continue;
-            const n: unknown = d[j];
-            if (
-               !(
-                  typeof n === ch.type ||
-                  (ch.type === 'number' &&
-                     typeof n === 'number' &&
-                     (isNaN(n) ||
-                        ((ch.int ? n % 1 !== 0 : true) &&
-                           (ch.unsigned ? n < 0 : true))))
-               )
-            ) {
-               allValid = false;
-               break;
+         const isArray = Array.isArray(d);
+         let wrongType = !isArray;
+         if (isArray) {
+            for (let j = 0, length = d.length; j < length; j++) {
+               if (j in d && typeof d[j] !== ch.type) {
+                  wrongType = true;
+                  break;
+               }
             }
          }
-         if (!allValid) {
+         if (wrongType) {
             handleError(
                { message: `${key} is not ${ch.type} in object ${label}!` },
                {
@@ -339,11 +338,20 @@ export function schemaCheck<
                },
                _errors,
             );
+         }
+         if (ch.type === 'number' && isArray) {
+            for (let j = 0; j < d.length; j++) {
+               const value: unknown = d[j];
+               if (typeof value === 'number') {
+                  checkLegacyNumber(value, ch, `${label}.${key}[${j}]`, throwOn, _errors);
+               }
+            }
          }
          continue;
       }
 
-      if (!ch.array && typeof d !== ch.type) {
+      const actualType = typeof d;
+      if (actualType !== ch.type) {
          handleError(
             { message: `${key} is not ${ch.type} in object ${label}!` },
             {
@@ -356,39 +364,7 @@ export function schemaCheck<
       }
 
       if (ch.type === 'number' && typeof d === 'number') {
-         if (isNaN(d)) {
-            handleError(
-               { message: `${label}.${key} is NaN!` },
-               {
-                  vendor: 'bsmap',
-                  doThrow: throwOn.nullish,
-               },
-               _errors,
-            );
-            continue;
-         }
-         if (ch.int && d % 1 !== 0) {
-            handleError(
-               { message: `${label}.${key} cannot be float!` },
-               {
-                  vendor: 'bsmap',
-                  doThrow: throwOn.notInt,
-               },
-               _errors,
-            );
-            continue;
-         }
-         if (ch.unsigned && d < 0) {
-            handleError(
-               { message: `${label}.${key} cannot be negative!` },
-               {
-                  vendor: 'bsmap',
-                  doThrow: throwOn.notUnsigned,
-               },
-               _errors,
-            );
-            continue;
-         }
+         checkLegacyNumber(d, ch, `${label}.${key}`, throwOn, _errors);
       }
    }
    return _errors;
