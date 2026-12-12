@@ -42,6 +42,12 @@ export function prepareV4Rotation(bm: IWrapBeatmap, fakeBeats?: PendingFakeBeats
       pending?.forEach((time) => samples.push({ time, laneRotation: 0 }));
    }
    if (!samples.length) return;
+   // Standard maps need neither a sorted timeline nor writes to every lane.
+   if (samples.every((sample) => Object.is(sample.laneRotation, 0))) {
+      return () => {
+         difficulty.rotationEvents = [];
+      };
+   }
    samples.sort((a, b) => a.time - b.time);
 
    const events: IWrapRotationEvent[] = [];

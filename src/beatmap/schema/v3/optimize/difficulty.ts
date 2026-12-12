@@ -211,11 +211,14 @@ export function optimizeDifficulty(
          o1.b = round(o1.b, options.floatTrim);
          o1.f = round(o1.f, options.floatTrim);
       }
-      cleanCustomData(
-         o1.customData!,
-         `difficulty.basicBeatmapEvents[${i1}].customData`,
-         options,
-      );
+      // Avoid building a diagnostic path for every vanilla lighting event.
+      if (!isEmpty(o1.customData!)) {
+         cleanCustomData(
+            o1.customData!,
+            `difficulty.basicBeatmapEvents[${i1}].customData`,
+            options,
+         );
+      }
       if (compact && !shared!.has(o1)) {
          d.basicBeatmapEvents[i1] = compactData(o1, options);
          continue;

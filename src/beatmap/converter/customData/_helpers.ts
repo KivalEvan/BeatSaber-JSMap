@@ -1,3 +1,4 @@
+import { setJsonProperty } from '../../../utils/misc/_jsonProperty.ts';
 import { hasOwn } from '../../../utils/misc/_hasOwn.ts';
 
 export function renameKey(obj: Record<string, unknown>, original: string, rename: string) {
@@ -35,6 +36,37 @@ export function renameKeys(
    }
    return result;
 }
+
+// Objects and basic events retain unknown and destination keys in input order. Append the
+// renamed keys in schema order without copying and deleting every source key.
+export function copyRenamedKeys(
+   source: Record<string, unknown>,
+   names: Record<string, string | null>,
+): Record<string, unknown> {
+   const result: Record<string, unknown> = {};
+   for (const key in source) {
+      if (hasOwn(source, key) && !hasOwn(names, key)) setJsonProperty(result, key, source[key]);
+   }
+   for (const key in names) {
+      const target = names[key];
+      if (target !== null) result[target] ??= hasOwn(source, key) ? source[key] : undefined;
+   }
+   return result;
+}
+
+export const objectKeys = [
+   ['_color', 'color'],
+   ['_position', 'coordinates'],
+   ['_disableNoteGravity', 'disableNoteGravity'],
+   ['_disableNoteLook', 'disableNoteLook'],
+   ['_flip', 'flip'],
+   ['_localRotation', 'localRotation'],
+   ['_noteJumpMovementSpeed', 'noteJumpMovementSpeed'],
+   ['_noteJumpStartBeatOffset', 'noteJumpStartBeatOffset'],
+   ['_scale', 'size'],
+   ['_track', 'track'],
+   ['_rotation', 'worldRotation'],
+] as const;
 
 export const animationV3Names = {
    _color: 'color',

@@ -2,44 +2,33 @@ import type { ICustomDataBase } from '../../schema/shared/types/custom/customDat
 import type { ICustomDataNote } from '../../schema/v2/types/custom/note.ts';
 import type { ICustomDataObstacle } from '../../schema/v2/types/custom/obstacle.ts';
 import { isEmpty } from '../../../utils/misc/json.ts';
-import { animationV3Names, renameKey, renameKeys } from './_helpers.ts';
+import { animationV3Names, copyRenamedKeys, objectKeys, renameKeys } from './_helpers.ts';
+
+const names = {
+   .../* @__PURE__ */ Object.fromEntries(objectKeys),
+   _disableSpawnEffect: null,
+   _interactable: null,
+   _animation: null,
+};
 
 export default function <T extends ICustomDataBase>(
    customData?: ICustomDataNote & ICustomDataObstacle,
 ): T {
-   if (!customData) {
-      return {} as T;
-   }
-   const cd = { ...customData };
-   if (isEmpty(cd)) {
-      return {} as T;
-   }
+   if (!customData || isEmpty(customData)) return {} as T;
+   const cd = copyRenamedKeys(customData, names);
 
-   renameKey(cd, '_color', 'color');
-   renameKey(cd, '_position', 'coordinates');
-   renameKey(cd, '_disableNoteGravity', 'disableNoteGravity');
-   renameKey(cd, '_disableNoteLook', 'disableNoteLook');
-   renameKey(cd, '_flip', 'flip');
-   renameKey(cd, '_localRotation', 'localRotation');
-   renameKey(cd, '_noteJumpMovementSpeed', 'noteJumpMovementSpeed');
-   renameKey(cd, '_noteJumpStartBeatOffset', 'noteJumpStartBeatOffset');
-   renameKey(cd, '_scale', 'size');
-   renameKey(cd, '_track', 'track');
-   renameKey(cd, '_rotation', 'worldRotation');
-
-   // special case
-   cd.spawnEffect ??= typeof cd._disableSpawnEffect === 'boolean'
-      ? !cd._disableSpawnEffect
+   // Invert the flags only when the target spelling is absent.
+   cd.spawnEffect ??= typeof customData._disableSpawnEffect === 'boolean'
+      ? !customData._disableSpawnEffect
       : undefined;
-   delete cd._disableSpawnEffect;
 
-   cd.uninteractable ??= typeof cd._interactable === 'boolean' ? !cd._interactable : undefined;
-   delete cd._interactable;
+   cd.uninteractable ??= typeof customData._interactable === 'boolean'
+      ? !customData._interactable
+      : undefined;
 
-   if (cd._animation) {
-      cd.animation ??= renameKeys(cd._animation, animationV3Names);
+   if (customData._animation) {
+      cd.animation ??= renameKeys(customData._animation, animationV3Names);
    }
-   delete cd._animation;
 
    return cd as T;
 }
