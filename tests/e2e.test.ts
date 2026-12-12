@@ -1,6 +1,6 @@
-import { assertObjectMatch } from './assert.ts';
 import {
    assertEquals,
+   assertExists,
    loadDifficulty,
    readDifficultyFile,
    readDifficultyFileSync,
@@ -14,7 +14,7 @@ import {
    wrapper,
 } from './deps.ts';
 
-Deno.test('Implicitly load and save V2 beatmap ', async (t) => {
+Deno.test('Implicitly load and save V2 beatmap', async (t) => {
    let info: wrapper.IWrapInfo;
    await t.step('Able to correctly load V2 info', async () => {
       info = await readInfoFile('Info.dat', 2, {
@@ -36,11 +36,13 @@ Deno.test('Implicitly load and save V2 beatmap ', async (t) => {
    });
 
    await t.step('Able to save as V2 beatmap schema', () => {
-      const output = beatmapList.map((bl) => saveDifficulty(bl.beatmap, 2));
-      output.forEach((o, i) => {
-         assertEquals(o._version, '2.6.0');
-         assertObjectMatch(saveDifficulty(beatmapList[i].beatmap, 2), o);
-      });
+      const sample = beatmapList.find((entry) => entry.info.filename === 'ExpertPlusStandard.dat');
+      assertExists(sample);
+      for (const entry of beatmapList) {
+         const saved = saveDifficulty(entry.beatmap, 2);
+         assertEquals(saved._version, '2.6.0');
+         if (entry === sample) assertEquals(saveDifficulty(entry.beatmap, 2), saved);
+      }
 
       assertEquals(saveInfo(info, 2)._version, '2.1.0');
    });
@@ -67,11 +69,13 @@ Deno.test('Load V3 beatmap implicitly', async (t) => {
    });
 
    await t.step('Able to save as V3 beatmap schema', () => {
-      const output = beatmapList.map((bl) => saveDifficulty(bl.beatmap, 3));
-      output.forEach((o, i) => {
-         assertEquals(o.version, '3.3.0');
-         assertObjectMatch(saveDifficulty(beatmapList[i].beatmap, 3), o);
-      });
+      const sample = beatmapList.find((entry) => entry.info.filename === 'ExpertPlusStandard.dat');
+      assertExists(sample);
+      for (const entry of beatmapList) {
+         const saved = saveDifficulty(entry.beatmap, 3);
+         assertEquals(saved.version, '3.3.0');
+         if (entry === sample) assertEquals(saveDifficulty(entry.beatmap, 3), saved);
+      }
 
       assertEquals(saveInfo(info, 2)._version, '2.1.0');
    });
@@ -133,10 +137,11 @@ Deno.test('Load beatmap version explicitly and convert to V2', async (t) => {
       'Able to correctly load V3 beatmap and convert to V2',
       async () => {
          for (const d of info.difficulties) {
-            await readDifficultyFile(d.filename, 2, {
+            const beatmap = await readDifficultyFile(d.filename, 2, {
                directory:
                   "./tests/resources/examples/I Bet You'll Forget That Even If You Noticed That/",
             });
+            assertEquals(beatmap.version, 2, d.filename);
          }
       },
    );

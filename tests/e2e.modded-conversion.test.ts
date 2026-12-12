@@ -593,6 +593,7 @@ Deno.test('E2E conversion: ECHO complete original mod payloads in both direction
    // The downgrade input comes from the authored oracle, NOT the converter's
    // output. A v2 shadow field must not be needed to recover modern fake notes.
    const downgraded = json(saveDifficulty(loadDifficulty(expected, 3), 2));
+   const normalized = echoModern(downgraded);
    for (
       const part of [
          'playable notes',
@@ -604,10 +605,7 @@ Deno.test('E2E conversion: ECHO complete original mod payloads in both direction
       ]
    ) {
       await t.step(`v2 → v3: ${part}`, () => assertEchoPart(upgraded, expected, part));
-      await t.step(
-         `v3 → v2: ${part}`,
-         () => assertEchoPart(echoModern(downgraded), expected, part),
-      );
+      await t.step(`v3 → v2: ${part}`, () => assertEchoPart(normalized, expected, part));
    }
    await t.step('source JSON and all root/empty collections remain intact', () => {
       assertEquals(JSON.stringify(source), original);
@@ -1225,15 +1223,11 @@ function clockwiseAngle(note: v2.INote): number {
    return ((360 - ccw) % 360 + 360) % 360;
 }
 
-Deno.test('E2E conversion: modified ECHO v3 walls use Mapping Extensions in v2', () => {
-   const source = json(saveDifficulty(
-      loadDifficulty(
-         readFixture<v2.IDifficulty>('ECHO/ExpertPlusLawless.dat'),
-         2,
-      ),
-      3,
-   ));
-   (source.obstacles ??= []).push({ b: 9000, x: 1, y: 1, h: 2, d: 4, w: 2 });
+Deno.test('E2E conversion: a partial-height v3 wall uses Mapping Extensions in v2', () => {
+   const source: v3.IDifficulty = {
+      version: '3.3.0',
+      obstacles: [{ b: 9000, x: 1, y: 1, h: 2, d: 4, w: 2 }],
+   };
    const original = JSON.stringify(source);
    assertThrows(
       () =>

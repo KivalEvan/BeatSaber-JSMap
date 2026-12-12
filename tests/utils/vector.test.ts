@@ -25,7 +25,7 @@ Deno.test('Is Vector 3', () => {
    assert(!vector.isVector3({}));
    assert(!vector.isVector3([]));
    assert(!vector.isVector3([1, 2]));
-   assert(!vector.isVector2([1, null, 3]));
+   assert(!vector.isVector3([1, null, 3]));
    assert(!vector.isVector3([1, 2, 3, 4]));
 });
 

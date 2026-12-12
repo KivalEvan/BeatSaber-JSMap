@@ -94,14 +94,19 @@ Deno.test('Pseudorandom number generator function', () => {
    assertAlmostEquals(pRandom(0, 10), pRandom2(0, 10), EPSILON);
 });
 
-// helper cannot be tested due to unpredictable value
-Deno.test('Random number generator helper', () => {
-   assert(typeof math.random() === 'number');
-   assert(typeof math.random(true) === 'number');
-   assert(typeof math.random(10, true) === 'number');
-   assert(typeof math.random(0, 5, false) === 'number');
-   assert(typeof math.random(-5, 0, 3) === 'number');
-   assert(typeof math.random(0, 5, true) === 'number');
+Deno.test('Random scales and rounds the sampled value', () => {
+   const random = Math.random;
+   try {
+      Math.random = () => 0.53125;
+      assertEquals(math.random(), 0.53125);
+      assertEquals(math.random(true), 1);
+      assertEquals(math.random(10, true), 5);
+      assertEquals(math.random(0, 5, false), 2.65625);
+      assertEquals(math.random(-5, 0, 3), -2.344);
+      assertEquals(math.random(0, 5, true), 3);
+   } finally {
+      Math.random = random;
+   }
 });
 
 Deno.test('Modulo helper', () => {

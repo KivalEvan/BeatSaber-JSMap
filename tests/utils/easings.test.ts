@@ -17,6 +17,29 @@ Deno.test('Easing Step', () => {
    assertEquals(EasingsFn.easeStep(1), 1);
 });
 
+Deno.test('Symmetric easing curves', () => {
+   // Endpoints and the midpoint alone also match a linear curve.
+   for (
+      const [name, quarter] of [
+         ['easeInOutQuad', 0.125],
+         ['easeInOutCubic', 0.0625],
+         ['easeInOutQuart', 0.03125],
+         ['easeInOutQuint', 0.015625],
+         ['easeInOutSine', 0.146447],
+         ['easeInOutCirc', 0.066987],
+         ['easeInOutElastic', -0.011049],
+         ['easeInOutBack', -0.1875],
+      ] as const
+   ) {
+      const ease = EasingsFn[name];
+      assertEquals(ease(0), 0, name);
+      assertAlmostEquals(ease(0.25), quarter, EPSILON, name);
+      assertAlmostEquals(ease(0.5), 0.5, EPSILON, name);
+      assertAlmostEquals(ease(0.75), 1 - quarter, EPSILON, name);
+      assertEquals(ease(1), 1, name);
+   }
+});
+
 Deno.test('Easing In Quad', () => {
    assertEquals(EasingsFn.easeInQuad(0), 0);
    assertAlmostEquals(EasingsFn.easeInQuad(0.5), 0.25, EPSILON);
@@ -26,11 +49,6 @@ Deno.test('Easing Out Quad', () => {
    assertEquals(EasingsFn.easeOutQuad(0), 0);
    assertAlmostEquals(EasingsFn.easeOutQuad(0.5), 0.75, EPSILON);
    assertEquals(EasingsFn.easeOutQuad(1), 1);
-});
-Deno.test('Easing In Out Quad', () => {
-   assertEquals(EasingsFn.easeInOutQuad(0), 0);
-   assertAlmostEquals(EasingsFn.easeInOutQuad(0.5), 0.5, EPSILON);
-   assertEquals(EasingsFn.easeInOutQuad(1), 1);
 });
 
 Deno.test('Easing In Cubic', () => {
@@ -43,11 +61,6 @@ Deno.test('Easing Out Cubic', () => {
    assertAlmostEquals(EasingsFn.easeOutCubic(0.5), 0.875, EPSILON);
    assertEquals(EasingsFn.easeOutCubic(1), 1);
 });
-Deno.test('Easing In Out Cubic', () => {
-   assertEquals(EasingsFn.easeInOutCubic(0), 0);
-   assertAlmostEquals(EasingsFn.easeInOutCubic(0.5), 0.5, EPSILON);
-   assertEquals(EasingsFn.easeInOutCubic(1), 1);
-});
 
 Deno.test('Easing In Quart', () => {
    assertEquals(EasingsFn.easeInQuart(0), 0);
@@ -58,11 +71,6 @@ Deno.test('Easing Out Quart', () => {
    assertEquals(EasingsFn.easeOutQuart(0), 0);
    assertAlmostEquals(EasingsFn.easeOutQuart(0.5), 0.9375, EPSILON);
    assertEquals(EasingsFn.easeOutQuart(1), 1);
-});
-Deno.test('Easing In Out Quart', () => {
-   assertEquals(EasingsFn.easeInOutQuart(0), 0);
-   assertAlmostEquals(EasingsFn.easeInOutQuart(0.5), 0.5, EPSILON);
-   assertEquals(EasingsFn.easeInOutQuart(1), 1);
 });
 
 Deno.test('Easing In Quint', () => {
@@ -75,11 +83,6 @@ Deno.test('Easing Out Quint', () => {
    assertAlmostEquals(EasingsFn.easeOutQuint(0.5), 0.96875, EPSILON);
    assertEquals(EasingsFn.easeOutQuint(1), 1);
 });
-Deno.test('Easing In Out Quint', () => {
-   assertEquals(EasingsFn.easeInOutQuint(0), 0);
-   assertAlmostEquals(EasingsFn.easeInOutQuint(0.5), 0.5, EPSILON);
-   assertEquals(EasingsFn.easeInOutQuint(1), 1);
-});
 
 Deno.test('Easing In Sine', () => {
    assertEquals(EasingsFn.easeInSine(0), 0);
@@ -91,11 +94,6 @@ Deno.test('Easing Out Sine', () => {
    assertAlmostEquals(EasingsFn.easeOutSine(0.5), 0.707107, EPSILON);
    assertEquals(EasingsFn.easeOutSine(1), 1);
 });
-Deno.test('Easing In Out Sine', () => {
-   assertEquals(EasingsFn.easeInOutSine(0), 0);
-   assertAlmostEquals(EasingsFn.easeInOutSine(0.5), 0.5, EPSILON);
-   assertEquals(EasingsFn.easeInOutSine(1), 1);
-});
 
 Deno.test('Easing In Circle', () => {
    assertEquals(EasingsFn.easeInCirc(0), 0);
@@ -106,11 +104,6 @@ Deno.test('Easing Out Circle', () => {
    assertEquals(EasingsFn.easeOutCirc(0), 0);
    assertAlmostEquals(EasingsFn.easeOutCirc(0.5), 0.866025, EPSILON);
    assertEquals(EasingsFn.easeOutCirc(1), 1);
-});
-Deno.test('Easing In Out Circle', () => {
-   assertEquals(EasingsFn.easeInOutCirc(0), 0);
-   assertAlmostEquals(EasingsFn.easeInOutCirc(0.5), 0.5, EPSILON);
-   assertEquals(EasingsFn.easeInOutCirc(1), 1);
 });
 
 Deno.test('Easing In Exponential', () => {
@@ -141,11 +134,6 @@ Deno.test('Easing Out Elastic', () => {
    assertAlmostEquals(EasingsFn.easeOutElastic(0.5), 1.022097, EPSILON);
    assertEquals(EasingsFn.easeOutElastic(1), 1);
 });
-Deno.test('Easing In Out Elastic', () => {
-   assertEquals(EasingsFn.easeInOutElastic(0), 0);
-   assertAlmostEquals(EasingsFn.easeInOutElastic(0.5), 0.5, EPSILON);
-   assertEquals(EasingsFn.easeInOutElastic(1), 1);
-});
 
 Deno.test('Easing In Back', () => {
    assert(EasingsFn.easeInBack(0) >= 0);
@@ -156,11 +144,6 @@ Deno.test('Easing Out Back', () => {
    assert(EasingsFn.easeOutBack(0) >= 0);
    assertAlmostEquals(EasingsFn.easeOutBack(0.5), 1.375, EPSILON);
    assert(EasingsFn.easeOutBack(1) <= 1);
-});
-Deno.test('Easing In Out Back', () => {
-   assert(EasingsFn.easeInOutBack(0) >= 0);
-   assertAlmostEquals(EasingsFn.easeInOutBack(0.5), 0.5, EPSILON);
-   assert(EasingsFn.easeInOutBack(1) <= 1);
 });
 
 Deno.test('Easing In Bounce', () => {

@@ -1,76 +1,33 @@
 import { EPSILON } from '../../constants.ts';
 import { assertAlmostEquals, assertEquals, NoteJumpSpeed } from '../../deps.ts';
 
-Deno.test('NJS create instance from constructor', () => {
-   const njs0 = new NoteJumpSpeed(120);
-   assertEquals(njs0.value, 10);
-   assertEquals(njs0.offset, 0);
-   assertEquals(njs0.hjd, 2);
-   assertEquals(njs0.jd, 20);
-   assertEquals(njs0.reactionTime, 1);
-   assertEquals(njs0.bpm, 120);
+const defaults = { bpm: 120, value: 10, offset: 0, hjd: 2, jd: 20, reactionTime: 1 };
+const faster = { ...defaults, value: 16, jd: 32 };
+const shorter = { ...faster, offset: -1, hjd: 1, jd: 16, reactionTime: 0.5 };
 
-   const njs2 = new NoteJumpSpeed(120, 16);
-   assertEquals(njs2.value, 16);
-   assertEquals(njs2.offset, 0);
-   assertEquals(njs2.hjd, 2);
-   assertEquals(njs2.jd, 32);
-   assertEquals(njs2.reactionTime, 1);
+function jumpSettings({ bpm, value, offset, hjd, jd, reactionTime }: NoteJumpSpeed) {
+   return { bpm, value, offset, hjd, jd, reactionTime };
+}
 
-   const njs3 = new NoteJumpSpeed(120, 16, -1);
-   assertEquals(njs3.value, 16);
-   assertEquals(njs3.offset, -1);
-   assertEquals(njs3.hjd, 1);
-   assertEquals(njs3.jd, 16);
-   assertEquals(njs3.reactionTime, 0.5);
-});
-
-Deno.test('NJS create instance from static create', () => {
-   const njs0 = NoteJumpSpeed.create(120);
-   assertEquals(njs0.value, 10);
-   assertEquals(njs0.offset, 0);
-   assertEquals(njs0.hjd, 2);
-   assertEquals(njs0.jd, 20);
-   assertEquals(njs0.reactionTime, 1);
-   assertEquals(njs0.bpm, 120);
-
-   const njs2 = NoteJumpSpeed.create(120, 16);
-   assertEquals(njs2.value, 16);
-   assertEquals(njs2.offset, 0);
-   assertEquals(njs2.hjd, 2);
-   assertEquals(njs2.jd, 32);
-   assertEquals(njs2.reactionTime, 1);
-
-   const njs3 = NoteJumpSpeed.create(120, 16, -1);
-   assertEquals(njs3.value, 16);
-   assertEquals(njs3.offset, -1);
-   assertEquals(njs3.hjd, 1);
-   assertEquals(njs3.jd, 16);
-   assertEquals(njs3.reactionTime, 0.5);
+Deno.test('NJS constructor and factory', () => {
+   for (const njs of [new NoteJumpSpeed(120), NoteJumpSpeed.create(120)]) {
+      assertEquals(jumpSettings(njs), defaults);
+   }
+   for (const njs of [new NoteJumpSpeed(120, 16), NoteJumpSpeed.create(120, 16)]) {
+      assertEquals(jumpSettings(njs), faster);
+   }
+   for (const njs of [new NoteJumpSpeed(120, 16, -1), NoteJumpSpeed.create(120, 16, -1)]) {
+      assertEquals(jumpSettings(njs), shorter);
+   }
 });
 
 Deno.test('NJS getter/setter', () => {
    const njs = NoteJumpSpeed.create(120);
-   assertEquals(njs.value, 10);
-   assertEquals(njs.offset, 0);
-   assertEquals(njs.hjd, 2);
-   assertEquals(njs.jd, 20);
-   assertEquals(njs.reactionTime, 1);
-   assertEquals(njs.bpm, 120);
-
+   assertEquals(jumpSettings(njs), defaults);
    njs.value = 16;
-   assertEquals(njs.value, 16);
-   assertEquals(njs.offset, 0);
-   assertEquals(njs.hjd, 2);
-   assertEquals(njs.jd, 32);
-   assertEquals(njs.reactionTime, 1);
-
+   assertEquals(jumpSettings(njs), faster);
    njs.offset = -1;
-   assertEquals(njs.value, 16);
-   assertEquals(njs.offset, -1);
-   assertEquals(njs.hjd, 1);
-   assertEquals(njs.jd, 16);
-   assertEquals(njs.reactionTime, 0.5);
+   assertEquals(jumpSettings(njs), shorter);
 });
 
 Deno.test('NJS calculate HJD', () => {

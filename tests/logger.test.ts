@@ -1,85 +1,54 @@
 import { assertEquals, Logger } from './deps.ts';
 
-Deno.test('Set log level via accessor', () => {
-   const logger = new Logger();
+Deno.test('Logger levels, filtering and custom tags', () => {
+   const original = {
+      trace: console.trace,
+      debug: console.debug,
+      info: console.info,
+      warn: console.warn,
+      error: console.error,
+   };
+   const calls: unknown[][] = [];
+   const methods = [
+      ['trace', 'tTrace'],
+      ['debug', 'tDebug'],
+      ['info', 'tInfo'],
+      ['warn', 'tWarn'],
+      ['error', 'tError'],
+   ] as const;
+   try {
+      for (const [method] of methods) {
+         console[method] = (...args) => calls.push([method, ...args]);
+      }
 
-   logger.logLevel = 0;
-   assertEquals(logger?.logLevel, 0);
+      const direct = new Logger();
+      const logger = new Logger();
+      for (const level of [0, 1, 2, 3, 4, 5] as const) {
+         direct.logLevel = level;
+         assertEquals(direct.logLevel, level);
+         logger.setLevel(level);
+         assertEquals(logger.logLevel, level);
+      }
 
-   logger.logLevel = 1;
-   assertEquals(logger?.logLevel, 1);
+      logger.untagged = 'custom stuff';
+      assertEquals(logger.untagged, 'custom stuff');
+      logger.tagPrint = (tags) => tags.join(' > ');
+      for (const [method, tagged] of methods) {
+         calls.length = 0;
+         logger[method]('plain');
+         logger[tagged](['test', 'logger'], 'tagged');
+         assertEquals(calls, [
+            [method, 'custom stuff', 'plain'],
+            [method, 'test > logger', 'tagged'],
+         ]);
+      }
 
-   logger.logLevel = 2;
-   assertEquals(logger?.logLevel, 2);
-
-   logger.logLevel = 3;
-   assertEquals(logger?.logLevel, 3);
-
-   logger.logLevel = 4;
-   assertEquals(logger?.logLevel, 4);
-
-   logger.logLevel = 5;
-   assertEquals(logger?.logLevel, 5);
-});
-
-Deno.test('Set log level via method', () => {
-   const logger = new Logger();
-
-   logger.setLevel(0);
-   assertEquals(logger?.logLevel, 0);
-
-   logger.setLevel(1);
-   assertEquals(logger?.logLevel, 1);
-
-   logger.setLevel(2);
-   assertEquals(logger?.logLevel, 2);
-
-   logger.setLevel(3);
-   assertEquals(logger?.logLevel, 3);
-
-   logger.setLevel(4);
-   assertEquals(logger?.logLevel, 4);
-
-   logger.setLevel(5);
-   assertEquals(logger?.logLevel, 5);
-});
-
-Deno.test('Print log level', () => {
-   const logger = new Logger();
-
-   logger.setLevel(5);
-
-   logger.trace('Printing trace');
-   logger.debug('Printing debug');
-   logger.info('Printing info');
-   logger.warn('Printing warn');
-   logger.error('Printing error');
-
-   logger.tTrace(['test', 'logger'], 'Printing trace');
-   logger.tDebug(['test', 'logger'], 'Printing debug');
-   logger.tInfo(['test', 'logger'], 'Printing info');
-   logger.tWarn(['test', 'logger'], 'Printing warn');
-   logger.tError(['test', 'logger'], 'Printing error');
-});
-
-Deno.test('Custom logger', () => {
-   const cLogger = new Logger();
-
-   cLogger.setLevel(5);
-
-   cLogger.tTrace(['test', 'cLogger'], 'Printing trace');
-   cLogger.tDebug(['test', 'cLogger'], 'Printing debug');
-   cLogger.tInfo(['test', 'cLogger'], 'Printing info');
-   cLogger.tWarn(['test', 'cLogger'], 'Printing warn');
-   cLogger.tError(['test', 'cLogger'], 'Printing error');
-
-   cLogger.untagged = 'custom stuff';
-   assertEquals(cLogger?.untagged, 'custom stuff');
-   cLogger.tagPrint = (tags: string[]) => `| ${tags.join(' > ')} |`;
-
-   cLogger.trace('Printing trace');
-   cLogger.debug('Printing debug');
-   cLogger.info('Printing info');
-   cLogger.warn('Printing warn');
-   cLogger.error('Printing error');
+      logger.setLevel(Logger.LogLevels.WARN);
+      calls.length = 0;
+      logger.info('hidden');
+      logger.warn('visible');
+      assertEquals(calls, [['warn', 'custom stuff', 'visible']]);
+   } finally {
+      Object.assign(console, original);
+   }
 });

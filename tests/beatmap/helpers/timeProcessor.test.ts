@@ -1,128 +1,63 @@
 import { EPSILON } from '../../constants.ts';
 import { assert, assertAlmostEquals, assertEquals, TimeProcessor, type v2 } from '../../deps.ts';
 
-Deno.test('Time Processor create instance from constructor', () => {
-   const bpm0 = new TimeProcessor(128);
-   assertEquals(bpm0.bpm, 128);
-   assertEquals(bpm0.offset, 0);
-   assertEquals(bpm0.timescale, []);
-   assertEquals(bpm0.change, []);
+function legacyChanges() {
+   return [
+      { _time: 0, _BPM: 64, _beatsPerBar: 4, _metronomeOffset: 4 },
+      { b: 12, m: 128, p: 4, o: 4 },
+      { _time: 24, _bpm: 256, _beatsPerBar: 4, _metronomeOffset: 4 } as v2.IBPMChangeOld,
+   ];
+}
 
-   const bpm1 = new TimeProcessor(128, []);
-   assertEquals(bpm1.bpm, 128);
-   assertEquals(bpm1.offset, 0);
-   assertEquals(bpm1.timescale, []);
-   assertEquals(bpm1.change, []);
+Deno.test('Time Processor constructor and factory', () => {
+   for (
+      const bpm of [
+         new TimeProcessor(128),
+         new TimeProcessor(128, []),
+         TimeProcessor.create(128),
+         TimeProcessor.create(128, []),
+      ]
+   ) {
+      assertEquals(bpm.bpm, 128);
+      assertEquals(bpm.offset, 0);
+      assertEquals(bpm.timescale, []);
+      assertEquals(bpm.change, []);
+   }
 
-   const bpm2 = new TimeProcessor(
-      128,
-      [
-         { b: 0, m: 64 },
-         { b: 12, m: 128 },
-      ],
-      123,
-   );
-   assertEquals(bpm2.bpm, 128);
-   assertAlmostEquals(bpm2.offset, 123, EPSILON);
-   assertEquals(bpm2.timescale, [
-      { time: 0, bpm: 64, scale: 2 },
-      { time: 12, bpm: 128, scale: 1 },
-   ]);
-   assertEquals(bpm2.change, []);
+   for (
+      const bpm of [
+         new TimeProcessor(128, [{ b: 0, m: 64 }, { b: 12, m: 128 }], 123),
+         TimeProcessor.create(128, [{ b: 0, m: 64 }, { time: 12, bpm: 128 }], 123),
+      ]
+   ) {
+      assertEquals(bpm.bpm, 128);
+      assertAlmostEquals(bpm.offset, 123, EPSILON);
+      assertEquals(bpm.timescale, [
+         { time: 0, bpm: 64, scale: 2 },
+         { time: 12, bpm: 128, scale: 1 },
+      ]);
+      assertEquals(bpm.change, []);
+   }
 
-   const bpm3 = new TimeProcessor(
-      128,
-      [
-         { _time: 0, _BPM: 64, _beatsPerBar: 4, _metronomeOffset: 4 },
-         { b: 12, m: 128, p: 4, o: 4 },
-         {
-            _time: 24,
-            _bpm: 256,
-            _beatsPerBar: 4,
-            _metronomeOffset: 4,
-         } as v2.IBPMChangeOld,
-      ],
-      123,
-   );
-   assertEquals(bpm3.bpm, 128);
-   assertAlmostEquals(bpm3.offset, 123, EPSILON);
-   assertEquals(bpm3.timescale, []);
-   assertEquals(bpm3.change, [
-      { time: 0, newTime: 0, BPM: 64, beatsPerBar: 4, metronomeOffset: 4 },
-      { time: 12, newTime: 6, BPM: 128, beatsPerBar: 4, metronomeOffset: 4 },
-      { time: 24, newTime: 18, BPM: 256, beatsPerBar: 4, metronomeOffset: 4 },
-   ]);
+   for (
+      const bpm of [
+         new TimeProcessor(128, legacyChanges(), 123),
+         TimeProcessor.create(128, legacyChanges(), 123),
+      ]
+   ) {
+      assertEquals(bpm.bpm, 128);
+      assertAlmostEquals(bpm.offset, 123, EPSILON);
+      assertEquals(bpm.timescale, []);
+      assertEquals(bpm.change, [
+         { time: 0, newTime: 0, BPM: 64, beatsPerBar: 4, metronomeOffset: 4 },
+         { time: 12, newTime: 6, BPM: 128, beatsPerBar: 4, metronomeOffset: 4 },
+         { time: 24, newTime: 18, BPM: 256, beatsPerBar: 4, metronomeOffset: 4 },
+      ]);
+   }
 });
 
-Deno.test('Time Processor create instance from static create', () => {
-   const bpm0 = TimeProcessor.create(128);
-   assertEquals(bpm0.bpm, 128);
-   assertEquals(bpm0.offset, 0);
-   assertEquals(bpm0.timescale, []);
-   assertEquals(bpm0.change, []);
-
-   const bpm1 = TimeProcessor.create(128, []);
-   assertEquals(bpm1.bpm, 128);
-   assertEquals(bpm1.offset, 0);
-   assertEquals(bpm1.timescale, []);
-   assertEquals(bpm1.change, []);
-
-   const bpm2 = TimeProcessor.create(
-      128,
-      [
-         { b: 0, m: 64 },
-         { time: 12, bpm: 128 },
-      ],
-      123,
-   );
-   assertEquals(bpm2.bpm, 128);
-   assertAlmostEquals(bpm2.offset, 123, EPSILON);
-   assertEquals(bpm2.timescale, [
-      { time: 0, bpm: 64, scale: 2 },
-      { time: 12, bpm: 128, scale: 1 },
-   ]);
-   assertEquals(bpm2.change, []);
-
-   const bpm3 = TimeProcessor.create(
-      128,
-      [
-         { _time: 0, _BPM: 64, _beatsPerBar: 4, _metronomeOffset: 4 },
-         { b: 12, m: 128, p: 4, o: 4 },
-         {
-            _time: 24,
-            _bpm: 256,
-            _beatsPerBar: 4,
-            _metronomeOffset: 4,
-         } as v2.IBPMChangeOld,
-      ],
-      123,
-   );
-   assertEquals(bpm3.bpm, 128);
-   assertAlmostEquals(bpm3.offset, 123, EPSILON);
-   assertEquals(bpm3.timescale, []);
-   assertEquals(bpm3.change, [
-      { time: 0, newTime: 0, BPM: 64, beatsPerBar: 4, metronomeOffset: 4 },
-      { time: 12, newTime: 6, BPM: 128, beatsPerBar: 4, metronomeOffset: 4 },
-      { time: 24, newTime: 18, BPM: 256, beatsPerBar: 4, metronomeOffset: 4 },
-   ]);
-});
-
-Deno.test('Time Processor getter/setter', () => {
-   const bpm = TimeProcessor.create(
-      128,
-      [
-         { _time: 0, _BPM: 64, _beatsPerBar: 4, _metronomeOffset: 4 },
-         { b: 12, m: 128, p: 4, o: 4 },
-         {
-            _time: 24,
-            _bpm: 256,
-            _beatsPerBar: 4,
-            _metronomeOffset: 4,
-         } as v2.IBPMChangeOld,
-      ],
-      123,
-   );
-
+function editedTiming() {
+   const bpm = TimeProcessor.create(128, legacyChanges(), 123);
    bpm.bpm = 120;
    bpm.offset = 100;
    bpm.timescale = [
@@ -140,6 +75,11 @@ Deno.test('Time Processor getter/setter', () => {
          _metronomeOffset: 4,
       } as v2.IBPMChangeOld,
    ];
+   return bpm;
+}
+
+Deno.test('Time Processor getter/setter', () => {
+   const bpm = editedTiming();
 
    assertEquals(bpm.bpm, 120);
    assertAlmostEquals(bpm.offset, 100, EPSILON);
@@ -289,76 +229,14 @@ Deno.test('Time Processor beat to JSON time', () => {
 });
 
 Deno.test('Time Processor second to beat time', () => {
-   const bpm = TimeProcessor.create(
-      128,
-      [
-         { _time: 0, _BPM: 64, _beatsPerBar: 4, _metronomeOffset: 4 },
-         { b: 12, m: 128, p: 4, o: 4 },
-         {
-            _time: 24,
-            _bpm: 256,
-            _beatsPerBar: 4,
-            _metronomeOffset: 4,
-         } as v2.IBPMChangeOld,
-      ],
-      123,
-   );
-
-   bpm.bpm = 120;
-   bpm.offset = 100;
-   bpm.timescale = [
-      { b: 0, m: 60 },
-      { time: 12, bpm: 120 },
-      { time: 24, bpm: 240, scale: 0.5 },
-   ];
-   bpm.change = [
-      { _time: 0, _BPM: 60, _beatsPerBar: 4, _metronomeOffset: 4 },
-      { b: 12, m: 120, p: 4, o: 4 },
-      {
-         _time: 24,
-         _bpm: 240,
-         _beatsPerBar: 4,
-         _metronomeOffset: 4,
-      } as v2.IBPMChangeOld,
-   ];
+   const bpm = editedTiming();
 
    assertAlmostEquals(bpm.toBeatTime(20, true), 32, EPSILON);
    assertAlmostEquals(bpm.toBeatTime(20, false), 40, EPSILON);
 });
 
 Deno.test('Time Processor beat to real time', () => {
-   const bpm = TimeProcessor.create(
-      128,
-      [
-         { _time: 0, _BPM: 64, _beatsPerBar: 4, _metronomeOffset: 4 },
-         { b: 12, m: 128, p: 4, o: 4 },
-         {
-            _time: 24,
-            _bpm: 256,
-            _beatsPerBar: 4,
-            _metronomeOffset: 4,
-         } as v2.IBPMChangeOld,
-      ],
-      123,
-   );
-
-   bpm.bpm = 120;
-   bpm.offset = 100;
-   bpm.timescale = [
-      { b: 0, m: 60 },
-      { time: 12, bpm: 120 },
-      { time: 24, bpm: 240, scale: 0.5 },
-   ];
-   bpm.change = [
-      { _time: 0, _BPM: 60, _beatsPerBar: 4, _metronomeOffset: 4 },
-      { b: 12, m: 120, p: 4, o: 4 },
-      {
-         _time: 24,
-         _bpm: 240,
-         _beatsPerBar: 4,
-         _metronomeOffset: 4,
-      } as v2.IBPMChangeOld,
-   ];
+   const bpm = editedTiming();
 
    assertAlmostEquals(bpm.toRealTime(20, true), 16, EPSILON);
    assertAlmostEquals(bpm.toRealTime(20, false), 10, EPSILON);

@@ -10,13 +10,50 @@ import {
    serializeV2ColorBoostEvent,
    serializeV3ColorBoostEvent,
    serializeV4ColorBoostEvent,
+   type wrapper,
 } from '../deps.ts';
 
+function readWith<T extends object>(deserialize: (data: T) => wrapper.IWrapColorBoostEvent) {
+   // Check defaults even when legacy inputs omit required fields.
+   return (data: Partial<T>) => new ColorBoostEvent(deserialize(data as T));
+}
+
 const schemaList = [
-   [deserializeV4ColorBoostEvent, serializeV4ColorBoostEvent, 'V4 Color Boost Event'],
-   [deserializeV3ColorBoostEvent, serializeV3ColorBoostEvent, 'V3 Color Boost Event'],
-   [deserializeV2ColorBoostEvent, serializeV2ColorBoostEvent, 'V2 Color Boost Event'],
-   [deserializeV1ColorBoostEvent, serializeV1ColorBoostEvent, 'V1 Color Boost Event'],
+   {
+      version: 4,
+      read: readWith(deserializeV4ColorBoostEvent),
+      serialize: serializeV4ColorBoostEvent,
+      partial: { object: { b: 1 }, data: {} },
+      enabled: { object: { b: 1 }, data: { b: 1, customData: { test: true } } },
+      disabled: {
+         object: { b: 0, i: 0, customData: {} },
+         data: { b: 0, customData: { test: true } },
+      },
+   },
+   {
+      version: 3,
+      read: readWith(deserializeV3ColorBoostEvent),
+      serialize: serializeV3ColorBoostEvent,
+      partial: { b: 1 },
+      enabled: { b: 1, o: true, customData: { test: true } },
+      disabled: { b: 0, o: false, customData: { test: true } },
+   },
+   {
+      version: 2,
+      read: readWith(deserializeV2ColorBoostEvent),
+      serialize: serializeV2ColorBoostEvent,
+      partial: { _time: 1 },
+      enabled: { _time: 1, _type: 5, _value: 1, _floatValue: 0, _customData: { test: true } },
+      disabled: { _time: 0, _type: 5, _value: 0, _floatValue: 0, _customData: { test: true } },
+   },
+   {
+      version: 1,
+      read: readWith(deserializeV1ColorBoostEvent),
+      serialize: serializeV1ColorBoostEvent,
+      partial: { _time: 1 },
+      enabled: { _time: 1, _type: 5, _value: 1 },
+      disabled: { _time: 0, _type: 5, _value: 0 },
+   },
 ] as const;
 const BaseClass = ColorBoostEvent;
 const defaultValue = ColorBoostEvent.defaultValue;
@@ -59,126 +96,25 @@ Deno.test(`${nameTag} constructor & create instantiation`, () => {
    );
 });
 
-for (const tup of schemaList) {
-   const nameTag = tup[2];
-   // deno-lint-ignore no-explicit-any
-   const schema = tup[0] as any;
-   // deno-lint-ignore no-explicit-any
-   const serializer = tup[1] as any;
-   Deno.test(`${nameTag} from JSON instantiation`, () => {
-      // deno-lint-ignore no-explicit-any
-      let obj = new BaseClass(schema({} as any));
-      assertObjectMatch(
-         obj,
-         defaultValue,
-         `Unexpected default value from JSON object for ${nameTag}`,
-      );
-
-      switch (nameTag) {
-         case 'V4 Color Boost Event':
-            obj = new BaseClass(
-               schema({
-                  object: {
-                     b: 1,
-                  },
-                  data: {
-                     b: 1,
-                     customData: { test: true },
-                  },
-               }),
-            );
-            break;
-         case 'V3 Color Boost Event':
-            obj = new BaseClass(
-               schema({
-                  b: 1,
-                  o: true,
-                  customData: { test: true },
-               }),
-            );
-            break;
-         case 'V2 Color Boost Event':
-            obj = new BaseClass(
-               schema({
-                  _time: 1,
-                  _type: 5,
-                  _value: 1,
-                  _floatValue: 0,
-                  _customData: { test: true },
-               }),
-            );
-            break;
-         case 'V1 Color Boost Event':
-            obj = new BaseClass(
-               schema({
-                  _time: 1,
-                  _type: 5,
-                  _value: 1,
-               }),
-            );
-            break;
-      }
-      assertObjectMatch(
-         obj,
-         {
-            time: 1,
-            toggle: true,
-            customData: nameTag === 'V1 Color Boost Event' ? {} : { test: true },
-         },
-         `Unexpected instantiated value from JSON object for ${nameTag}`,
-      );
-
-      switch (nameTag) {
-         case 'V4 Color Boost Event':
-            obj = new BaseClass(
-               schema({
-                  object: {
-                     b: 1,
-                  },
-                  data: {},
-               }),
-            );
-            break;
-         case 'V3 Color Boost Event':
-            obj = new BaseClass(
-               schema({
-                  b: 1,
-               }),
-            );
-            break;
-         case 'V2 Color Boost Event':
-            obj = new BaseClass(schema({
-               _time: 1,
-            }));
-            break;
-         case 'V1 Color Boost Event':
-            obj = new BaseClass(
-               schema({
-                  _time: 1,
-               }),
-            );
-            break;
-      }
-      assertObjectMatch(
-         obj,
-         { ...defaultValue, time: 1 },
-         `Unexpected partially instantiated value from JSON object for ${nameTag}`,
-      );
+for (const { version, read, serialize, partial, enabled, disabled } of schemaList) {
+   Deno.test(`V${version} Color Boost Event from JSON instantiation`, () => {
+      assertObjectMatch(read({}), defaultValue);
+      assertObjectMatch(read(partial), { ...defaultValue, time: 1 });
+      assertObjectMatch(read(enabled), {
+         time: 1,
+         toggle: true,
+         customData: version === 1 ? {} : { test: true },
+      });
    });
 
-   Deno.test(`${nameTag} to JSON object`, () => {
-      const obj = new BaseClass({ customData: { test: true } });
-      const json = serializer(obj);
-      switch (nameTag) {
-         case 'V4 Color Boost Event':
-            assertEquals(json, {
-               object: { b: 0, i: 0, customData: {} },
-               data: { b: 0, customData: { test: true } },
-            });
-            break;
-         case 'V3 Color Boost Event':
-            assertEquals(json, { b: 0, o: false, customData: { test: true } });
-            break;
-      }
+   Deno.test(`V${version} Color Boost Event to JSON object`, () => {
+      const event = new BaseClass({ customData: { test: true } });
+      assertEquals(serialize(event), disabled);
+      event.time = 1;
+      event.toggle = true;
+      assertEquals(
+         serialize(event),
+         version === 4 ? { ...enabled, object: { b: 1, i: 0, customData: {} } } : enabled,
+      );
    });
 }

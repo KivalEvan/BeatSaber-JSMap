@@ -53,121 +53,42 @@ Deno.test('Pick Random', () => {
    assertEquals(misc.pickRandom(ary, rand), 3);
 });
 
-Deno.test('Shallow Copy', () => {
-   // acceptable
-   // deno-lint-ignore no-explicit-any
-   let testCopy: any;
-   testCopy = [];
-   assertEquals(misc.shallowCopy(testCopy), testCopy);
-   assert(misc.shallowCopy(testCopy) !== testCopy);
-   testCopy = {};
-   assertEquals(misc.shallowCopy(testCopy), testCopy);
-   assert(misc.shallowCopy(testCopy) !== testCopy);
-   testCopy = [{}, 0];
-   assertEquals(misc.shallowCopy(testCopy), testCopy);
-   assert(misc.shallowCopy(testCopy) !== testCopy);
-   testCopy = [0, 'lol'];
-   assertEquals(misc.shallowCopy(testCopy), testCopy);
-   assert(misc.shallowCopy(testCopy) !== testCopy);
-   testCopy = [{ yes: '' }];
-   assertEquals(misc.shallowCopy(testCopy), testCopy);
-   assert(misc.shallowCopy(testCopy) !== testCopy);
-   testCopy = {
-      string: 'abc',
-      number: 123.05,
-      boolean: true,
-      array: ['hi'],
-      object: { nested: 'hi' },
-   };
-   assertEquals(misc.shallowCopy(testCopy), testCopy);
-   assert(misc.shallowCopy(testCopy) !== testCopy);
-   testCopy = () => {};
-   assertEquals(misc.shallowCopy(testCopy), testCopy); // function returns as function
+Deno.test('Copy helpers preserve values and respect nested ownership', () => {
+   for (
+      const [copy, shared] of [
+         [misc.shallowCopy, true],
+         [misc.deepCopy, false],
+         [misc.jsonCopy, false],
+      ] as const
+   ) {
+      for (const input of ['', 0, false, null]) {
+         assertEquals(copy(input), input, copy.name);
+      }
+      if (copy !== misc.jsonCopy) {
+         const fn = () => {};
+         assertEquals(copy(fn), fn, copy.name);
+         assertEquals(copy(undefined), undefined, copy.name);
+      }
 
-   // non object stuff
-   assertEquals(misc.shallowCopy(''), '');
-   assertEquals(misc.shallowCopy(0), 0);
-   assertEquals(misc.shallowCopy(false), false);
-   assertEquals(misc.shallowCopy(Boolean()), Boolean());
-   assertEquals(misc.shallowCopy(undefined), undefined);
-   assertEquals(misc.shallowCopy(null), null);
-});
+      for (const input of [[], {}, [{}, 0], [0, 'lol'], [{ yes: '' }]]) {
+         const result = copy(input);
+         assertEquals(result, input, copy.name);
+         assert(result !== input, copy.name);
+      }
 
-Deno.test('Deep Copy', () => {
-   // acceptable
-   // deno-lint-ignore no-explicit-any
-   let testCopy: any;
-   testCopy = [];
-   assertEquals(misc.deepCopy(testCopy), testCopy);
-   assert(misc.deepCopy(testCopy) !== testCopy);
-   testCopy = {};
-   assertEquals(misc.deepCopy(testCopy), testCopy);
-   assert(misc.deepCopy(testCopy) !== testCopy);
-   testCopy = [{}, 0];
-   assertEquals(misc.deepCopy(testCopy), testCopy);
-   assert(misc.deepCopy(testCopy) !== testCopy);
-   testCopy = [0, 'lol'];
-   assertEquals(misc.deepCopy(testCopy), testCopy);
-   assert(misc.deepCopy(testCopy) !== testCopy);
-   testCopy = [{ yes: '' }];
-   assertEquals(misc.deepCopy(testCopy), testCopy);
-   assert(misc.deepCopy(testCopy) !== testCopy);
-   testCopy = {
-      string: 'abc',
-      number: 123.05,
-      boolean: true,
-      array: ['hi'],
-      object: { nested: 'hi' },
-   };
-   assertEquals(misc.deepCopy(testCopy), testCopy);
-   assert(misc.deepCopy(testCopy) !== testCopy);
-   testCopy = () => {};
-   assertEquals(misc.deepCopy(testCopy), testCopy); // function returns as function
-
-   // non object stuff
-   assertEquals(misc.deepCopy(''), '');
-   assertEquals(misc.deepCopy(0), 0);
-   assertEquals(misc.deepCopy(false), false);
-   assertEquals(misc.deepCopy(Boolean()), Boolean());
-   assertEquals(misc.deepCopy(undefined), undefined);
-   assertEquals(misc.deepCopy(null), null);
-});
-
-Deno.test('JSON Copy', () => {
-   // acceptable
-   // deno-lint-ignore no-explicit-any
-   let testCopy: any;
-   testCopy = [];
-   assertEquals(misc.jsonCopy(testCopy), testCopy);
-   assert(misc.jsonCopy(testCopy) !== testCopy);
-   testCopy = {};
-   assertEquals(misc.jsonCopy(testCopy), testCopy);
-   assert(misc.jsonCopy(testCopy) !== testCopy);
-   testCopy = [{}, 0];
-   assertEquals(misc.jsonCopy(testCopy), testCopy);
-   assert(misc.jsonCopy(testCopy) !== testCopy);
-   testCopy = [0, 'lol'];
-   assertEquals(misc.jsonCopy(testCopy), testCopy);
-   assert(misc.jsonCopy(testCopy) !== testCopy);
-   testCopy = [{ yes: '' }];
-   assertEquals(misc.jsonCopy(testCopy), testCopy);
-   assert(misc.jsonCopy(testCopy) !== testCopy);
-   testCopy = {
-      string: 'abc',
-      number: 123.05,
-      boolean: true,
-      array: ['hi'],
-      object: { nested: 'hi' },
-   };
-   assertEquals(misc.jsonCopy(testCopy), testCopy);
-   assert(misc.jsonCopy(testCopy) !== testCopy);
-
-   // non object stuff
-   assertEquals(misc.jsonCopy(''), '');
-   assertEquals(misc.jsonCopy(0), 0);
-   assertEquals(misc.jsonCopy(false), false);
-   assertEquals(misc.jsonCopy(Boolean()), Boolean());
-   assertEquals(misc.jsonCopy(null), null);
+      const input = {
+         string: 'abc',
+         number: 123.05,
+         boolean: true,
+         array: ['hi'],
+         object: { nested: 'hi' },
+      };
+      const result = copy(input);
+      assertEquals(result, input, copy.name);
+      assert(result !== input, copy.name);
+      assertEquals(result.array === input.array, shared, copy.name);
+      assertEquals(result.object === input.object, shared, copy.name);
+   }
 });
 
 Deno.test('Is Hexadecimal', () => {
