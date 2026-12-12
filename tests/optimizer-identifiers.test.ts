@@ -131,15 +131,23 @@ Deno.test('optimized saves handle absent and populated event custom data togethe
 });
 
 Deno.test('Vivify chain element prefab assignments preserve authored track names', () => {
-   const links = { track: ' chain links ', asset: 'assets/link.prefab' };
-   const customEvents = [
-      { b: 4, t: 'AssignObjectPrefab', d: { burstSliderElements: links } },
-      { b: 5, t: 'AssignObjectPrefab', d: { burstSlidersElement: links } },
-   ];
-   const source = { version: '3.3.0', customData: { customEvents } };
+   const event: v3.ICustomEventAssignObjectPrefab = {
+      b: 4,
+      t: 'AssignObjectPrefab',
+      d: { burstSliderElements: { track: ' chain links ', asset: 'assets/link.prefab' } },
+   };
+   const legacy: v3.ICustomEventAssignObjectPrefab = {
+      ...event,
+      d: { burstSlidersElement: event.d.burstSliderElements },
+   };
+   const source: v3.IDifficulty = {
+      version: '3.3.0',
+      customData: { customEvents: [event, legacy] },
+   };
+
    const saved = saveDifficulty(loadDifficulty(source, 3), 3);
 
-   assertEquals<object[] | undefined>(saved.customData?.customEvents, customEvents);
+   assertEquals(saved.customData?.customEvents, [event, legacy]);
 });
 
 Deno.test('Optimized saves preserve Noodle coordinate axes that fall back to the grid', () => {

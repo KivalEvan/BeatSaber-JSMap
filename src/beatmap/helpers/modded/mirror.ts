@@ -4,6 +4,15 @@ import { isVector3 } from '../../../utils/math/vector.ts';
 
 /**
  * Mirrors the object for Noodle Extensions in beatmap v2.
+ *
+ * @example
+ * ```ts
+ * import { mirrorNoodleExtensionsV2 } from '@kvl/bsmap';
+ *
+ * const note = { customData: { _position: [1, 2] as [number, number] } };
+ * mirrorNoodleExtensionsV2(note);
+ * console.log(note.customData._position); // [ -2, 2 ]
+ * ```
  */
 export function mirrorNoodleExtensionsV2<
    T extends {
@@ -12,7 +21,7 @@ export function mirrorNoodleExtensionsV2<
          & Pick<ICustomDataSlider, 'tailCoordinates'>;
    },
 >(data: T) {
-   if (data.customData._position) {
+   if (data.customData._position?.[0] != null) {
       data.customData._position[0] = -1 - data.customData._position[0];
    }
    if (data.customData._flip) {
@@ -43,6 +52,15 @@ export function mirrorNoodleExtensionsV2<
 
 /**
  * Mirrors the object for Noodle Extensions in beatmap v3.
+ *
+ * @example
+ * ```ts
+ * import { mirrorNoodleExtensionsV3 } from '@kvl/bsmap';
+ *
+ * const note = { customData: { coordinates: [1, 2] as [number, number] } };
+ * mirrorNoodleExtensionsV3(note);
+ * console.log(note.customData.coordinates); // [ -2, 2 ]
+ * ```
  */
 export function mirrorNoodleExtensionsV3<
    T extends {
@@ -51,10 +69,10 @@ export function mirrorNoodleExtensionsV3<
          & Pick<ICustomDataSlider, 'tailCoordinates'>;
    },
 >(data: T) {
-   if (data.customData.coordinates) {
+   if (data.customData.coordinates?.[0] != null) {
       data.customData.coordinates[0] = -1 - data.customData.coordinates[0];
    }
-   if (data.customData.tailCoordinates) {
+   if (data.customData.tailCoordinates?.[0] != null) {
       data.customData.tailCoordinates[0] = -1 - data.customData.tailCoordinates[0];
    }
    if (data.customData.flip) {

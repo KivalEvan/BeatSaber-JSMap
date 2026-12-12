@@ -54,7 +54,7 @@ export class EnvironmentBlock {
          components.ILightWithId.lightID = EnvironmentBlock.startLightID + EnvironmentBlock.index++;
          if (typeof options.type === 'number') {
             components.ILightWithId.type = options.type;
-            components.ILightWithId.lightID = options.id;
+            components.ILightWithId.lightID = options.id ?? components.ILightWithId.lightID;
          }
       }
       if (options.track) {

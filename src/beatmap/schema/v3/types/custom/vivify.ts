@@ -18,6 +18,7 @@ import type {
    Vector4PointDefinition,
 } from '../../../shared/types/custom/heck.ts';
 
+/** Material or global shader property. The value depends on the property type. */
 export interface IVivifyMaterialProperty {
    id: string;
    type: 'Texture' | 'Float' | 'Color' | 'Vector' | 'Keyword';
@@ -28,6 +29,7 @@ export interface IVivifyMaterialProperty {
       | Vector4PointDefinition;
 }
 
+/** Animator parameter on an instantiated prefab. */
 export interface IVivifyAnimatorProperty {
    id: string;
    type: 'Bool' | 'Float' | 'Integer' | 'Trigger';
@@ -49,27 +51,56 @@ export interface IVivifyCameraProperty {
    };
 }
 
+/**
+ * Set properties on a material in an asset bundle.
+ *
+ * @example
+ * ```ts
+ * const material: IVivifyCustomEventSetMaterialProperty = {
+ *    asset: 'assets/materials/screen.mat',
+ *    duration: 2,
+ *    properties: [{ id: '_Intensity', type: 'Float', value: 0.5 }],
+ * };
+ * ```
+ */
 export interface IVivifyCustomEventSetMaterialProperty {
    asset: string;
-   duration?: number; // float
+   /**
+    * Animation duration in beats.
+    *
+    * **Type:** `f32`
+    */
+   duration?: number;
    easing?: Easings;
    properties: IVivifyMaterialProperty[];
 }
 
+/** Set global shader properties over an optional duration in beats. */
 export interface IVivifyCustomEventSetGlobalProperty {
-   duration?: number; // float
+   /** **Type:** `f32` */
+   duration?: number;
    easing?: Easings;
    properties: IVivifyMaterialProperty[];
 }
 
+/** Copy a source texture to one or more destinations, optionally through a material. */
 export interface IVivifyCustomEventBlit {
    asset?: string;
-   priority?: number; // int
-   pass?: number; // int
+   /** **Type:** `i32` */
+   priority?: number;
+   /** **Type:** `i32` */
+   pass?: number;
    order?: 'BeforeMainEffect' | 'AfterMainEffect';
+   /** Texture name. `_Main` refers to the camera. */
    source?: string;
+   /** Texture names. `_Main` refers to the camera. */
    destination?: string | string[];
-   duration?: number; // float
+   /**
+    * Duration in beats. Zero runs the blit for one frame.
+    *
+    * **Type:** `f32`
+    */
+   duration?: number;
    easing?: Easings;
    properties?: IVivifyMaterialProperty[];
 }
@@ -80,12 +111,33 @@ export interface IVivifyCustomEventCreateCamera extends Nullable<IVivifyCameraPr
    depthTexture?: string;
 }
 
+/** Create a named render texture for use by Vivify events and shaders. */
 export interface IVivifyCustomEventCreateScreenTexture {
    id: string;
-   xRatio?: number; // float
-   yRatio?: number; // float
-   width?: number; // int
-   height?: number; // int
+   /**
+    * Divisor for the screen width.
+    *
+    * **Type:** `f32`
+    */
+   xRatio?: number;
+   /**
+    * Divisor for the screen height.
+    *
+    * **Type:** `f32`
+    */
+   yRatio?: number;
+   /**
+    * Texture width in pixels.
+    *
+    * **Type:** `i32`
+    */
+   width?: number;
+   /**
+    * Texture height in pixels.
+    *
+    * **Type:** `i32`
+    */
+   height?: number;
    colorFormat?:
       | 'ARGB32'
       | 'Depth'
@@ -126,6 +178,7 @@ export interface IVivifyCustomEventDestroyTexture {
    id: string;
 }
 
+/** Instantiate an asset bundle prefab with an optional ID and track. */
 export interface IVivifyCustomEventInstantiatePrefab {
    asset: string;
    id?: string;
@@ -137,13 +190,16 @@ export interface IVivifyCustomEventInstantiatePrefab {
    scale?: Vector3;
 }
 
+/** Destroy objects, cameras, or textures by their IDs. */
 export interface IVivifyCustomEventDestroyObject {
    id: string | string[];
 }
 
+/** Set animator parameters on a prefab identified by `id`. */
 export interface IVivifyCustomEventSetAnimatorProperty {
    id: string;
-   duration?: number; // float
+   /** **Type:** `f32` */
+   duration?: number;
    easing?: Easings;
    properties: IVivifyAnimatorProperty[];
 }
@@ -153,7 +209,9 @@ export interface IVivifyCustomEventSetCameraProperty {
    properties: IVivifyCameraProperty;
 }
 
+/** Assign prefabs to objects on specified tracks or to a saber. */
 export interface IVivifyCustomEventAssignObjectPrefab {
+   /** `Single` replaces assigned prefabs and `Additive` adds to them. */
    loadMode?: 'Single' | 'Additive';
    colorNotes?: {
       track: string;
@@ -161,16 +219,20 @@ export interface IVivifyCustomEventAssignObjectPrefab {
       anyDirectionAsset?: string;
       debrisAsset?: string;
    };
+   /** Prefabs for chain heads. */
    burstSliders?: {
       track: string;
       asset?: string;
       debrisAsset?: string;
    };
-   burstSlidersElement?: {
+   /** Prefabs for chain links. */
+   burstSliderElements?: {
       track: string;
       asset?: string;
       debrisAsset?: string;
    };
+   /** Legacy JSMap spelling. Use `burstSliderElements` for new Vivify events. */
+   burstSlidersElement?: IVivifyCustomEventAssignObjectPrefab['burstSliderElements'];
    bombNotes?: {
       track: string;
       asset?: string;
@@ -181,54 +243,83 @@ export interface IVivifyCustomEventAssignObjectPrefab {
       trailAsset?: string;
       trailTopPos?: Vector3;
       trailBottomPos?: Vector3;
-      trailDuration?: number; // float
-      trailSamplingFrequency?: number; // int
-      trailGranularity?: number; // int
+      /** **Type:** `f32` */
+      trailDuration?: number;
+      /** **Type:** `i32` */
+      trailSamplingFrequency?: number;
+      /** **Type:** `i32` */
+      trailGranularity?: number;
    };
 }
 
 export interface IVivifyCustomEventSetRenderingSettings {
-   duration?: number; // float
+   /** **Type:** `f32` */
+   duration?: number;
    easing?: Easings;
    renderSettings?: {
       ambientEquatorColor?: Vector4PointDefinition;
       ambientGroundColor?: Vector4PointDefinition;
-      ambientIntensity?: number | FloatPointDefinition; //float
+      /** Direct value type: `f32` */
+      ambientIntensity?: number | FloatPointDefinition;
       ambientLight?: Vector4PointDefinition;
+      /** Direct value: {@linkcode [schema].AmbientMode | AmbientMode} (`i32`). */
       ambientMode?: AmbientMode | FloatPointDefinition;
       ambientSkyColor?: Vector4PointDefinition;
+      /** Direct value: {@linkcode [schema].DefaultReflectionMode | DefaultReflectionMode} (`i32`). */
       defaultReflectionMode?: DefaultReflectionMode | FloatPointDefinition;
-      defaultReflectionResolution?: number | FloatPointDefinition; // int
-      flareFadeSpeed?: number | FloatPointDefinition; // float
-      flareStrength?: number | FloatPointDefinition; // float
+      /** Direct value type: `i32` */
+      defaultReflectionResolution?: number | FloatPointDefinition;
+      /** Direct value type: `f32` */
+      flareFadeSpeed?: number | FloatPointDefinition;
+      /** Direct value type: `f32` */
+      flareStrength?: number | FloatPointDefinition;
+      /** Direct value: {@linkcode [schema].Bool | Bool} (`i32`). */
       fog?: Bool | FloatPointDefinition;
       fogColor?: Vector4PointDefinition;
-      fogDensity?: number | FloatPointDefinition; // float
-      fogStartDistance?: number | FloatPointDefinition; // float
+      /** Direct value type: `f32` */
+      fogDensity?: number | FloatPointDefinition;
+      /** Direct value type: `f32` */
+      fogStartDistance?: number | FloatPointDefinition;
+      /** Direct value: {@linkcode [schema].FogMode | FogMode} (`i32`). */
       fogMode?: FogMode | FloatPointDefinition;
-      fogEndDistance?: number | FloatPointDefinition; // float
-      haloStrength?: number | FloatPointDefinition; // float
-      reflectionBounces?: number | FloatPointDefinition; // int
-      reflectionIntensity?: number | FloatPointDefinition; // float
+      /** Direct value type: `f32` */
+      fogEndDistance?: number | FloatPointDefinition;
+      /** Direct value type: `f32` */
+      haloStrength?: number | FloatPointDefinition;
+      /** Direct value type: `i32` */
+      reflectionBounces?: number | FloatPointDefinition;
+      /** Direct value type: `f32` */
+      reflectionIntensity?: number | FloatPointDefinition;
       skybox?: string;
       subtractiveShadowColor?: Vector4PointDefinition;
       sun?: string;
    };
    qualitySettings?: {
+      /** Direct value: {@linkcode [schema].AnisotropicFiltering | AnisotropicFiltering} (`i32`). */
       anisotropicFiltering?: AnisotropicFiltering | FloatPointDefinition;
       antiAliasing?: 0 | 2 | 4 | 8 | FloatPointDefinition;
-      pixelLightCount?: number | FloatPointDefinition; // int
+      /** Direct value type: `i32` */
+      pixelLightCount?: number | FloatPointDefinition;
+      /** Direct value: {@linkcode [schema].Bool | Bool} (`i32`). */
       realtimeReflectionProbes?: Bool | FloatPointDefinition;
       shadowCascades?: 0 | 2 | 4 | FloatPointDefinition;
-      shadowDistance?: number | FloatPointDefinition; // float
+      /** Direct value type: `f32` */
+      shadowDistance?: number | FloatPointDefinition;
+      /** Direct value: {@linkcode [schema].ShadowMaskMode | ShadowMaskMode} (`i32`). */
       shadowMaskMode?: ShadowMaskMode | FloatPointDefinition;
-      shadowNearPlaneOffset?: number | FloatPointDefinition; // float
+      /** Direct value type: `f32` */
+      shadowNearPlaneOffset?: number | FloatPointDefinition;
+      /** Direct value: {@linkcode [schema].ShadowProjection | ShadowProjection} (`i32`). */
       shadowProjection?: ShadowProjection | FloatPointDefinition;
+      /** Direct value: {@linkcode [schema].ShadowResolution | ShadowResolution} (`i32`). */
       shadowResolution?: ShadowResolution | FloatPointDefinition;
+      /** Direct value: {@linkcode [schema].Shadows | Shadows} (`i32`). */
       shadows?: Shadows | FloatPointDefinition;
+      /** Direct value: {@linkcode [schema].Bool | Bool} (`i32`). */
       softParticles?: Bool | FloatPointDefinition;
    };
    xrSettings?: {
+      /** Direct value: {@linkcode [schema].Bool | Bool} (`i32`). */
       useOcclusionMesh?: Bool | FloatPointDefinition;
    };
 }

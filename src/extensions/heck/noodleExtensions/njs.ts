@@ -130,9 +130,17 @@ export function gradientNjs<
    } else {
       offset = options.njsOffset;
    }
-   const startTime = objects[0].time;
-   const endTime = objects.at(-1)!.time;
-   objects.forEach((o) => {
+   let startTime = objects[0].time;
+   let endTime = objects.at(-1)!.time;
+   for (let i = 0, length = objects.length; i < length; i++) {
+      if (!(i in objects)) continue;
+      const { time } = objects[i];
+      if (time < startTime) startTime = time;
+      if (time > endTime) endTime = time;
+   }
+   for (let i = 0, length = objects.length; i < length; i++) {
+      if (!(i in objects)) continue;
+      const o = objects[i];
       o.customData.noteJumpMovementSpeed = lerp(
          options.easing!(normalize(o.time, startTime, endTime)),
          options.njsStart,
@@ -147,5 +155,5 @@ export function gradientNjs<
          o.customData.noteJumpStartBeatOffset = currNJS.calcHjdFromJd(options.jd) -
             currNJS.calcHjd(0);
       }
-   });
+   }
 }

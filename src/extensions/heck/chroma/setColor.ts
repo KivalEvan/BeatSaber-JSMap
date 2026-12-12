@@ -48,9 +48,19 @@ export function setColorGradient<
             return x;
          },
    };
-   const startTime = objects.at(0)!.time + opt.offsetStart;
-   const endTime = objects.at(-1)!.time + opt.offsetEnd;
-   objects.forEach((obj) => {
+   let startTime = objects[0].time;
+   let endTime = objects.at(-1)!.time;
+   for (let i = 0, length = objects.length; i < length; i++) {
+      if (!(i in objects)) continue;
+      const { time } = objects[i];
+      if (time < startTime) startTime = time;
+      if (time > endTime) endTime = time;
+   }
+   startTime += opt.offsetStart;
+   endTime += opt.offsetEnd;
+   for (let i = 0, length = objects.length; i < length; i++) {
+      if (!(i in objects)) continue;
+      const obj = objects[i];
       const norm = normalize(obj.time, startTime, endTime);
       const color = lerpColor(
          opt.colorStart,
@@ -59,7 +69,7 @@ export function setColorGradient<
          opt.colorType,
       );
       obj.customData.color = color;
-   });
+   }
 }
 
 export function setColorRandom<

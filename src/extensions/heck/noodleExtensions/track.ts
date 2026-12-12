@@ -35,14 +35,13 @@ function _removeTrack(
          ? (currentTrack.filter((s) => s) as string[])
          : undefined;
    }
+   const names = typeof trackToRemove === 'string' ? [trackToRemove] : trackToRemove;
    if (typeof currentTrack === 'string') {
-      return currentTrack === trackToRemove ? undefined : currentTrack;
+      return names.includes(currentTrack) ? undefined : currentTrack;
    }
-   if (typeof trackToRemove === 'string') {
-      return _removeTrack(currentTrack, [trackToRemove]);
-   }
-   for (const track of trackToRemove) {
-      currentTrack.splice(currentTrack.indexOf(track), 1);
+   for (const track of names === currentTrack ? names.slice() : names) {
+      const index = currentTrack.indexOf(track);
+      if (index !== -1) currentTrack.splice(index, 1);
    }
    return currentTrack.length ? (currentTrack.filter((s) => s) as string[]) : undefined;
 }
@@ -96,8 +95,10 @@ export function removeTrack<T extends { customData?: INEObject['customData'] }>(
          );
       }
    } else {
+      // One object's live track list can also be the removal list for the whole batch.
+      const names = Array.isArray(track) ? track.slice() : track;
       objects.forEach((obj) => {
-         removeTrack(obj, track);
+         removeTrack(obj, names);
       });
    }
    return objects;
