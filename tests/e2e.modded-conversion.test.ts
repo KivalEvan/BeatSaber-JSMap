@@ -3,9 +3,12 @@ import {
    assertEquals,
    assertExists,
    assertThrows,
+   Beatmap,
    loadDifficulty,
    loadLightshow,
    saveDifficulty,
+   toV2Beatmap,
+   toV3Beatmap,
    type v2,
    type v3,
    type v4,
@@ -71,6 +74,113 @@ for (const target of [1, 2, 3] as const) {
       assertEquals(difficulty.njsEvents, []);
    });
 }
+
+Deno.test('A failed track conversion leaves the original events and gameplay intact', () => {
+   const modern = loadDifficulty({
+      version: '3.3.0',
+      colorNotes: [{ b: 1, d: 1, a: 15, customData: { track: 'head' } }],
+      customData: {
+         fakeBombNotes: [{ b: 2 }],
+         customEvents: [
+            { b: 1, t: 'AnimateTrack', d: { track: 'head' } },
+            { b: 2, t: 'AnimateTrack', d: { track: 'head', position: 'missing' } },
+         ],
+      },
+   });
+   const legacy = loadDifficulty({
+      _version: '2.6.0',
+      _notes: [{ _time: 1, _type: 0, _cutDirection: 1345 }],
+      _customData: {
+         _customEvents: [
+            { _time: 1, _type: 'AssignPlayerToTrack', _data: { _track: 'head' } },
+            { _time: 2, _type: 'AnimateTrack', _data: { _track: 'head', _position: 'missing' } },
+         ],
+      },
+   });
+   for (
+      const [map, target, convert] of [
+         [modern, 2, toV2Beatmap],
+         [legacy, 3, toV3Beatmap],
+      ] as const
+   ) {
+      const original = structuredClone(map);
+      const { colorNotes, customData } = map.difficulty;
+      const note = colorNotes[0];
+      const metadata = note.customData;
+      for (
+         const attempt of [
+            () => convert(map),
+            () => saveDifficulty(map, target),
+         ]
+      ) {
+         assertThrows(attempt, Error, 'unknown point definition');
+         assertEquals(map, original);
+         assert(
+            map.difficulty.customData === customData && map.difficulty.colorNotes === colorNotes,
+         );
+         assert(colorNotes[0] === note && note.customData === metadata);
+      }
+   }
+});
+
+Deno.test('Rejected v2 saves preserve transferred metadata, fake objects and retry output', () => {
+   const source: v3.IDifficulty = {
+      version: '3.3.0',
+      colorNotes: [{ b: 2, d: 1, a: 15, customData: { track: 'main' } }],
+      burstSliders: [{ b: 2, tb: 3, sc: 3 }],
+      waypoints: [{ b: 4, customData: { worldRotation: 30 } }],
+      basicBeatmapEvents: [{ b: 1, et: 0, i: 1, customData: { lightID: 3 } }],
+      customData: {
+         fakeBombNotes: [{ b: 1 }],
+         customEvents: [{ b: 1, t: 'AnimateTrack', d: { track: 'main', repeat: 2 } }],
+      },
+   };
+   const map = loadDifficulty(source, 3, { customDataOwnership: 'transfer' });
+   const before = JSON.stringify(source);
+   const saved = saveDifficulty(map, 3);
+   const { customData, bombNotes } = map.difficulty;
+   const [event] = map.lightshow.basicEvents;
+   const waypoint = map.lightshow.waypoints[0].customData;
+   assertThrows(() => saveDifficulty(map, 2), Error, 'not compatible with v2');
+   assertEquals(JSON.stringify(source), before);
+   assert(map.difficulty.customData === customData && customData === source.customData);
+   assert(map.difficulty.bombNotes === bombNotes && bombNotes.length === 0);
+   assert(event.customData === source.basicBeatmapEvents![0].customData);
+   assert(map.lightshow.waypoints[0].customData === waypoint);
+   assertEquals(saveDifficulty(map, 3), saved);
+});
+
+Deno.test('A late export failure restores sorted class objects and lane rotations', () => {
+   const map = new Beatmap({
+      version: 3,
+      difficulty: {
+         colorNotes: [{ time: 2 }, { time: 1 }],
+         arcs: [{ time: 1, tailTime: 2 }],
+         rotationEvents: [{ time: 1, rotation: 30 }],
+      },
+      lightshow: {
+         lightColorEventBoxGroups: [{ boxes: [{ events: [{ time: 2 }, { time: 1 }] }] }],
+      },
+   });
+   const before = JSON.stringify(map);
+   const { rotationEvents, colorNotes } = map.difficulty;
+   const first = colorNotes[0];
+   assertThrows(
+      () =>
+         saveDifficulty(map, 4, {
+            postprocess: [() => {
+               throw new Error('postprocess failed');
+            }],
+         }),
+      Error,
+      'postprocess failed',
+   );
+   assertEquals(JSON.stringify(map), before);
+   assert(map.difficulty.rotationEvents === rotationEvents && colorNotes[0] === first);
+   saveDifficulty(map, 4);
+   assertEquals(map.version, 4);
+   assert(colorNotes[1] === first && first.laneRotation === 30);
+});
 
 Deno.test('v2 wall detection distinguishes full/crouch walls from Mapping Extensions', () => {
    const options = { enabled: true, throwOn: { mappingExtensions: true } };

@@ -2,16 +2,16 @@ import { getLogger } from '../../../logger.ts';
 import type { IChromaMaterial } from '../../schema/v2/types/custom/chroma.ts';
 import type { ICustomDataNote } from '../../schema/v2/types/custom/note.ts';
 import type { ICustomDataObstacle } from '../../schema/v2/types/custom/obstacle.ts';
+import type { ICustomDataDifficulty } from '../../schema/wrapper/types/custom/difficulty.ts';
 import type { IWrapBeatmap } from '../../schema/wrapper/types/beatmap.ts';
 import { hasNoodleExtensionsNoteV2 } from '../../helpers/modded/has.ts';
 import { NoteDirectionAngle } from '../../misc/remaps.ts';
 import type { NoteDirection } from '../../schema/shared/types/constants.ts';
 import { vectorMul } from '../../../utils/math/vector.ts';
-import { MAX_ARRAY_LENGTH } from '../../../utils/misc/_arrayLength.ts';
 import eventToV2 from '../customData/_eventToV2.ts';
 import objectToV2 from '../customData/_objectToV2.ts';
-import { renameCustomDataKey } from '../customData/_helpers.ts';
-import { trackAnimationToV2 } from '../customData/_trackAnimation.ts';
+import { convertDifficultyCustomData, renameCustomDataKey } from '../customData/_helpers.ts';
+import { checkAnimateTrackExpansion, trackAnimationToV2 } from '../customData/_trackAnimation.ts';
 import { prepareV4Rotation } from '../../helpers/_rotation.ts';
 
 function tag(name: string): string[] {
@@ -53,9 +53,9 @@ export function toV2Beatmap<T extends IWrapBeatmap>(
          data.version = 2;
          break;
       case 3:
-         checkAnimateTrackExpansion(data);
-         data.version = 2;
+         checkAnimateTrackExpansion(data.difficulty.customData);
          fromV3(data);
+         data.version = 2;
          break;
       case 4: {
          const { fakeBombNotes, fakeColorNotes, fakeObstacles } = data.difficulty.customData;
@@ -64,9 +64,9 @@ export function toV2Beatmap<T extends IWrapBeatmap>(
             colorNotes: fakeColorNotes?.map((obj) => obj.b ?? 0),
             obstacles: fakeObstacles?.map((obj) => obj.b ?? 0),
          });
-         checkAnimateTrackExpansion(data);
+         checkAnimateTrackExpansion(data.difficulty.customData);
+         fromV3(data);
          data.version = 2;
-         fromV3(data); // because they're the same anyway
          applyRotation?.();
          break;
       }
@@ -80,29 +80,8 @@ export function toV2Beatmap<T extends IWrapBeatmap>(
    return data;
 }
 
-function checkAnimateTrackExpansion(beatmap: IWrapBeatmap): void {
-   const events = beatmap.difficulty.customData.customEvents;
-   if (!events) return;
-   let remaining = MAX_ARRAY_LENGTH;
-   for (let i = 0; i < events.length; i++) {
-      const event = events[i];
-      if (event.t !== 'AnimateTrack') continue;
-      const repeat = event.d.repeat ?? 0;
-      if (!Number.isInteger(repeat) || repeat < 0 || repeat >= remaining) {
-         throw new RangeError(
-            'AnimateTrack repeat must be a nonnegative integer within array limits',
-         );
-      }
-      remaining -= repeat + 1;
-      if (!Number.isFinite(event.b + (event.d.duration ?? 0) * repeat)) {
-         throw new RangeError('AnimateTrack expansion must produce finite beats');
-      }
-   }
-}
-
 function fromV3<T extends IWrapBeatmap>(bm: T) {
-   const logger = getLogger();
-   const pointDefinitions = bm.difficulty.customData.pointDefinitions ?? {};
+   convertDifficultyCustomData(bm.difficulty.customData, convertCustomData);
 
    bm.difficulty.colorNotes.forEach((n) => {
       n.customData = objectToV2(n.customData);
@@ -190,14 +169,19 @@ function fromV3<T extends IWrapBeatmap>(bm: T) {
          delete e.customData._speed;
       }
    });
+}
 
-   for (const k in bm.difficulty.customData) {
+function convertCustomData(cd: ICustomDataDifficulty) {
+   const logger = getLogger();
+   const pointDefinitions = cd.pointDefinitions ?? {};
+
+   for (const k in cd) {
       if (k === 'customEvents') {
-         bm.difficulty.customData._customEvents = [];
-         for (const ce of bm.difficulty.customData.customEvents!) {
+         cd._customEvents = [];
+         for (const ce of cd.customEvents!) {
             if (ce.t === 'AnimateTrack') {
                for (let i = 0, repeat = ce.d.repeat ?? 0; i <= repeat; i++) {
-                  bm.difficulty.customData._customEvents.push({
+                  cd._customEvents.push({
                      _time: ce.b + (ce.d.duration ?? 0) * i,
                      _type: 'AnimateTrack',
                      _data: trackAnimationToV2(ce.d, pointDefinitions),
@@ -205,14 +189,14 @@ function fromV3<T extends IWrapBeatmap>(bm: T) {
                }
             }
             if (ce.t === 'AssignPathAnimation') {
-               bm.difficulty.customData._customEvents.push({
+               cd._customEvents.push({
                   _time: ce.b,
                   _type: 'AssignPathAnimation',
                   _data: trackAnimationToV2(ce.d, pointDefinitions, true),
                });
             }
             if (ce.t === 'AssignTrackParent') {
-               bm.difficulty.customData._customEvents.push({
+               cd._customEvents.push({
                   _time: ce.b,
                   _type: 'AssignTrackParent',
                   _data: {
@@ -223,7 +207,7 @@ function fromV3<T extends IWrapBeatmap>(bm: T) {
                });
             }
             if (ce.t === 'AssignPlayerToTrack') {
-               bm.difficulty.customData._customEvents.push({
+               cd._customEvents.push({
                   _time: ce.b,
                   _type: 'AssignPlayerToTrack',
                   _data: {
@@ -233,7 +217,7 @@ function fromV3<T extends IWrapBeatmap>(bm: T) {
                });
             }
             if (ce.t === 'AnimateComponent' && ce.d.BloomFogEnvironment) {
-               bm.difficulty.customData._customEvents.push({
+               cd._customEvents.push({
                   _time: ce.b,
                   _type: 'AssignFogTrack',
                   _data: {
@@ -254,11 +238,11 @@ function fromV3<T extends IWrapBeatmap>(bm: T) {
                });
             }
          }
-         delete bm.difficulty.customData.customEvents;
+         delete cd.customEvents;
          continue;
       }
       if (k === 'environment') {
-         bm.difficulty.customData._environment = bm.difficulty.customData.environment!.map((e) => {
+         cd._environment = cd.environment!.map((e) => {
             if (e.id && e.lookupMethod) {
                return {
                   _id: e.id,
@@ -328,43 +312,41 @@ function fromV3<T extends IWrapBeatmap>(bm: T) {
             }
             throw new Error('Error converting environment v3 to v2');
          });
-         delete bm.difficulty.customData.environment;
+         delete cd.environment;
          continue;
       }
       if (k === 'materials') {
-         bm.difficulty.customData._materials = {};
-         for (const m in bm.difficulty.customData.materials) {
-            bm.difficulty.customData._materials[m] = {
-               _shader: bm.difficulty.customData.materials[m].shader,
-               _shaderKeywords: bm.difficulty.customData.materials[m].shaderKeywords,
-               _collision: bm.difficulty.customData.materials[m].collision,
-               _track: bm.difficulty.customData.materials[m].track,
-               _color: bm.difficulty.customData.materials[m].color,
+         cd._materials = {};
+         for (const m in cd.materials) {
+            cd._materials[m] = {
+               _shader: cd.materials[m].shader,
+               _shaderKeywords: cd.materials[m].shaderKeywords,
+               _collision: cd.materials[m].collision,
+               _track: cd.materials[m].track,
+               _color: cd.materials[m].color,
             } as IChromaMaterial;
          }
-         delete bm.difficulty.customData.materials;
+         delete cd.materials;
          continue;
       }
       if (k === 'pointDefinitions') {
-         bm.difficulty.customData._pointDefinitions = [];
-         for (const p in bm.difficulty.customData.pointDefinitions!) {
-            bm.difficulty.customData._pointDefinitions.push({
+         cd._pointDefinitions = [];
+         for (const p in cd.pointDefinitions!) {
+            cd._pointDefinitions.push({
                _name: p,
-               _points: bm.difficulty.customData.pointDefinitions[p],
+               _points: cd.pointDefinitions[p],
             });
          }
-         delete bm.difficulty.customData.pointDefinitions;
+         delete cd.pointDefinitions;
          continue;
       }
       if (k === 'time') {
-         bm.difficulty.customData._time = bm.difficulty.customData[k];
-         delete bm.difficulty.customData.time;
+         cd._time = cd[k];
+         delete cd.time;
          continue;
       }
       if (k === 'BPMChanges') {
-         bm.difficulty.customData._BPMChanges = bm.difficulty.customData[
-            k
-         ]?.map((bpmc) => {
+         cd._BPMChanges = cd[k]?.map((bpmc) => {
             return {
                _time: bpmc.b,
                _BPM: bpmc.m,
@@ -372,16 +354,16 @@ function fromV3<T extends IWrapBeatmap>(bm: T) {
                _metronomeOffset: bpmc.o,
             };
          });
-         delete bm.difficulty.customData.BPMChanges;
+         delete cd.BPMChanges;
          continue;
       }
       if (k === 'bookmarks') {
-         bm.difficulty.customData._bookmarks = bm.difficulty.customData[k]?.map(
+         cd._bookmarks = cd[k]?.map(
             (b) => {
                return { _time: b.b, _name: b.n, _color: b.c };
             },
          );
-         delete bm.difficulty.customData.bookmarks;
+         delete cd.bookmarks;
          continue;
       }
    }

@@ -19,6 +19,7 @@
 * Preserved custom data keys, track names, and named animation references during saves
 * Fixed shared v3 FX and v4 index remapping and reduced v4 table deduplication time
 * Fixed Mapping Extensions values bypassing incompatible object checks on v1 and v3 saves
+* Restored the original beatmap after failed cross-version difficulty and lightshow saves
 * Fixed vanilla -60° rotations being saved as Mapping Extensions events in v1 and v2
 * Fixed npm declaration generation with Valibot 1.6
 # Noodle position helpers return null when either coordinate axis is missing

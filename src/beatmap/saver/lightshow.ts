@@ -12,7 +12,8 @@ import { saveBeatmap, tag } from './_main.ts';
  * Serialize normalized lightshow to a versioned JSON object.
  * Without a target version, the wrapper's version is used. A different
  * supported target converts the wrapper by default. Set `forceConvert` to
- * `false` to reject a mismatch. Conversion and sorting can mutate the wrapper.
+ * `false` to reject a mismatch. Successful conversion and sorting mutate the wrapper.
+ * A rejected cross-version save rolls back built-in conversion and sorting changes.
  *
  * @example
  * ```ts

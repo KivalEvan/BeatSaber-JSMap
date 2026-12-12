@@ -9,6 +9,7 @@ import type {
    InferBeatmapWrapper,
 } from '../schema/shared/types/infer.ts';
 import type { BeatmapFileType } from '../schema/shared/types/schema.ts';
+import { captureConversion } from './_rollback.ts';
 import { convertBeatmap } from '../mapping/converter.ts';
 import { resolveBeatmapOptimizer } from '../mapping/optimizer.ts';
 import { compatibilityCheck } from '../mapping/compatibility.ts';
@@ -113,78 +114,91 @@ export function saveBeatmap<
       );
    }
 
-   if (ver && attribute.version !== ver) {
-      if (!opt.forceConvert) {
-         throw new Error(
-            `Beatmap version unmatched, expected ${ver} but received ${data.version}`,
+   let restore: (() => void) | undefined;
+   try {
+      if (ver && attribute.version !== ver) {
+         if (!opt.forceConvert) {
+            throw new Error(
+               `Beatmap version unmatched, expected ${ver} but received ${data.version}`,
+            );
+         }
+         logger?.tWarn(
+            tag('saveBeatmap'),
+            'Beatmap version unmatched, expected',
+            ver,
+            'but received',
+            data.version,
+            'for version; Converting to beatmap version',
+            ver,
+         );
+         if (
+            (type === 'difficulty' || type === 'lightshow') &&
+            isSupportedMajorVersion('difficulty', attribute.version)
+         ) {
+            const beatmap = attribute as InferBeatmapWrapper<'difficulty'>;
+            restore = captureConversion(beatmap, ver, opt.sort);
+         }
+         attribute = convertBeatmap(
+            type,
+            ver,
+            attribute,
+            attribute.version as InferBeatmapSourceVersion<TFileType>,
          );
       }
-      logger?.tWarn(
-         tag('saveBeatmap'),
-         'Beatmap version unmatched, expected',
-         ver,
-         'but received',
-         data.version,
-         'for version; Converting to beatmap version',
-         ver,
-      );
-      attribute = convertBeatmap(
-         type,
-         ver,
-         attribute,
-         attribute.version as InferBeatmapSourceVersion<TFileType>,
-      );
-   }
 
-   if (opt.sort && 'sort' in attribute && typeof attribute.sort === 'function') {
-      logger?.tInfo(tag('saveBeatmap'), 'Sorting beatmap objects');
-      attribute.sort();
-   }
-
-   if (opt.validate.enabled) {
-      compatibilityCheck(type, attribute, ver, opt.validate?.compatibility);
-   }
-
-   logger?.tInfo(tag('saveBeatmap'), 'Serializing beatmap ' + type + ' as JSON');
-
-   const serializer = resolveBeatmapSerializer(type, ver);
-   const serialize = serializer.serialize;
-   let serial = Reflect.apply(serialize, serializer, [attribute]) as InferBeatmapSerial<
-      TFileType,
-      TVersion
-   >;
-   if (!serial) {
-      throw new Error(
-         'Failed to serialize beatmap, version ' + ver + ' is not supported.',
-      );
-   }
-
-   if (opt.optimize.enabled) {
-      logger?.tInfo(tag('saveBeatmap'), 'Optimizing beatmap JSON');
-      const optimize = resolveBeatmapOptimizer(type, ver);
-      if (optimize !== null) {
-         optimize(serial, opt.optimize);
+      if (opt.sort && 'sort' in attribute && typeof attribute.sort === 'function') {
+         logger?.tInfo(tag('saveBeatmap'), 'Sorting beatmap objects');
+         attribute.sort();
       }
+
+      if (opt.validate.enabled) {
+         compatibilityCheck(type, attribute, ver, opt.validate?.compatibility);
+      }
+
+      logger?.tInfo(tag('saveBeatmap'), 'Serializing beatmap ' + type + ' as JSON');
+
+      const serializer = resolveBeatmapSerializer(type, ver);
+      const serialize = serializer.serialize;
+      let serial = Reflect.apply(serialize, serializer, [attribute]) as InferBeatmapSerial<
+         TFileType,
+         TVersion
+      >;
+      if (!serial) {
+         throw new Error(
+            'Failed to serialize beatmap, version ' + ver + ' is not supported.',
+         );
+      }
+
+      if (opt.optimize.enabled) {
+         logger?.tInfo(tag('saveBeatmap'), 'Optimizing beatmap JSON');
+         const optimize = resolveBeatmapOptimizer(type, ver);
+         if (optimize !== null) {
+            optimize(serial, opt.optimize);
+         }
+      }
+
+      if (opt.validate.enabled) {
+         validateJSON(type, serial, ver, opt.validate?.schemaCheck);
+      }
+
+      const [posttransformer, ...postprocesses] = [...opt.postprocess].reverse() as [
+         (data: InferBeatmapSerial<TFileType, TVersion>, version: TVersion | null) => TSerial,
+         ...MirrorFn<InferBeatmapSerial<TFileType, TVersion>>[],
+      ];
+      postprocesses.forEach((fn, i) => {
+         logger?.tInfo(
+            tag('saveBeatmap'),
+            'Running postprocess function #' + (i + 1),
+         );
+         serial = fn(serial);
+         assertObject(type, `Invalid output from postprocess function #${i + 1}`, 'JSON', serial);
+      });
+
+      const json = posttransformer ? posttransformer(serial, ver) : serial as TSerial;
+      assertObject(type, 'Invalid output from posttransform function', 'JSON', json);
+      return json;
+   } catch (error) {
+      restore?.();
+      throw error;
    }
-
-   if (opt.validate.enabled) {
-      validateJSON(type, serial, ver, opt.validate?.schemaCheck);
-   }
-
-   const [posttransformer, ...postprocesses] = [...opt.postprocess].reverse() as [
-      (data: InferBeatmapSerial<TFileType, TVersion>, version: TVersion | null) => TSerial,
-      ...MirrorFn<InferBeatmapSerial<TFileType, TVersion>>[],
-   ];
-   postprocesses.forEach((fn, i) => {
-      logger?.tInfo(
-         tag('saveBeatmap'),
-         'Running postprocess function #' + (i + 1),
-      );
-      serial = fn(serial);
-      assertObject(type, `Invalid output from postprocess function #${i + 1}`, 'JSON', serial);
-   });
-
-   const json = posttransformer ? posttransformer(serial, ver) : serial as TSerial;
-   assertObject(type, 'Invalid output from posttransform function', 'JSON', json);
-   return json;
 }

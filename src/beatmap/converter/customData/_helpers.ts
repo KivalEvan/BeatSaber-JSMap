@@ -1,3 +1,4 @@
+import type { ICustomDataDifficulty } from '../../schema/wrapper/types/custom/difficulty.ts';
 import { setJsonProperty } from '../../../utils/misc/_jsonProperty.ts';
 import { hasOwn } from '../../../utils/misc/_hasOwn.ts';
 
@@ -93,3 +94,19 @@ export const animationV2Names = {
    scale: '_scale',
    time: '_time',
 };
+
+// Transform events and environments before changing objects. The converter only
+// replaces top-level entries, so keep both the payloads and the caller's root.
+export function convertDifficultyCustomData(
+   data: ICustomDataDifficulty,
+   convert: (draft: ICustomDataDifficulty) => void,
+): void {
+   const draft = { ...data };
+   convert(draft);
+   for (const key of Object.keys(data)) {
+      if (!hasOwn(draft, key)) delete data[key];
+   }
+   for (const key of Object.keys(draft)) {
+      if (!hasOwn(data, key) || data[key] !== draft[key]) setJsonProperty(data, key, draft[key]);
+   }
+}

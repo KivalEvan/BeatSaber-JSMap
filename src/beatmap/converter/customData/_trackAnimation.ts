@@ -1,3 +1,5 @@
+import type { ICustomDataDifficulty } from '../../schema/wrapper/types/custom/difficulty.ts';
+import { MAX_ARRAY_LENGTH } from '../../../utils/misc/_arrayLength.ts';
 import type { ICustomEventDataAnimateTrack as V2TrackData } from '../../schema/v2/types/custom/customEvent.ts';
 import type { ICustomEventDataAnimateTrack as V3TrackData } from '../../schema/v3/types/custom/customEvent.ts';
 import { animationV2Names, animationV3Names, renameKeys } from './_helpers.ts';
@@ -7,7 +9,7 @@ import { animationV2Names, animationV3Names, renameKeys } from './_helpers.ts';
 // create new points: the definition may also be used by an unscaled property.
 function scalePosition(
    value: unknown,
-   factor: number,
+   factor: number | null,
    definitions: Record<string, unknown>,
 ): unknown {
    if (value === undefined || value === null) return value;
@@ -21,14 +23,30 @@ function scalePosition(
    const scalePoint = (point: unknown): unknown[] => {
       if (
          !Array.isArray(point) || point.length < 3 ||
-         !point.slice(0, 3).every((n) => typeof n === 'number') ||
-         point.slice(3).some((n) => typeof n !== 'number' && typeof n !== 'string')
+         point.some((n, i) => typeof n !== 'number' && (i < 3 || typeof n !== 'string'))
       ) {
          throw new Error('Cannot convert dynamic track position or point modifiers between units');
       }
-      return point.map((n, i) => i < 3 ? n * factor : n);
+      return factor === null ? point : point.map((n, i) => i < 3 ? n * factor : n);
    };
-   return Array.isArray(value[0]) ? value.map(scalePoint) : scalePoint(value);
+   if (!Array.isArray(value[0])) return scalePoint(value);
+   if (factor === null) {
+      value.forEach(scalePoint);
+      return value;
+   }
+   return value.map(scalePoint);
+}
+
+function usesTransformTrack(data: V2TrackData, transformTracks: ReadonlySet<string>): boolean {
+   const tracks = Array.isArray(data._track) ? data._track : [data._track];
+   const transform = tracks.some((track) => transformTracks.has(track));
+   if (
+      transform && tracks.some((track) => !transformTracks.has(track)) &&
+      (data._position !== undefined || data._rotation !== undefined)
+   ) {
+      throw new Error('Cannot convert position/rotation on mixed Noodle and transform tracks');
+   }
+   return transform;
 }
 
 export function trackAnimationToV3(
@@ -37,14 +55,7 @@ export function trackAnimationToV3(
    definitions: Record<string, unknown>,
    path = false,
 ): V3TrackData {
-   const tracks = Array.isArray(data._track) ? data._track : [data._track];
-   const transform = !path && tracks.some((track) => transformTracks.has(track));
-   if (
-      transform && tracks.some((track) => !transformTracks.has(track)) &&
-      (data._position !== undefined || data._rotation !== undefined)
-   ) {
-      throw new Error('Cannot convert position/rotation on mixed Noodle and transform tracks');
-   }
+   const transform = !path && usesTransformTrack(data, transformTracks);
    const result = renameKeys(data, {
       ...animationV3Names,
       _track: 'track',
@@ -78,6 +89,34 @@ export function trackAnimationToV3(
    };
 }
 
+// Preflight runs the same checks without allocating a converted payload.
+function convertTrackTransforms(
+   data: V3TrackData & { _position?: unknown },
+   definitions: Record<string, unknown>,
+   result?: Record<string, unknown>,
+): void {
+   if (data.position !== undefined) {
+      if (data.offsetPosition !== undefined) {
+         throw new Error('Cannot represent independent position and offsetPosition in v2');
+      }
+      const position = data._position ??
+         scalePosition(data.position, result ? 1 / 0.6 : null, definitions);
+      if (result) {
+         result._position = position;
+         delete result.position;
+      }
+   }
+   if (data.rotation !== undefined) {
+      if (data.offsetWorldRotation !== undefined) {
+         throw new Error('Cannot represent independent rotation and offsetWorldRotation in v2');
+      }
+      if (result) {
+         result._rotation ??= data.rotation;
+         delete result.rotation;
+      }
+   }
+}
+
 export function trackAnimationToV2(
    data: V3TrackData,
    definitions: Record<string, unknown>,
@@ -91,20 +130,7 @@ export function trackAnimationToV2(
    });
    if (!path) {
       delete result.repeat; // AnimateTrack repeats are expanded by the caller.
-      if (data.position !== undefined) {
-         if (data.offsetPosition !== undefined) {
-            throw new Error('Cannot represent independent position and offsetPosition in v2');
-         }
-         result._position ??= scalePosition(data.position, 1 / 0.6, definitions);
-         delete result.position;
-      }
-      if (data.rotation !== undefined) {
-         if (data.offsetWorldRotation !== undefined) {
-            throw new Error('Cannot represent independent rotation and offsetWorldRotation in v2');
-         }
-         result._rotation ??= data.rotation;
-         delete result.rotation;
-      }
+      convertTrackTransforms(data, definitions, result);
    }
    return {
       _track: result._track as string | string[],
@@ -123,4 +149,65 @@ export function trackAnimationToV2(
          : { _time: result._time as V2TrackData['_time'] }),
       ...result,
    };
+}
+
+export function checkAnimateTrackExpansion(cd: ICustomDataDifficulty, preview = false): void {
+   const events = cd.customEvents;
+   if (!events) return;
+   const definitions = cd.pointDefinitions ?? {};
+   let remaining = MAX_ARRAY_LENGTH;
+   for (let i = 0; i < events.length; i++) {
+      const event = events[i];
+      if (event.t !== 'AnimateTrack') continue;
+      const repeat = event.d.repeat ?? 0;
+      if (!Number.isInteger(repeat) || repeat < 0 || repeat >= remaining) {
+         throw new RangeError(
+            'AnimateTrack repeat must be a nonnegative integer within array limits',
+         );
+      }
+      remaining -= repeat + 1;
+      if (!Number.isFinite(event.b + (event.d.duration ?? 0) * repeat)) {
+         throw new RangeError('AnimateTrack expansion must produce finite beats');
+      }
+      if (preview) convertTrackTransforms(event.d, definitions);
+   }
+}
+
+export function getTrackContext(cd: ICustomDataDifficulty) {
+   const transformTracks = new Set<string>();
+   const environments = cd._environment ?? [];
+   for (let i = 0; i < environments.length; i++) {
+      const environment = environments[i];
+      if (environment._track) transformTracks.add(environment._track);
+   }
+   const customEvents = cd._customEvents ?? [];
+   for (let i = 0; i < customEvents.length; i++) {
+      const event = customEvents[i];
+      if (event._type === 'AssignTrackParent') transformTracks.add(event._data._parentTrack);
+      if (event._type === 'AssignPlayerToTrack') {
+         const tracks = event._data._track;
+         const trackList = Array.isArray(tracks) ? tracks : [tracks];
+         for (let trackIndex = 0; trackIndex < trackList.length; trackIndex++) {
+            const track = trackList[trackIndex];
+            transformTracks.add(track);
+         }
+      }
+   }
+   const pointDefinitions = Object.fromEntries(
+      (cd._pointDefinitions ?? []).map((p) => [p._name, p._points]),
+   );
+   return { transformTracks, pointDefinitions };
+}
+
+export function checkLegacyTrackTransforms(cd: ICustomDataDifficulty): void {
+   if (!cd._customEvents?.length) return;
+   const { transformTracks, pointDefinitions } = getTrackContext(cd);
+   if (!transformTracks.size) return;
+   for (const event of cd._customEvents) {
+      if (event._type !== 'AnimateTrack') continue;
+      const data = event._data as V2TrackData & { position?: unknown };
+      if (usesTransformTrack(data, transformTracks) && data.position == null) {
+         scalePosition(data._position, null, pointDefinitions);
+      }
+   }
 }
