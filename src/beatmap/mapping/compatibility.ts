@@ -12,6 +12,11 @@ import { compatAudioData as compatV4AudioData } from '../schema/v4/compat/audioD
 import { compatDifficulty as compatV4Difficulty } from '../schema/v4/compat/difficulty.ts';
 import { compatInfo as compatV4Info } from '../schema/v4/compat/info.ts';
 import { compatLightshow as compatV4Lightshow } from '../schema/v4/compat/lightshow.ts';
+import { deepCopy } from '../../utils/misc/json.ts';
+import { convertBeatmap } from './converter.ts';
+import { isSupportedMajorVersion } from '../helpers/version.ts';
+import { previewDifficulty } from './_preview.ts';
+import { checkCustomEvents, usesBuiltInConverter } from './_customEvents.ts';
 import { getLogger } from '../../logger.ts';
 
 function tag(...rest: string[]): string[] {
@@ -52,6 +57,8 @@ export const lightshowCompatibilityMap: CompatibilityMap<'lightshow'> = {
    4: compatV4Lightshow,
 } as const satisfies CompatibilityMap<'lightshow'>;
 
+const builtInChecks = { ...difficultyCompatibilityMap };
+
 const defaultOptions: ICompatibilityOptions = {
    enabled: true,
    throwOn: { incompatibleObject: true, mappingExtensions: false },
@@ -59,6 +66,8 @@ const defaultOptions: ICompatibilityOptions = {
 
 /**
  * Ensures the wrapper contents of a beatmap file has proper compatibility with the indicated map format.
+ * For cross-version difficulty checks, preview the conversion without changing the input.
+ * This does not run serialization, optimization or output schema checks.
  * @param type The beatmap file type.
  * @param data The wrapper contents of the beatmap file.
  * @param version The implied map format of the beatmap file.
@@ -101,8 +110,20 @@ export function compatibilityCheck<
          return compatFn(data as InferBeatmapWrapper<'audioData'>, opt);
       }
       case 'difficulty': {
-         const compatFn = difficultyCompatibilityMap[version as InferBeatmapVersion<'difficulty'>];
-         return compatFn(data as InferBeatmapWrapper<'difficulty'>, opt);
+         const target = version as InferBeatmapVersion<'difficulty'>;
+         const compatFn = difficultyCompatibilityMap[target];
+         const beatmap = data as InferBeatmapWrapper<'difficulty'>;
+         if (beatmap.version === target) return compatFn(beatmap, opt);
+
+         checkCustomEvents(beatmap, target, opt);
+         const source = beatmap.version as InferBeatmapVersion<'difficulty'>;
+         // Replacements may need the whole wrapper, including unrelated lighting.
+         const builtIn = isSupportedMajorVersion('difficulty', source) &&
+            usesBuiltInConverter(target) && compatFn === builtInChecks[target];
+         const converted = builtIn
+            ? previewDifficulty(beatmap, target, !!opt.throwOn.mappingExtensions || !!logger)
+            : convertBeatmap('difficulty', target, deepCopy(beatmap), source);
+         return compatFn(converted, opt);
       }
       case 'lightshow': {
          const compatFn = lightshowCompatibilityMap[version as InferBeatmapVersion<'lightshow'>];

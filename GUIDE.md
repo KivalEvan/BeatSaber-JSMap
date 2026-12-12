@@ -198,6 +198,28 @@ globals.directory = './YOUR/MAP/FOLDER/PATH/';
 > character in programming world and would result in error. You may need to change the slash or
 > escape character.
 
+### Checking a difficulty export
+
+Use `compatibilityCheck` before exporting to another version. It checks how the target format will
+represent the difficulty, including note angles, without changing the wrapper. It does not run the
+serializer, optimizer or JSON schema validation.
+
+```ts
+const compatibility = { enabled: true, throwOn: { mappingExtensions: true } };
+compatibilityCheck('difficulty', data, 2, compatibility);
+const legacy = saveDifficulty(data, 2, { validate: { compatibility } });
+```
+
+A successful cross-version save still converts the wrapper in place. If the save throws, the
+built-in converter and sorter restore the wrapper so you can retry. This does not undo your own
+callbacks or a later file write.
+
+Saving rejects custom events the converter would omit, such as Vivify events when targeting v2. Set
+`validate.compatibility.throwOn.incompatibleObject` to `false` only if you accept losing
+incompatible objects and events. A converted event can still lose individual fields. Explicit
+conversions during loading or with `toV2Beatmap` can discard data before saving, so check the
+original wrapper first.
+
 ### Fast optimization mode
 
 V3/v4 difficulty and lightshow optimization uses `fastMode: true` by default, both directly and

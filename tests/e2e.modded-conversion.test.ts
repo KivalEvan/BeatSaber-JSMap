@@ -4,6 +4,7 @@ import {
    assertExists,
    assertThrows,
    Beatmap,
+   compatibilityCheck,
    loadDifficulty,
    loadLightshow,
    saveDifficulty,
@@ -109,6 +110,7 @@ Deno.test('A failed track conversion leaves the original events and gameplay int
       const metadata = note.customData;
       for (
          const attempt of [
+            () => compatibilityCheck('difficulty', map, target),
             () => convert(map),
             () => saveDifficulty(map, target),
          ]
@@ -180,6 +182,61 @@ Deno.test('A late export failure restores sorted class objects and lane rotation
    saveDifficulty(map, 4);
    assertEquals(map.version, 4);
    assert(colorNotes[1] === first && first.laneRotation === 30);
+});
+
+Deno.test('Unsupported custom events require explicit loss even when repeats hide the count', () => {
+   const map = loadDifficulty({
+      version: '3.3.0',
+      customData: {
+         customEvents: [
+            { b: 1, t: 'AnimateTrack', d: { track: 'a', duration: 1, repeat: 1 } },
+            { b: 3, t: 'DestroyObject', d: { id: 'a' } },
+         ],
+      },
+   });
+   const original = structuredClone(map);
+   for (const target of [1, 2] as const) {
+      const message = target === 1 ? 'AnimateTrack' : 'DestroyObject';
+      assertThrows(() => compatibilityCheck('difficulty', map, target), Error, message);
+      assertThrows(() => saveDifficulty(map, target), Error, message);
+      assertEquals(map, original);
+   }
+   const saved = saveDifficulty(map, 2, permitV2Loss);
+   assertEquals(saved._customData?._customEvents?.map((event) => event._time), [1, 2]);
+   assertEquals(map.version, 2);
+   const legacy = loadDifficulty({
+      _version: '2.6.0',
+      _customData: { _customEvents: [{ _time: 1, _type: 'UnknownMod', _data: {} }] },
+   });
+   assertThrows(() => saveDifficulty(legacy, 3), Error, 'UnknownMod');
+   assertEquals(legacy.version, 2);
+   saveDifficulty(legacy, 3, { validate: { enabled: false } });
+});
+
+Deno.test('Strict compatibility checks follow the target angle encoding without mutating notes', () => {
+   const strict = { enabled: true, throwOn: { mappingExtensions: true } };
+   const map = loadDifficulty({ version: '3.3.0', colorNotes: [{ b: 2, x: 1, d: 1, a: 15 }] });
+   const original = structuredClone(map);
+   assertThrows(
+      () => compatibilityCheck('difficulty', map, 2, strict),
+      Error,
+      'Mapping Extensions',
+   );
+   assertThrows(
+      () => saveDifficulty(map, 2, { validate: { compatibility: strict } }),
+      Error,
+      'Mapping Extensions',
+   );
+   assertEquals(map, original);
+   const saved = saveDifficulty(map, 2);
+   assertEquals(saved._notes?.[0]._cutDirection, 1345);
+   const before = structuredClone(map);
+   compatibilityCheck('difficulty', map, 3, strict);
+   assertEquals(map, before);
+   assertEquals(
+      saveDifficulty(map, 3, { validate: { compatibility: strict } }).colorNotes?.[0].a,
+      15,
+   );
 });
 
 Deno.test('v2 wall detection distinguishes full/crouch walls from Mapping Extensions', () => {

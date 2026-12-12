@@ -10,6 +10,7 @@ import type {
 } from '../schema/shared/types/infer.ts';
 import type { BeatmapFileType } from '../schema/shared/types/schema.ts';
 import { captureConversion } from './_rollback.ts';
+import { checkCustomEvents } from '../mapping/_customEvents.ts';
 import { convertBeatmap } from '../mapping/converter.ts';
 import { resolveBeatmapOptimizer } from '../mapping/optimizer.ts';
 import { compatibilityCheck } from '../mapping/compatibility.ts';
@@ -136,6 +137,9 @@ export function saveBeatmap<
             isSupportedMajorVersion('difficulty', attribute.version)
          ) {
             const beatmap = attribute as InferBeatmapWrapper<'difficulty'>;
+            if (type === 'difficulty' && opt.validate.enabled) {
+               checkCustomEvents(beatmap, ver, opt.validate.compatibility);
+            }
             restore = captureConversion(beatmap, ver, opt.sort);
          }
          attribute = convertBeatmap(

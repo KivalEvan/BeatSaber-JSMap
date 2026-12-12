@@ -9,7 +9,7 @@ export interface ICompatibilityOptions {
    /** Select which findings throw instead of being reported. */
    throwOn: {
       /**
-       * Throw if the object is not compatible in version schema.
+       * Throw for incompatible objects, including custom events dropped by conversion.
        *
        * @default true
        */
