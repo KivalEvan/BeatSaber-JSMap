@@ -2,14 +2,14 @@ import type { GetPositionFn, MirrorFn } from '../../beatmap/schema/shared/types/
 import type { IWrapObstacle } from '../../beatmap/schema/wrapper/types/obstacle.ts';
 import type { Vector2 } from '../../types/vector.ts';
 import { deepCopy } from '../../utils/misc/json.ts';
-import { vectorAdd } from '../../utils/math/vector.ts';
-import { mirrorCoordinate, resolveGridPosition } from '../../beatmap/helpers/core/gridObject.ts';
+import { mirrorCoordinate } from '../../beatmap/helpers/core/gridObject.ts';
 import {
    isInteractiveObstacle,
    isNegativeValueObstacle,
    isZeroValueObstacle,
 } from '../../beatmap/helpers/core/obstacle.ts';
 import { LINE_COUNT } from '../../beatmap/misc/remaps.ts';
+import { beatwallsPosition } from './_gridPosition.ts';
 import { GridObject } from './abstract/gridObject.ts';
 import { createObstacle } from '../../beatmap/schema/wrapper/obstacle.ts';
 
@@ -67,7 +67,7 @@ export class Obstacle extends GridObject implements IWrapObstacle {
    }
 
    override getPosition(fn?: GetPositionFn<this>): Vector2 {
-      return fn?.(this) ?? vectorAdd(resolveGridPosition(this), [-2, -0.5]);
+      return fn?.(this) ?? beatwallsPosition(this, true);
    }
 
    /**

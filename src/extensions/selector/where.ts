@@ -11,8 +11,8 @@ function compareValue(origin: any, compare: any): boolean {
       return compare.every((v, i) => compareValue(origin[i], v));
    }
    if (
-      typeof origin === 'object' &&
-      typeof compare === 'object' &&
+      origin !== null && typeof origin === 'object' &&
+      compare !== null && typeof compare === 'object' &&
       Object.keys(origin).length === Object.keys(compare).length
    ) {
       for (const k in compare) {

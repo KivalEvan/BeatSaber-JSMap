@@ -2,6 +2,7 @@ import type {
    EnvironmentName,
    ITrackDefinitions,
 } from '../../beatmap/schema/shared/types/environment.ts';
+import type { LooseAutocomplete } from '../../types/utils.ts';
 
 /** Record of Event Type to Name. */
 export const genericTypeMap: ITrackDefinitions<string> = {
@@ -356,9 +357,7 @@ export const environmentTypeMap: {
 /** Safely retrieve the name of an event type. */
 export function eventTypeRename(
    type: number,
-   environment: EnvironmentName,
+   environment: LooseAutocomplete<EnvironmentName>,
 ): string | undefined {
-   return (
-      environmentTypeMap[environment][type] ?? genericTypeMap[type] ?? undefined
-   );
+   return environmentTypeMap[environment as EnvironmentName]?.[type] ?? genericTypeMap[type];
 }

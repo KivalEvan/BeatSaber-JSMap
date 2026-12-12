@@ -86,47 +86,47 @@ export function isBasicNoneTrack(
    type: number,
    tracks: ITrackDefinitions<IBasicTrack>,
 ): boolean {
-   return tracks[type].type === -1;
+   return tracks[type]?.type === -1;
 }
 /** Check if event type is a basic event with "light" controls. */
 export function isBasicLightTrack(
    type: number,
    tracks: ITrackDefinitions<IBasicTrack>,
 ): boolean {
-   return tracks[type].type === 0;
+   return tracks[type]?.type === 0;
 }
 /** Check if event type is a basic event with "toggle" controls. */
 export function isBasicToggleTrack(
    type: number,
    tracks: ITrackDefinitions<IBasicTrack>,
 ): boolean {
-   return tracks[type].type === 1;
+   return tracks[type]?.type === 1;
 }
 /** Check if event type is a basic event with "float value" controls. */
 export function isBasicFloatValueTrack(
    type: number,
    tracks: ITrackDefinitions<IBasicTrack>,
 ): boolean {
-   return tracks[type].type === 3;
+   return tracks[type]?.type === 3;
 }
 /** Check if event type is a basic event with "integer value" controls. */
 export function isBasicIntValueTrack(
    type: number,
    tracks: ITrackDefinitions<IBasicTrack>,
 ): boolean {
-   return tracks[type].type === 4;
+   return tracks[type]?.type === 4;
 }
 /** Check if event type is a basic event with "character selection" controls. */
 export function isBasicBtsTrack(
    type: number,
    tracks: ITrackDefinitions<IBasicTrack>,
 ): boolean {
-   return tracks[type].type === 5;
+   return tracks[type]?.type === 5;
 }
 /** Check if event type is a basic event with "car selection" controls. */
 export function isBasicCarTrack(
    type: number,
    tracks: ITrackDefinitions<IBasicTrack>,
 ): boolean {
-   return tracks[type].type === 6;
+   return tracks[type]?.type === 6;
 }
