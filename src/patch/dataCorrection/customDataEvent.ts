@@ -7,28 +7,14 @@ function fixLightIDs(
    numbersOnly: boolean,
    defaultValue?: number,
 ): number[] {
-   const fixedValues: unknown[] = [];
-   for (let i = 0, length = values.length; i < length; i++) {
-      if (!(i in values)) continue;
+   const fixedValues = new Set<number>();
+   for (let i = 0; i < values.length; i++) {
       const value = values[i];
       if (numbersOnly ? typeof value === 'number' : value != null) {
-         fixedValues.push(value);
+         fixedValues.add(defaultValue === undefined ? fixInt(value) : fixInt(value, defaultValue));
       }
    }
-
-   let writeIndex = 0;
-   let previousValue: number | undefined;
-   for (let i = 0, length = fixedValues.length; i < length; i++) {
-      const fixedValue = defaultValue === undefined
-         ? fixInt(fixedValues[i])
-         : fixInt(fixedValues[i], defaultValue);
-      if (!i || fixedValue !== previousValue) {
-         fixedValues[writeIndex++] = fixedValue;
-      }
-      previousValue = fixedValue;
-   }
-   fixedValues.length = writeIndex;
-   return fixedValues.sort((a, b) => (a as number) - (b as number)) as number[];
+   return [...fixedValues].sort((a, b) => a - b);
 }
 
 /**
@@ -50,7 +36,7 @@ export function fixCustomDataEvent(
    if (cd._propID != null) cd._propID = fixInt(cd._propID, 1);
    if (cd._easing != null) cd._easing = fixString(cd._easing, 'easeLinear');
    if (cd._lerpType != null) cd._lerpType = fixString(cd._lerpType, 'RGB');
-   if (cd._nameFilter != null) cd._nameFilter = fixString(cd._nameFilter, '');
+   if (cd._nameFilter != null) cd._nameFilter = fixString(cd._nameFilter);
    if (cd._rotation != null) cd._rotation = fixFloat(cd._rotation, 0);
    if (cd._step != null) cd._step = fixFloat(cd._step, 0);
    if (cd._prop != null) cd._prop = fixFloat(cd._prop, 1);
@@ -78,7 +64,7 @@ export function fixCustomDataEvent(
    }
    if (cd.easing != null) cd.easing = fixString(cd.easing, 'easeLinear');
    if (cd.lerpType != null) cd.lerpType = fixString(cd.lerpType, 'RGB');
-   if (cd.nameFilter != null) cd.nameFilter = fixString(cd.nameFilter, '');
+   if (cd.nameFilter != null) cd.nameFilter = fixString(cd.nameFilter);
    if (cd.rotation != null) cd.rotation = fixInt(cd.rotation, 0);
    if (cd.step != null) cd.step = fixInt(cd.step, 0);
    if (cd.prop != null) cd.prop = fixInt(cd.prop, 1);

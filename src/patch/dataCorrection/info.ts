@@ -93,17 +93,11 @@ export function patchInfo<T extends IWrapInfo>(data: T): void {
             return v;
          });
    } else data.colorSchemes = [];
+   const lastColorScheme = data.colorSchemes.length - 1;
+   const lastEnvironment = Math.max(0, data.environmentNames.length - 1);
    for (const d of data.difficulties) {
-      d.colorSchemeId = clamp(
-         fixInt(d.colorSchemeId, 0),
-         0,
-         data.environmentNames.length - 1,
-      );
-      d.environmentId = clamp(
-         fixInt(d.environmentId, 0),
-         0,
-         data.colorSchemes.length - 1,
-      );
+      d.colorSchemeId = clamp(fixInt(d.colorSchemeId, -1), -1, lastColorScheme);
+      d.environmentId = clamp(fixInt(d.environmentId, 0), 0, lastEnvironment);
       d.njs = fixFloat(d.njs, 0);
       d.njsOffset = fixFloat(d.njsOffset, 0);
    }
