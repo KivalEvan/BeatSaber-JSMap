@@ -5,41 +5,50 @@ import type {
    InferBeatmapVersion,
    InferBeatmapWrapper,
 } from '../beatmap/schema/shared/types/infer.ts';
+import { globals } from '../globals.ts';
+import { path } from '../shims/path.ts';
 import type { IBeatmapInfoData } from './types.ts';
 import type { IReadOptions } from './types.ts';
 import { readDifficultyFile, readDifficultyFileSync } from './difficulty.ts';
 import { readLightshowFileSync } from './lightshow.ts';
 
-export async function readFromInfo<
-   T extends Pick<InferBeatmapWrapper<'info'>, 'difficulties'>,
+function prepareBatch<
    TVersion extends InferBeatmapVersion<'difficulty'>,
-   TWrapper extends Record<string, any> = InferBeatmapWrapper<'difficulty'>,
-   TSerial extends Record<string, any> = InferBeatmapSerial<
-      'difficulty',
-      TVersion
-   >,
+   TWrapper extends Record<string, any>,
+   TSerial extends Record<string, any>,
 >(
-   info: T,
-   options: IReadOptions<'difficulty', TVersion, TWrapper, TSerial> = {},
-): Promise<IBeatmapInfoData<TWrapper>[]> {
-   const ary: IBeatmapInfoData<TWrapper>[] = [];
-   for (const d of info.difficulties) {
+   info: Pick<InferBeatmapWrapper<'info'>, 'difficulties'>,
+   options: IReadOptions<'difficulty', TVersion, TWrapper, TSerial>,
+) {
+   const { difficulties } = info;
+   if (difficulties.length === 0) return;
+   const directory = path.resolve(options.directory ?? globals.directory);
+
+   function readEntry<TResult>(
+      difficulty: IBeatmapInfoData['info'],
+      read: (
+         filename: IBeatmapInfoData['info']['filename'],
+         options: IReadOptions<'difficulty', TVersion, TWrapper, TSerial>,
+      ) => TResult,
+   ): TResult {
       const [posttransformer, ...postprocesses] = [
          ...(options.load?.postprocess ?? []),
       ].reverse() as [
          (data: InferBeatmapWrapper<'difficulty'>) => TWrapper,
          ...MirrorFn<InferBeatmapWrapper<'difficulty'>>[],
       ];
-      const beatmap = await readDifficultyFile(d.filename, {
+      return read(difficulty.filename, {
          ...options,
+         directory,
          load: {
             ...options.load,
             postprocess: [
+               // Run the batch hooks before pairing so the final transform sees both files.
                ...postprocesses,
                (x) => {
                   if (x.version === 4) {
-                     const light = readLightshowFileSync(d.lightshowFilename, {
-                        directory: options.directory ?? options.directory,
+                     const light = readLightshowFileSync(difficulty.lightshowFilename, {
+                        directory,
                         load: {
                            customDataOwnership: options.load?.customDataOwnership ?? 'transfer',
                         },
@@ -53,9 +62,33 @@ export async function readFromInfo<
             ],
          },
       });
-      ary.push({ info: d, beatmap });
    }
-   return ary;
+
+   return { difficulties, readEntry };
+}
+
+export async function readFromInfo<
+   T extends Pick<InferBeatmapWrapper<'info'>, 'difficulties'>,
+   TVersion extends InferBeatmapVersion<'difficulty'>,
+   TWrapper extends Record<string, any> = InferBeatmapWrapper<'difficulty'>,
+   TSerial extends Record<string, any> = InferBeatmapSerial<
+      'difficulty',
+      TVersion
+   >,
+>(
+   info: T,
+   options: IReadOptions<'difficulty', TVersion, TWrapper, TSerial> = {},
+): Promise<IBeatmapInfoData<TWrapper>[]> {
+   const batch = prepareBatch(info, options);
+   if (!batch) return [];
+   const { difficulties, readEntry } = batch;
+   const entries: IBeatmapInfoData<TWrapper>[] = [];
+   for (let i = 0; i < difficulties.length; i++) {
+      const difficulty = difficulties[i];
+      const beatmap = await readEntry(difficulty, readDifficultyFile<TVersion, TWrapper, TSerial>);
+      entries.push({ info: difficulty, beatmap });
+   }
+   return entries;
 }
 
 export function readFromInfoSync<
@@ -70,38 +103,14 @@ export function readFromInfoSync<
    info: T,
    options: IReadOptions<'difficulty', TVersion, TWrapper, TSerial> = {},
 ): IBeatmapInfoData<TWrapper>[] {
-   const ary: IBeatmapInfoData<TWrapper>[] = [];
-   for (const d of info.difficulties) {
-      const [posttransformer, ...postprocesses] = [
-         ...(options.load?.postprocess ?? []),
-      ].reverse() as [
-         (data: InferBeatmapWrapper<'difficulty'>) => TWrapper,
-         ...MirrorFn<InferBeatmapWrapper<'difficulty'>>[],
-      ];
-      const beatmap = readDifficultyFileSync(d.filename, {
-         ...options,
-         load: {
-            ...options.load,
-            postprocess: [
-               ...postprocesses,
-               (x) => {
-                  if (x.version === 4) {
-                     const light = readLightshowFileSync(d.lightshowFilename, {
-                        directory: options.directory,
-                        load: {
-                           customDataOwnership: options.load?.customDataOwnership ?? 'transfer',
-                        },
-                     });
-                     x.lightshow = light.lightshow;
-                     x.lightshowFilename = light.lightshowFilename;
-                  }
-                  return x;
-               },
-               posttransformer,
-            ],
-         },
-      });
-      ary.push({ info: d, beatmap });
+   const batch = prepareBatch(info, options);
+   if (!batch) return [];
+   const { difficulties, readEntry } = batch;
+   const entries: IBeatmapInfoData<TWrapper>[] = [];
+   for (let i = 0; i < difficulties.length; i++) {
+      const difficulty = difficulties[i];
+      const beatmap = readEntry(difficulty, readDifficultyFileSync<TVersion, TWrapper, TSerial>);
+      entries.push({ info: difficulty, beatmap });
    }
-   return ary;
+   return entries;
 }
