@@ -1,5 +1,6 @@
 import type { IWrapBeatmapSubset } from '../schema/wrapper/types/beatmap.ts';
-import { lerp, normalize } from '../../utils/math/helpers.ts';
+import { lerp } from '../../utils/math/helpers.ts';
+import { MAX_ARRAY_LENGTH } from '../../utils/misc/_arrayLength.ts';
 import type { Member } from '../../types/utils.ts';
 
 type IScoreBeatmapSubset = IWrapBeatmapSubset<
@@ -13,6 +14,9 @@ type IScoreBeatmapSubset = IWrapBeatmapSubset<
    | 'tailPosY'
    | 'sliceCount'
 >;
+
+const INITIAL_MULTIPLIERS = [1, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4];
+const MAX_MULTIPLIER = 8;
 
 /** Scoring type of note. */
 export const ScoreType = {
@@ -32,7 +36,7 @@ export const ScoreType = {
  * 2 (ARC_HEAD) -> 115
  * 3 (ARC_TAIL) -> 115
  * 4 (CHAIN_HEAD) -> 85
- * 5 (CHAIN_TAIL) -> 20
+ * 5 (CHAIN_ELEMENT) -> 20
  * ```
  */
 export const ScoreValue: { readonly [key in Member<typeof ScoreType>]: number } = {
@@ -44,34 +48,59 @@ export const ScoreValue: { readonly [key in Member<typeof ScoreType>]: number } 
    [5]: 20,
 } as const;
 
-/** Calculate max score from beatmap. */
+/**
+ * Calculate the maximum score from wrapper color notes, arcs, and chains.
+ * Arc heads take priority over arc tails and chain heads at matching positions.
+ * Scoring elements are ordered by beat, with color notes preceding links on a tie.
+ *
+ * @throws {RangeError} If a chain requires an invalid number of scoring elements.
+ *
+ * @example
+ * ```ts
+ * import { calculateScore, NoteColor, NoteDirection, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    difficulty: { colorNotes: [{ time: 1, color: NoteColor.RED, direction: NoteDirection.DOWN }] },
+ * });
+ * calculateScore(beatmap); // 115
+ * ```
+ */
 export function calculateScore<T extends IScoreBeatmapSubset>(
    beatmap: T,
 ): number {
-   let total = 0;
-   let multiplier = 1;
-   const elements = generateScoreElement(beatmap);
-   for (let i = 0; i < elements.length; i++) {
-      if (multiplier < 8 && i === -3 + multiplier * 4) {
-         multiplier *= 2;
+   const elements = createNoteElements(beatmap);
+   let extraLinks = 0;
+   for (const { time, tailTime, sliceCount } of beatmap.difficulty.chains) {
+      if (!Number.isInteger(sliceCount) || sliceCount < 0) {
+         throw new RangeError('Invalid chain sliceCount');
       }
-      total += ScoreValue[elements[i].type] * multiplier;
+      if (sliceCount <= 1) continue;
+      const links = sliceCount - 1;
+      if (links > MAX_ARRAY_LENGTH - elements.length - extraLinks) {
+         throw new RangeError('Invalid array length');
+      }
+
+      // Later links of this chain always score at 8x, regardless of other objects.
+      const ordered = Math.min(links, INITIAL_MULTIPLIERS.length);
+      extraLinks += links - ordered;
+      for (let i = 0; i < ordered; i++) {
+         const index = tailTime < time ? links - i : i + 1;
+         elements.push({
+            type: ScoreType.CHAIN_ELEMENT,
+            time: lerp(index / links, time, tailTime),
+         });
+      }
+   }
+   elements.sort((a, b) => a.time - b.time);
+
+   let total = extraLinks * ScoreValue[ScoreType.CHAIN_ELEMENT] * MAX_MULTIPLIER;
+   for (let i = 0; i < elements.length; i++) {
+      total += ScoreValue[elements[i].type] * (INITIAL_MULTIPLIERS[i] ?? MAX_MULTIPLIER);
    }
    return total;
 }
 
-function generateScoreElement<T extends IScoreBeatmapSubset>(beatmap: T) {
-   return [
-      createNoteElement(beatmap),
-      createChainElement(beatmap.difficulty.chains),
-   ]
-      .flat()
-      .sort((a, b) => a.time - b.time);
-}
-
-// for now I only care about arc head/tail and chain head, arc takes priority
-// FIXME: use epsilon dammit
-function createNoteElement<T extends IScoreBeatmapSubset>(beatmap: T) {
+function createNoteElements<T extends IScoreBeatmapSubset>(beatmap: T) {
    const mapArcHead = new Map<number, T['difficulty']['arcs']>();
    const mapArcTail = new Map<number, T['difficulty']['arcs']>();
    const mapChainHead = new Map<number, T['difficulty']['chains']>();
@@ -96,65 +125,32 @@ function createNoteElement<T extends IScoreBeatmapSubset>(beatmap: T) {
       mapChainHead.get(chain.time)!.push(chain);
    }
 
-   return beatmap.difficulty.colorNotes.map((n) => {
-      const hasArc = mapArcHead
-         .get(n.time)
-         ?.some(
-            (a) =>
-               a.color === n.color &&
-               a.tailPosX === n.posX &&
-               a.tailPosY === n.posY,
-         ) ||
-         mapArcTail
-            .get(n.time)
-            ?.some(
-               (a) =>
-                  a.color === n.color &&
-                  a.tailPosX === n.posX &&
-                  a.tailPosY === n.posY,
-            );
-      if (hasArc) {
-         return {
-            type: ScoreType.ARC_HEAD,
-            time: n.time,
-         } as const;
-      }
-
-      const hasChain = mapChainHead
-         .get(n.time)
-         ?.some(
+   const elements: { type: Member<typeof ScoreType>; time: number }[] = [];
+   const { colorNotes } = beatmap.difficulty;
+   for (let i = 0, length = colorNotes.length; i < length; i++) {
+      if (!(i in colorNotes)) continue;
+      const n = colorNotes[i];
+      let type: Member<typeof ScoreType> = ScoreType.NORMAL;
+      if (
+         mapArcHead.get(n.time)?.some(
+            (a) => a.color === n.color && a.posX === n.posX && a.posY === n.posY,
+         )
+      ) {
+         type = ScoreType.ARC_HEAD;
+      } else if (
+         mapArcTail.get(n.time)?.some(
+            (a) => a.color === n.color && a.tailPosX === n.posX && a.tailPosY === n.posY,
+         )
+      ) {
+         type = ScoreType.ARC_TAIL;
+      } else if (
+         mapChainHead.get(n.time)?.some(
             (c) => c.color === n.color && c.posX === n.posX && c.posY === n.posY,
-         );
-      if (hasChain) {
-         return {
-            type: ScoreType.CHAIN_HEAD,
-            time: n.time,
-         } as const;
+         )
+      ) {
+         type = ScoreType.CHAIN_HEAD;
       }
-
-      return {
-         type: ScoreType.NORMAL,
-         time: n.time,
-      } as const;
-   });
-}
-
-function createChainElement<
-   T extends IScoreBeatmapSubset['difficulty']['chains'][number],
->(chains: T[]) {
-   return chains.flatMap((c) => {
-      if (c.sliceCount > 1) {
-         return new Array(c.sliceCount - 1).map((_, i) => {
-            return {
-               type: ScoreType.CHAIN_ELEMENT,
-               time: lerp(
-                  normalize(i + 1, 0, c.sliceCount),
-                  c.time,
-                  c.tailTime,
-               ),
-            } as const;
-         });
-      }
-      return [];
-   });
+      elements.push({ type, time: n.time });
+   }
+   return elements;
 }
