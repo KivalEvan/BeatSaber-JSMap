@@ -51,6 +51,7 @@ export const EnvironmentName = [
    'HipHopMixtape2Environment',
    'Halloween2026Environment',
    'PrismEnvironment',
+   'RockMixtape2Environment',
    'GlassDesertEnvironment',
    'MultiplayerEnvironment',
 ] as const;
@@ -109,7 +110,8 @@ export type EnvironmentV3Name =
    | 'ProdigyEnvironment'
    | 'HipHopMixtape2Environment'
    | 'Halloween2026Environment'
-   | 'PrismEnvironment';
+   | 'PrismEnvironment'
+   | 'RockMixtape2Environment';
 
 /** List of available 360 environment in base game. */
 export type Environment360Name =

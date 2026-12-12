@@ -180,6 +180,7 @@ export const LightIDList: {
    HipHopMixtape2Environment: {},
    Halloween2026Environment: {},
    PrismEnvironment: {},
+   RockMixtape2Environment: {},
    GlassDesertEnvironment: {
       0: Array.from(Array(6), (_, i) => i + 1),
       1: Array.from(Array(8), (_, i) => i + 1),

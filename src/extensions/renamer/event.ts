@@ -344,6 +344,11 @@ export const environmentTypeMap: {
       5: 'Boost Colors',
       6: 'Ambient',
    },
+   RockMixtape2Environment: {
+      4: 'Player Place',
+      5: 'Boost Colors',
+      6: 'Ambient',
+   },
    GlassDesertEnvironment: {},
    MultiplayerEnvironment: {},
 };

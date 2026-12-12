@@ -1184,6 +1184,7 @@ export const LightIDList: {
    HipHopMixtape2Environment: {},
    Halloween2026Environment: {},
    PrismEnvironment: {},
+   RockMixtape2Environment: {},
    GlassDesertEnvironment: {
       '0': [1, 2, 3, 4, 5, 6],
       '1': [1, 2, 3, 4, 5, 6, 7, 8],

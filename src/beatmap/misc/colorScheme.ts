@@ -57,6 +57,7 @@ export const EnvironmentSchemeName: {
    HipHopMixtape2Environment: 'Hip Hop Mixtape 2',
    Halloween2026Environment: 'Ghastly',
    PrismEnvironment: 'Prism',
+   RockMixtape2Environment: 'Rock Mixtape 2',
    MultiplayerEnvironment: 'Origins',
 } as const;
 
@@ -512,6 +513,17 @@ export const ColorScheme: {
       _envColorLeftBoost: { r: 0.53725493, g: 0.149019614, b: 0.580392182 },
       _envColorRightBoost: { r: 0.007843138, g: 0.254901975, b: 0.580392182 },
       _envColorWhiteBoost: { r: 0.725490212, g: 0.725490212, b: 0.725490212 },
+   },
+   'Rock Mixtape 2': {
+      _colorLeft: { r: 0.8235294, g: 0.20392157, b: 0.36078432 },
+      _colorRight: { r: 0.5019608, g: 0.58431375, b: 1 },
+      _obstacleColor: { r: 0.52156866, g: 0.69803923, b: 0.6862745 },
+      _envColorLeft: { r: 0.8235294, g: 0.20392157, b: 0.36078432 },
+      _envColorRight: { r: 0.5019608, g: 0.58431375, b: 1 },
+      _envColorWhite: { r: 0.98895425, g: 0.9490196, b: 1 },
+      _envColorLeftBoost: { r: 0.9490196, g: 0.5058824, b: 0.14117648 },
+      _envColorRightBoost: { r: 0.52156866, g: 0.69803923, b: 0.6862745 },
+      _envColorWhiteBoost: { r: 0.9882353, g: 0.9490196, b: 1 },
    },
 } as const;
 
