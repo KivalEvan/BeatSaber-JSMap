@@ -11,7 +11,7 @@ import { EventLaneRotationValue, RotationValueEventValue } from '../../misc/rema
 export function serializeRotationEvent(data: IWrapRotationEvent): IEvent {
    let r = data.rotation % 360;
    if (r >= -60 && r <= 60 && r % 15 === 0 && r / 15 !== 0) {
-      r = RotationValueEventValue[r] || r + 1360;
+      r = RotationValueEventValue[r] ?? r + 1360;
    } else r += 1360;
    return {
       _time: data.time,

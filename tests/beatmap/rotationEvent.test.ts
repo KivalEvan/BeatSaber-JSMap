@@ -5,6 +5,7 @@ import {
    deserializeV2RotationEvent,
    deserializeV3RotationEvent,
    deserializeV4RotationEvent,
+   hasMappingExtensionsRotationV2,
    RotationEvent,
    serializeV1RotationEvent,
    serializeV2RotationEvent,
@@ -21,6 +22,33 @@ const schemaList = [
 const BaseClass = RotationEvent;
 const defaultValue = RotationEvent.defaultValue;
 const nameTag = 'Rotation Event';
+
+Deno.test('v1 and v2 rotation events preserve vanilla rotations and classify the encoded value', () => {
+   const cases = [
+      [-60, 0, false],
+      [-420, 0, false],
+      [300, 1660, true],
+      [-45, 1, false],
+      [0, 1360, true],
+      [15, 4, false],
+      [60, 7, false],
+      [75, 1435, true],
+   ] as const;
+   for (const [rotation, value, mappingExtensions] of cases) {
+      const event = new RotationEvent({ rotation });
+      assertEquals(hasMappingExtensionsRotationV2(event), mappingExtensions, `${rotation} degrees`);
+      assertEquals(serializeV1RotationEvent(event)._value, value, `v1 ${rotation} degrees`);
+      assertEquals(serializeV2RotationEvent(event)._value, value, `v2 ${rotation} degrees`);
+      assertEquals(
+         deserializeV1RotationEvent({ _time: 0, _type: 14, _value: value }).rotation,
+         rotation % 360,
+      );
+      assertEquals(
+         deserializeV2RotationEvent({ _time: 0, _type: 14, _value: value }).rotation,
+         rotation % 360,
+      );
+   }
+});
 
 Deno.test(`${nameTag} constructor & create instantiation`, () => {
    let obj = new BaseClass();

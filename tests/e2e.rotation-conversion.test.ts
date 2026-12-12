@@ -26,6 +26,44 @@ import {
 
 const directory = './tests/resources/examples';
 
+Deno.test('E2E rotation: v3 note angles keep scalar rotations and animations in Noodle syntax', () => {
+   const notes = [
+      { b: 1, x: 1, y: 1, c: 0, d: 1, a: 15, customData: { worldRotation: 0 } },
+      { b: 2, x: 1, y: 1, c: 0, d: 1, a: 15, customData: { worldRotation: 30 } },
+      {
+         b: 3,
+         x: 1,
+         y: 1,
+         c: 0,
+         d: 1,
+         a: 15,
+         customData: { animation: { dissolve: [[0, 0], [1, 1]] } },
+      },
+      { b: 4, x: 1, y: 1, c: 0, d: 1, a: 15 },
+   ];
+   const beatmap = loadDifficulty({ version: '3.3.0', colorNotes: notes });
+   const saved = saveDifficulty(beatmap, 2, { optimize: { enabled: false } });
+   assertEquals(saved._notes?.map((n) => [n._cutDirection, n._customData?._cutDirection]), [
+      [1, 15],
+      [1, 15],
+      [1, 15],
+      [1345, undefined],
+   ]);
+});
+
+Deno.test('E2E rotation: vanilla -60 degree events save without Mapping Extensions', () => {
+   for (const version of [1, 2] as const) {
+      const beatmap = loadDifficulty({
+         version: '3.3.0',
+         rotationEvents: [{ b: 1, e: 0, r: -60 }, { b: 2, e: 1, r: -420 }],
+      });
+      const saved = saveDifficulty(beatmap, version, {
+         validate: { compatibility: { enabled: true, throwOn: { mappingExtensions: true } } },
+      });
+      assertEquals(saved._events?.map((event) => event._value ?? 0), [0, 0]);
+   }
+});
+
 function json<T>(value: T): T {
    return JSON.parse(JSON.stringify(value));
 }

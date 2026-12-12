@@ -18,6 +18,7 @@
 * Fixed Info indices, numeric defaults, fake notes, links, light IDs, and animation data during repair
 * Preserved custom data keys, track names, and named animation references during saves
 * Fixed shared v3 FX and v4 index remapping and reduced v4 table deduplication time
+* Fixed vanilla -60° rotations being saved as Mapping Extensions events in v1 and v2
 * Fixed npm declaration generation with Valibot 1.6
 # Noodle position helpers return null when either coordinate axis is missing
 # AudioData.getBpmEvents requires a positive sample rate when BPM regions exist

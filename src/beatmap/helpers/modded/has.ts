@@ -96,7 +96,7 @@ export function hasNoodleExtensionsNoteV2<
    T extends Pick<IWrapColorNote | IWrapBombNote, 'customData'>,
 >(data: T): boolean {
    return (
-      Array.isArray(data.customData._animation) ||
+      (data.customData._animation !== null && typeof data.customData._animation === 'object') ||
       typeof data.customData._cutDirection === 'number' ||
       typeof data.customData._disableNoteGravity === 'boolean' ||
       typeof data.customData._disableNoteLook === 'boolean' ||
@@ -107,7 +107,8 @@ export function hasNoodleExtensionsNoteV2<
       typeof data.customData._noteJumpMovementSpeed === 'number' ||
       typeof data.customData._noteJumpStartBeatOffset === 'number' ||
       Array.isArray(data.customData._position) ||
-      Array.isArray(data.customData._rotation)
+      Array.isArray(data.customData._rotation) ||
+      typeof data.customData._rotation === 'number'
    );
 }
 
@@ -229,7 +230,7 @@ export function hasNoodleExtensionsRotationV2<
 export function hasMappingExtensionsRotationV2<
    T extends Pick<IWrapRotationEvent, 'rotation'>,
 >(data: T): boolean {
-   return !RotationValueEventValue[data.rotation];
+   return RotationValueEventValue[data.rotation % 360] === undefined;
 }
 
 /**
