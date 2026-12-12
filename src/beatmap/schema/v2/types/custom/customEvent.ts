@@ -24,7 +24,18 @@ export type ICustomEventDataAssignPathAnimation =
    & IChromaCustomEventDataAssignPathAnimation
    & INECustomEventDataAssignPathAnimation;
 
-/** Custom Event interface for AnimateTrack. */
+/**
+ * Animate properties of objects on one or more tracks at `_time` in beats.
+ *
+ * @example
+ * ```ts
+ * const event: ICustomEventAnimateTrack = {
+ *    _time: 8,
+ *    _type: 'AnimateTrack',
+ *    _data: { _track: 'walls', _duration: 1, _dissolve: [[0, 0], [1, 1]] },
+ * };
+ * ```
+ */
 export interface ICustomEventAnimateTrack {
    /**
     * **Type:** `f32`

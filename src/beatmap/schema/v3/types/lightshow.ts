@@ -9,7 +9,7 @@ import type { IFxEventBoxGroup } from './fxEventBoxGroup.ts';
 import type { IFxEventsCollection } from './fxEventsCollection.ts';
 
 /**
- * Schema for v3 `Lightshow`.
+ * The lighting fields of a v3 difficulty file, represented separately by JSMap.
  */
 export interface ILightshow extends IBaseItem {
    basicBeatmapEvents?: IBasicEvent[];

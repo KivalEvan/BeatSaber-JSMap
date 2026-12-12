@@ -22,7 +22,7 @@ export function serializeFxEventFloat(data: IWrapFxEventFloat): IFxEventFloatCon
 
 /** Deserialize schema object into beatmap v4 `Fx Event Float` object.
  * @param data The serialized schema object.
- * @param options The custom-data ownership options.
+ * @param options The custom data ownership options.
  * @returns The unwrapped beatmap object.
  */
 export function deserializeFxEventFloat(

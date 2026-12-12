@@ -43,7 +43,7 @@ export interface IEventBase extends IBaseObject {
     * 100 -> BPM Change
     * ```
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].EventType | EventType})
     */
    _type?: number;
    /**
@@ -65,6 +65,7 @@ export interface IEventBase extends IBaseObject {
  * Light schema for v2 `Event`.
  */
 export interface IEventLight extends IEventBase {
+   /** **Type:** `i32` ({@linkcode [schema].EventType | EventType}) */
    _type?: 0 | 1 | 2 | 3 | 4 | 6 | 7 | 10 | 11;
    /**
     * State of light event. ( Blue | Red | White )
@@ -76,7 +77,7 @@ export interface IEventLight extends IEventBase {
     * 4 | 8 | 12 -> Transition
     * ```
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].EventLightValue | EventLightValue})
     */
    _value?: number;
    /**
@@ -95,6 +96,7 @@ export interface IEventLight extends IEventBase {
  * Generic schema for v2 `Event`.
  */
 export interface IEventGeneric extends IEventBase {
+   /** **Type:** `i32` ({@linkcode [schema].EventType | EventType}) */
    _type?: number;
 }
 
@@ -102,6 +104,7 @@ export interface IEventGeneric extends IEventBase {
  * Boost schema for v2 `Event`.
  */
 export interface IEventBoost extends IEventBase {
+   /** **Type:** `i32` ({@linkcode [schema].EventType | EventType}) */
    _type?: 5;
    /**
     * Toggle between boost event.
@@ -115,6 +118,7 @@ export interface IEventBoost extends IEventBase {
  * Ring schema for v2 `Event`.
  */
 export interface IEventRing extends IEventBase {
+   /** **Type:** `i32` ({@linkcode [schema].EventType | EventType}) */
    _type?: 8;
    _customData?: IChromaEventRing;
 }
@@ -123,6 +127,7 @@ export interface IEventRing extends IEventBase {
  * Zoom schema for v2 `Event`.
  */
 export interface IEventZoom extends IEventBase {
+   /** **Type:** `i32` ({@linkcode [schema].EventType | EventType}) */
    _type?: 9;
    _customData?: IChromaEventRing & IChromaEventZoom;
 }
@@ -131,6 +136,7 @@ export interface IEventZoom extends IEventBase {
  * Laser schema for v2 `Event`.
  */
 export interface IEventLaser extends IEventBase {
+   /** **Type:** `i32` ({@linkcode [schema].EventType | EventType}) */
    _type?: 12 | 13;
    /**
     * Laser rotation speed in degree per second multiplied by 20.
@@ -145,6 +151,7 @@ export interface IEventLaser extends IEventBase {
  * Lane schema for v2 `Event`.
  */
 export interface IEventLaneRotation extends IEventBase {
+   /** **Type:** `i32` ({@linkcode [schema].EventType | EventType}) */
    _type?: 14 | 15;
    /**
     * Amount of angle changed clockwise.
@@ -169,6 +176,7 @@ export interface IEventLaneRotation extends IEventBase {
  * Extra schema for v2 `Event`.
  */
 export interface IEventExtra extends IEventBase {
+   /** **Type:** `i32` ({@linkcode [schema].EventType | EventType}) */
    _type?: 16 | 17 | 18 | 19;
 }
 
@@ -176,6 +184,7 @@ export interface IEventExtra extends IEventBase {
  * Special schema for v2 `Event`.
  */
 export interface IEventSpecial extends IEventBase {
+   /** **Type:** `i32` ({@linkcode [schema].EventType | EventType}) */
    _type?: 40 | 41 | 42 | 43;
 }
 
@@ -183,6 +192,7 @@ export interface IEventSpecial extends IEventBase {
  * BPM Change schema for v2 `Event`.
  */
 export interface IEventBPMChange extends IEventBase {
+   /** **Type:** `i32` ({@linkcode [schema].EventType | EventType}) */
    _type?: 100;
    /**
     * Changes the BPM to this value.

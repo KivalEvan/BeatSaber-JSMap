@@ -28,6 +28,13 @@ export function createChainLink(
    };
 }
 
+/**
+ * Create the links after the chain head. A slice count of zero or one produces no links.
+ * Position and angle callbacks still run in those cases.
+ *
+ * @throws {RangeError} If `sliceCount` is not a nonnegative integer or the resulting
+ * link count exceeds the maximum array length.
+ */
 export function createChainLinks(
    chain: IWrapChain,
    options: {

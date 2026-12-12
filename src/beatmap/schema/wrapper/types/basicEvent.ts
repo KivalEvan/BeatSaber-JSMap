@@ -35,11 +35,12 @@ export interface IWrapBasicEvent extends IWrapBaseObject {
     * 100 -> BPM Change
     * ```
     *
-    * **Type:** `i32`
+    * **Type:** `i32` (known values: {@linkcode [schema].EventType | EventType})
     */
    type: number;
    /**
-    * Value of basic event.
+    * Value of basic event. For light events, see {@linkcode [schema].EventLightValue | EventLightValue}
+    * for known values.
     *
     * **Type:** `i32`
     */

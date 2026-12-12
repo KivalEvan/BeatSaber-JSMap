@@ -6,6 +6,7 @@ import type { IWrapInfo, IWrapInfoBeatmap } from '../../wrapper/types/info.ts';
 import type { DeepPartial } from '../../../../types/utils.ts';
 import type { BeatmapFileType, IDeserializationOptions } from './schema.ts';
 
+/** Supported output major versions for each file type. */
 export type InferBeatmapVersion<
    TFileType extends BeatmapFileType = BeatmapFileType,
 > = TFileType extends 'info' ? 1 | 2 | 4
@@ -18,6 +19,7 @@ export type InferBeatmapVersion<
 export type InferBeatmapSourceVersion<TFileType extends BeatmapFileType = BeatmapFileType> =
    InferBeatmapVersion<TFileType extends 'lightshow' ? 'difficulty' : TFileType>;
 
+/** Normalized wrapper type for a file type. Difficulty and lightshow share a wrapper. */
 export type InferBeatmapWrapper<
    TFileType extends BeatmapFileType = BeatmapFileType,
 > = TFileType extends 'info' ? IWrapInfo
@@ -30,6 +32,7 @@ type AudioDataSerialMap = [never, never, v2.IBPMInfo, never, v4.IAudio];
 type DifficultySerialMap = [never, v1.IDifficulty, v2.IDifficulty, v3.IDifficulty, v4.IDifficulty];
 type LightshowSerialMap = [never, never, never, v3.ILightshow, v4.ILightshow];
 
+/** Version-specific JSON shape for a file type and major version. */
 export type InferBeatmapSerial<
    TFileType extends BeatmapFileType = BeatmapFileType,
    TVersion extends InferBeatmapVersion<TFileType> = InferBeatmapVersion<TFileType>,

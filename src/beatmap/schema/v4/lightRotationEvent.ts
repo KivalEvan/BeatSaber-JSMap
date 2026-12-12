@@ -26,7 +26,7 @@ export function serializeLightRotationEvent(
 
 /** Deserialize schema object into beatmap v4 `Light Rotation Event` object.
  * @param data The serialized schema object.
- * @param options The custom-data ownership options.
+ * @param options The custom data ownership options.
  * @returns The unwrapped beatmap object.
  */
 export function deserializeLightRotationEvent(

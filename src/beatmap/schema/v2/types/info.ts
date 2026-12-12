@@ -25,6 +25,8 @@ export interface IInfo {
    _songAuthorName: string;
    _levelAuthorName: string;
    /**
+    * Song tempo in beats per minute.
+    *
     * **Type:** `f32`
     */
    _beatsPerMinute: number;
@@ -37,10 +39,14 @@ export interface IInfo {
     */
    _shufflePeriod: number;
    /**
+    * Preview start time in seconds.
+    *
     * **Type:** `f32`
     */
    _previewStartTime: number;
    /**
+    * Preview duration in seconds.
+    *
     * **Type:** `f32`
     */
    _previewDuration: number;
@@ -51,6 +57,8 @@ export interface IInfo {
    _environmentNames?: EnvironmentName[];
    _colorSchemes?: IInfoColorScheme[];
    /**
+    * Song time offset in seconds.
+    *
     * **Type:** `f32`
     */
    _songTimeOffset: number;
@@ -103,23 +111,31 @@ export interface IInfoDifficulty {
     */
    _difficulty: DifficultyName;
    /**
-    * **Type:** {@linkcode DifficultyRank}
+    * **Type:** `i32` ({@linkcode [schema].DifficultyRank | DifficultyRank})
     */
    _difficultyRank: DifficultyRank;
    _beatmapFilename: LooseAutocomplete<GenericBeatmapFilename>;
    /**
+    * Note jump speed in game units per second.
+    *
     * **Type:** `f32`
     */
    _noteJumpMovementSpeed: number;
    /**
+    * Note jump start offset in beats.
+    *
     * **Type:** `f32`
     */
    _noteJumpStartBeatOffset: number;
    /**
+    * Index into `_colorSchemes`. `-1` uses the environment color scheme.
+    *
     * **Type:** `i32`
     */
    _beatmapColorSchemeIdx: number;
    /**
+    * Index into `_environmentNames`.
+    *
     * **Type:** `i32`
     */
    _environmentNameIdx: number;

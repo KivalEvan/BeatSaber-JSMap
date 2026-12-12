@@ -14,7 +14,8 @@ export interface IChain extends IBaseSlider {
     */
    sc?: number;
    /**
-    * Length multiplier of element in chain.
+    * Fraction of the head-to-tail curve used to place links.
+    * Values above `1` extend beyond the tail.
     * ```ts
     * 1 -> Normal length
     * 0.5 -> Half length

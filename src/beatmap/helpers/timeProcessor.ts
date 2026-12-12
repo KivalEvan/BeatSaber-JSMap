@@ -23,7 +23,22 @@ function legacyChangeTime(
       : Math.ceil(time - (offset * bpm) / 60 - 0.01);
 }
 
-/** Time processor for various utility around adjusted beat time, JSON time, reaction time, etc. */
+/**
+ * Convert between beat, real, and editor time. After a base BPM edit, reading a
+ * timing table or converting with it can replace its derived rows.
+ *
+ * The constructor accepts BPM events, time scales, and legacy BPM changes. `offset` is in
+ * milliseconds and defaults to zero. The two change formats serve different
+ * conversions and should not be mixed.
+ *
+ * @example
+ * ```ts
+ * import { TimeProcessor } from '@kvl/bsmap';
+ *
+ * const timing = new TimeProcessor(120, [{ b: 4, m: 240 }]);
+ * timing.toRealTime(8); // 3 seconds
+ * ```
+ */
 export class TimeProcessor {
    bpm: number;
    private _bpmChange: IBPMChangeTime[];
@@ -71,9 +86,14 @@ export class TimeProcessor {
    }
 
    /**
-    * Create and return an instance of BeatPerMinute class.
+    * Create a processor with an optional list of changes and offset in milliseconds.
+    *
+    * @example
     * ```ts
-    * const bpm = BeatPerMinute.create(bpm, bpmc, 0);
+    * import { TimeProcessor } from '@kvl/bsmap';
+    *
+    * const timing = TimeProcessor.create(120);
+    * timing.toRealTime(4); // 2 seconds
     * ```
     */
    static create = (
@@ -91,6 +111,7 @@ export class TimeProcessor {
       return new TimeProcessor(bpm, bpmChange, offset);
    };
 
+   /** Live legacy BPM change table, ordered by beat. */
    get change(): IBPMChangeTime[] {
       this.refreshTiming();
       return this._bpmChange;
@@ -101,6 +122,7 @@ export class TimeProcessor {
       this.refreshTiming();
       this._bpmChange = this.getBpmChangeTime(val);
    }
+   /** Live BPM event time-scale table, ordered by beat. */
    get timescale(): IBPMTimeScale[] {
       this.refreshTiming();
       return this._timeScale;
@@ -115,6 +137,7 @@ export class TimeProcessor {
       this.refreshTiming();
       this._timeScale = this.getTimeScale(val);
    }
+   /** Legacy editor offset in milliseconds. */
    get offset(): number {
       return this._offset * 1000;
    }
@@ -167,12 +190,6 @@ export class TimeProcessor {
       }
    }
 
-   /**
-    * Create new BPM change object that allow time to be read according to editor.
-    * ```ts
-    * const newBpmChange = bpm.getBpmChangeTime(bpmc);
-    * ```
-    */
    private getBpmChangeTime(
       bpmc: (
          | IBPMChangeTime
@@ -214,12 +231,6 @@ export class TimeProcessor {
       return bpmChange;
    }
 
-   /**
-    * Create new time scale object that adjust beat to BPM event.
-    * ```ts
-    * const newTimeScale = bpm.getTimeScale(bpmc);
-    * ```
-    */
    private getTimeScale(
       bpmc: (
          | IBPMTimeScale
@@ -247,17 +258,22 @@ export class TimeProcessor {
          });
    }
 
-   /**
-    * Adjust beat time by offset.
-    * ```ts
-    * const removedOffset = bpm.offsetBegone(beat);
-    * ```
-    */
    private offsetBegone(beat: number): number {
       if (this._offset === 0) return beat;
       return this.toBeatTime(this.toRealTime(beat, false) - this._offset);
    }
 
+   /**
+    * BPM at a beat using BPM events, or the base BPM before the first event.
+    *
+    * @example
+    * ```ts
+    * import { TimeProcessor } from '@kvl/bsmap';
+    *
+    * const timing = new TimeProcessor(120, [{ b: 4, m: 240 }]);
+    * timing.getBpmAtTime(4); // 240 BPM
+    * ```
+    */
    getBpmAtTime(beat: number): number {
       const scales = this.timescale;
       for (let i = scales.length - 1; i >= 0; i--) {
@@ -268,9 +284,16 @@ export class TimeProcessor {
    }
 
    /**
-    * Convert beat time at an offset beat to real-time in second.
+    * Convert a beat duration to seconds using the scale before `offset`.
+    * This uses one scale for the whole duration, even if it crosses a BPM event.
+    * When `timescale` is false, use the base BPM instead.
+    *
+    * @example
     * ```ts
-    * const durationSecond = bpm.toRealTimeOffset(obstacleTime, obstacleDuration);
+    * import { TimeProcessor } from '@kvl/bsmap';
+    *
+    * const timing = new TimeProcessor(120, [{ b: 4, m: 240 }]);
+    * timing.toRealTimeAtOffset(5, 2); // 0.5 seconds
     * ```
     */
    toRealTimeAtOffset(offset: number, beat: number, timescale = true): number {
@@ -287,12 +310,17 @@ export class TimeProcessor {
    }
 
    /**
-    * Convert beat time to real-time in second.
+    * Convert a beat position to seconds, accounting for BPM events by default.
+    * Pass `false` to use only the base BPM. The legacy editor offset is not applied.
+    *
+    * @example
     * ```ts
-    * const realTime = bpm.toRealTime(beat);
+    * import { TimeProcessor } from '@kvl/bsmap';
+    *
+    * const timing = new TimeProcessor(120, [{ b: 4, m: 240 }]);
+    * timing.toRealTime(8); // 3 seconds
     * ```
     */
-   // this is stupid
    toRealTime(beat: number, timescale = true): number {
       if (!timescale) {
          return (beat / this.bpm) * 60;
@@ -309,12 +337,17 @@ export class TimeProcessor {
    }
 
    /**
-    * Convert real-time in second to beat time.
+    * Convert seconds to a beat position, accounting for BPM events by default.
+    * Pass `false` to use only the base BPM. The legacy editor offset is not applied.
+    *
+    * @example
     * ```ts
-    * const beatTime = bpm.toBeatTime(rt);
+    * import { TimeProcessor } from '@kvl/bsmap';
+    *
+    * const timing = new TimeProcessor(120, [{ b: 4, m: 240 }]);
+    * timing.toBeatTime(3); // beat 8
     * ```
     */
-   // this is stupid 2 electric boogaloo
    toBeatTime(seconds: number, timescale = true): number {
       if (!timescale) {
          return (seconds * this.bpm) / 60;
@@ -335,12 +368,15 @@ export class TimeProcessor {
    }
 
    /**
-    * Convert editor beat time to actual JSON time.
-    * ```ts
-    * const JsonTime = bpm.toJsonTime(beat);
-    * ```
+    * Convert an editor beat to a JSON beat using legacy BPM changes and offset.
     *
-    * This only works with custom data BPM change.
+    * @example
+    * ```ts
+    * import { TimeProcessor } from '@kvl/bsmap';
+    *
+    * const timing = new TimeProcessor(120, [{ b: 4, m: 240, p: 4, o: 0 }]);
+    * timing.toJsonTime(8); // JSON beat 6
+    * ```
     */
    toJsonTime(beat: number): number {
       const changes = this.change;
@@ -357,12 +393,17 @@ export class TimeProcessor {
    }
 
    /**
-    * Adjust beat time from BPM changes and offset.
-    * ```ts
-    * const adjustedBeat = bpm.adjustTime(beat);
-    * ```
+    * Convert a JSON beat to an editor beat using legacy BPM changes and offset.
     *
-    * @deprecated only use if you are using info custom data song offset, typically exist in older v2 beatmaps
+    * @deprecated Use only for legacy beatmaps with an editor song offset.
+    *
+    * @example
+    * ```ts
+    * import { TimeProcessor } from '@kvl/bsmap';
+    *
+    * const timing = new TimeProcessor(120, [{ b: 4, m: 240, p: 4, o: 0 }]);
+    * timing.adjustTime(6); // editor beat 8
+    * ```
     */
    adjustTime(beat: number): number {
       const changes = this.change;

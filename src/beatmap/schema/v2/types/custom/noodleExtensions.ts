@@ -10,18 +10,40 @@ import type { IHeckBase } from './heck.ts';
 
 /** Noodle Extensions Object interface for Beatmap Object. */
 interface INEObject {
+   /**
+    * Beatwalls grid coordinates. Imported maps may omit an axis or use `null`
+    * to fall back to the base grid position.
+    *
+    * **Type:** `f32` per axis
+    */
    _position?: Vector2;
+   /**
+    * World rotation in degrees, as a Y angle or an XYZ tuple.
+    *
+    * **Type:** `f32` per component
+    */
    _rotation?: number | Vector3;
+   /**
+    * Local XYZ rotation in degrees.
+    *
+    * **Type:** `f32` per component
+    */
    _localRotation?: Vector3;
    /**
+    * Per-object note jump speed.
+    *
     * **Type:** `f32`
     */
    _noteJumpMovementSpeed?: number;
    /**
+    * Per-object note jump offset in beats.
+    *
     * **Type:** `f32`
     */
    _noteJumpStartBeatOffset?: number;
+   /** Marks the object as fake in the v2 format. */
    _fake?: boolean;
+   /** Controls whether the object can be interacted with. */
    _interactable?: boolean;
 }
 
@@ -55,9 +77,7 @@ export interface INEEvent extends ICustomDataBase {
    _rotation?: number;
 }
 
-/**
- * AssignPathAnimation interface for Noodle Extensions Custom Event.
- */
+/** Noodle properties for the v2 `AnimateTrack` event. */
 export interface INECustomEventDataAnimateTrack extends Required<IHeckBase> {
    _dissolve?: string | FloatPointDefinition;
    _dissolveArrow?: string | FloatPointDefinition;
@@ -75,7 +95,7 @@ export interface INECustomEventDataAssignPathAnimation extends Required<IHeckBas
    _definitePosition?: string | Vector3PointDefinition;
 }
 
-/** AssignPathAnimation interface for Noodle Extensions Custom Event. */
+/** Attach child tracks to a parent track. */
 export interface INECustomEventDataAssignTrackParent {
    _childrenTracks: string | string[];
    _parentTrack: string;
@@ -89,7 +109,7 @@ export interface INECustomEventDataAssignPlayerToTrack extends Required<IHeckBas
    _target?: PlayerObject;
 }
 
-/** Noodle Extensions Animation interface for Noodle Extensions Object. */
+/** Per-object v2 path animation. Strings refer to named point definitions. */
 export interface INEAnimation {
    _position?: string | Vector3PointDefinition;
    _rotation?: string | Vector3PointDefinition;

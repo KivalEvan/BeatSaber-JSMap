@@ -28,7 +28,7 @@ export function serializeInfoBeatmap(data: IWrapInfoBeatmap): IInfoBeatmap {
 
 /** Deserialize schema object into beatmap v4 `Info Beatmap` object.
  * @param data The serialized schema object.
- * @param options The custom-data ownership options.
+ * @param options The custom data ownership options.
  * @returns The unwrapped beatmap object.
  */
 export function deserializeInfoBeatmap(

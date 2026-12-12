@@ -1,21 +1,18 @@
 /**
- * Beat Saber general-purpose scripting module.
+ * Read, edit, convert, and write Beat Saber beatmaps.
  *
- * This module provides beatmap schema, class object, and various toolings to handle Beat Saber map.
- *
- * `extensions` module is omitted from the main module as it is unstable and contain 3rd-party library.
- *
- * `patch` module is separated as it is non-essential and used to correct issues from existing beatmap.
- *
- * If you wish to only use schema, feel free to import from `types` module directly.
+ * The main entry point includes file I/O, version-independent wrappers, schemas,
+ * and utilities. Use `@kvl/bsmap/schema` for schemas and wrapper factories,
+ * `@kvl/bsmap/extensions/core` for class adapters, or `@kvl/bsmap/patch` for repairs.
  *
  * @example Quickstart
  * ```ts
- * import { globals, readDifficultyFileSync, writeDifficultyFileSync } from "@kvl/bsmap";
- * globals.directory = '/path/to/map/folder/here'; // implicitly uses cwd if not written
- * const data = readDifficultyFileSync('ExpertStandard.dat', 3);
- * // ... do what you want here with `data`
- * writeDifficultyFileSync(data);
+ * import { globals, readDifficultyFileSync, wrapper, writeDifficultyFileSync } from '@kvl/bsmap';
+ *
+ * globals.directory = '/path/to/map';
+ * const beatmap = readDifficultyFileSync('ExpertStandard.dat');
+ * beatmap.difficulty.colorNotes.push(wrapper.createColorNote({ time: 4, posX: 1, color: 0 }));
+ * writeDifficultyFileSync(beatmap, { filename: 'ExpertStandard-edited.dat' });
  * ```
  *
  * @module

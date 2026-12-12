@@ -11,7 +11,7 @@ export interface IBasicEventTypesForKeywords {
    /**
     * Event type of basic event types for keywords.
     *
-    * **Type:** `i32[]`
+    * **Type:** `i32[]` ({@linkcode [schema].EventType | EventType})
     */
    e?: number[];
 }

@@ -20,9 +20,24 @@ function isLightGradient(obj: unknown): obj is IChromaLightGradient {
 }
 
 /**
- * Convert Chroma light gradient to transition event.
+ * Convert a Chroma light gradient to transition events in place.
+ * This conversion is not fully tested and may change lightshow effects.
+ *
+ * @example
  * ```ts
- * const newData = convert.V2ogChromaToChroma(oldData);
+ * import { chromaLightGradientToVanillaGradient, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 2,
+ *    lightshow: { basicEvents: [{
+ *       time: 4, type: 0, value: 1,
+ *       customData: { _lightGradient: {
+ *          _duration: 2, _startColor: [1, 0, 0, 1], _endColor: [0, 0, 1, 1],
+ *       } },
+ *    }] },
+ * });
+ * chromaLightGradientToVanillaGradient(beatmap);
+ * console.log(beatmap.lightshow.basicEvents.length); // 2
  * ```
  */
 export function chromaLightGradientToVanillaGradient<

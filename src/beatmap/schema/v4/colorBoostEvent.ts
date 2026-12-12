@@ -24,7 +24,7 @@ export function serializeColorBoostEvent(data: IWrapColorBoostEvent): IColorBoos
 
 /** Deserialize schema object into beatmap v4 `Color Boost Event` object.
  * @param data The serialized schema object.
- * @param options The custom-data ownership options.
+ * @param options The custom data ownership options.
  * @returns The unwrapped beatmap object.
  */
 export function deserializeColorBoostEvent(

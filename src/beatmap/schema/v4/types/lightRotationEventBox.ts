@@ -13,7 +13,7 @@ export interface ILightRotationEventBox extends IEventBoxCommon {
     * 2 -> Z
     * ```
     *
-    * **Type:** {@linkcode Axis}
+    * **Type:** `i32` ({@linkcode [schema].Axis | Axis})
     */
    a?: Axis;
    /**

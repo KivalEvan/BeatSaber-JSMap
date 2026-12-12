@@ -5,6 +5,12 @@ import { copyCustomData } from './copyCustomData.ts';
 import { createDifficulty } from './difficulty.ts';
 import { createLightshow } from './lightshow.ts';
 
+/**
+ * Create a normalized beatmap with defaults for omitted values.
+ * The default version is `-1`. Set a supported source version before saving.
+ * Custom data is copied by default. Set `customDataOwnership` to `transfer`
+ * to retain its references.
+ */
 export function createBeatmap(
    data: DeepPartial<IWrapBeatmap> = {},
    options?: IDeserializationOptions,

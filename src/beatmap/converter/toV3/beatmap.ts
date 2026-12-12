@@ -20,8 +20,16 @@ function tag(name: string): string[] {
 
 /**
  * Convert beatmap to beatmap v3.
+ * @example
  * ```ts
- * const converted = toV3Beatmap(data);
+ * import { toV3Beatmap, wrapper } from '@kvl/bsmap';
+ *
+ * const data = wrapper.createBeatmap({
+ *    version: 2,
+ *    difficulty: { colorNotes: [{ time: 4, posX: 1, color: 0, direction: 1 }] },
+ * });
+ * toV3Beatmap(data);
+ * console.log(data.difficulty.colorNotes[0].time); // 4
  * ```
  *
  * **WARNING:** Custom data may be lost on conversion, as well as other incompatible attributes.

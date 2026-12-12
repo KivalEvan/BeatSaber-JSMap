@@ -1,4 +1,6 @@
+/** Options for validating serialized beatmap data. */
 export interface ISchemaCheckOptions {
+   /** Enable schema checks. The loader disables them by default. */
    enabled: boolean;
    /**
     * If condition is not met, handle an error.
@@ -19,7 +21,8 @@ export interface ISchemaCheckOptions {
        */
       missing?: boolean;
       /**
-       * Ignore the optional condition when checking for missing key.
+       * Treat optional fields as required when checking legacy declarations.
+       * This does not change Standard Schema validation.
        *
        * @default false
        */

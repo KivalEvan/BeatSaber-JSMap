@@ -1,16 +1,16 @@
 import type { Easings } from '../../../../../types/easings.ts';
 import type { Vector3PointDefinition } from '../../../shared/types/custom/heck.ts';
 
-/** Heck Base Custom Event interface. */
+/** Heck track names targeted by a v2 custom event. */
 export interface IHeckBase {
    _track?: string | string[];
 }
 
-/**
- * AnimateTrack interface for Heck Custom Event.
- */
+/** Heck properties for the v2 `AnimateTrack` event. */
 export interface IHeckCustomEventDataAnimateTrack extends Required<IHeckBase> {
    /**
+    * Animation duration in beats.
+    *
     * **Type:** `f32`
     */
    _duration?: number;
@@ -21,10 +21,13 @@ export interface IHeckCustomEventDataAnimateTrack extends Required<IHeckBase> {
    _scale?: string | Vector3PointDefinition;
 }
 
-/**
- * AssignPathAnimation interface for Heck Custom Event.
- */
+/** Heck properties for the v2 `AssignPathAnimation` event. */
 export interface IHeckCustomEventDataAssignPathAnimation extends Required<IHeckBase> {
+   /**
+    * Transition duration in beats.
+    *
+    * **Type:** `f32`
+    */
    _duration?: number;
    _easing?: Easings;
    _position?: string | Vector3PointDefinition;
@@ -38,10 +41,7 @@ export interface IInfoSettingsCustomData {
       [key: string]: { [key: string]: boolean | string | number | undefined } | undefined;
    };
 }
-/**
- * Heck interface for difficulty info custom data.
- * Honestly, just look at heck wiki for this, it's too many.
- */
+/** Heck player, modifier, environment, color, and graphics settings for v2 Info. */
 export interface IHeckInfoCustomData extends IInfoSettingsCustomData {
    _settings?: {
       _playerOptions?: {

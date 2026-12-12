@@ -9,13 +9,24 @@ import type {
 import { saveBeatmap, tag } from './_main.ts';
 
 /**
- * Save beatmap difficulty.
+ * Serialize normalized gameplay difficulty to a versioned JSON object.
+ * Without a target version, the wrapper's version is used. A different
+ * supported target converts the wrapper by default. Set `forceConvert` to
+ * `false` to reject a mismatch. Conversion and sorting can mutate the wrapper.
+ *
+ * @example
  * ```ts
- * const json = saveDifficulty(data, 4);
- * console.log(json);
+ * import { saveDifficulty, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 4,
+ *    difficulty: { colorNotes: [{ time: 4, posX: 1, color: 0, direction: 1 }] },
+ * });
+ * const json = saveDifficulty(beatmap, 4);
  * ```
  *
- * Mismatched beatmap version will be automatically converted, unspecified will leave the version as is but not known.
+ * @throws If the source or target version is invalid, conversion fails, or
+ * enabled validation rejects the result.
  */
 export function saveDifficulty<
    TVersion extends InferBeatmapVersion<'difficulty'>,

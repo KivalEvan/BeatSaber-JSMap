@@ -9,9 +9,19 @@ import type { IWriteOptions } from './types.ts';
 import { handleWrite, handleWriteSync, tag } from './_main.ts';
 
 /**
- * Asynchronously write beatmap info file.
+ * Writes an Info file and returns the serialized JSON object.
+ * The default filename is `data.filename`.
+ * Relative filenames use `options.directory`, then `globals.directory`.
+ * The wrapper version is used unless a target version is supplied.
+ * By default, saving sorts supported wrappers and converts mismatched versions in place.
+ * File and serialization errors propagate to the caller.
+ *
+ * @example
  * ```ts
- * await writeInfoFile(info, 4);
+ * import { readInfoFile, writeInfoFile } from '@kvl/bsmap';
+ *
+ * const info = await readInfoFile('Info.dat', { directory: './map' });
+ * await writeInfoFile(info, { directory: './output', filename: 'Info.copy.dat' });
  * ```
  */
 export function writeInfoFile<
@@ -46,9 +56,14 @@ export function writeInfoFile<
 }
 
 /**
- * Synchronously write beatmap info file.
+ * Writes an Info file synchronously. See {@linkcode writeInfoFile} for defaults and side effects.
+ *
+ * @example
  * ```ts
- * writeInfoFileSync(info, 4);
+ * import { readInfoFileSync, writeInfoFileSync } from '@kvl/bsmap';
+ *
+ * const info = readInfoFileSync('Info.dat', { directory: './map' });
+ * writeInfoFileSync(info, { directory: './output', filename: 'Info.copy.dat' });
  * ```
  */
 export function writeInfoFileSync<

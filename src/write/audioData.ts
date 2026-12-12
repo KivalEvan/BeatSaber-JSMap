@@ -9,9 +9,19 @@ import type { IWriteOptions } from './types.ts';
 import { handleWrite, handleWriteSync, tag } from './_main.ts';
 
 /**
- * Asynchronously write beatmap audio data file.
+ * Writes an audio data file and returns the serialized JSON object.
+ * The default filename is `data.filename`.
+ * Relative filenames use `options.directory`, then `globals.directory`.
+ * The wrapper version is used unless a target version is supplied.
+ * By default, saving sorts supported wrappers and converts mismatched versions in place.
+ * File and serialization errors propagate to the caller.
+ *
+ * @example
  * ```ts
- * await writeAudioDataFile(audio, 4);
+ * import { readAudioDataFile, writeAudioDataFile } from '@kvl/bsmap';
+ *
+ * const audioData = await readAudioDataFile('AudioData.dat', { directory: './map' });
+ * await writeAudioDataFile(audioData, { directory: './output', filename: 'AudioData.copy.dat' });
  * ```
  */
 export function writeAudioDataFile<
@@ -51,9 +61,14 @@ export function writeAudioDataFile<
 }
 
 /**
- * Synchronously write beatmap audio data file.
+ * Writes an audio data file synchronously. See {@linkcode writeAudioDataFile} for defaults and side effects.
+ *
+ * @example
  * ```ts
- * writeAudioDataFileSync(audio, 4);
+ * import { readAudioDataFileSync, writeAudioDataFileSync } from '@kvl/bsmap';
+ *
+ * const audioData = readAudioDataFileSync('AudioData.dat', { directory: './map' });
+ * writeAudioDataFileSync(audioData, { directory: './output', filename: 'AudioData.copy.dat' });
  * ```
  */
 export function writeAudioDataFileSync<

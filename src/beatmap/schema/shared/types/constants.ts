@@ -53,7 +53,7 @@ export const OffsetDirection = {
 } as const;
 export type OffsetDirection = Member<typeof OffsetDirection>;
 
-/** Base game slider mid anchor mode value used in arc. */
+/** Base game arc mid anchor mode value. */
 export const SliderMidAnchorMode = {
    STRAIGHT: 0,
    CLOCKWISE: 1,

@@ -13,9 +13,9 @@ export interface IGrid extends IItem {
     * 3 -> Outer Right
     * ```
     *
-    * **RANGE:** `0-3`
+    * **Base grid:** `0-3`
     *
-    * **Type:** `i32`
+    * **Type:** `i32` (base-grid positions: {@linkcode [schema].PosX | PosX})
     */
    x?: number;
    /**
@@ -26,9 +26,9 @@ export interface IGrid extends IItem {
     * 2 -> Top row
     * ```
     *
-    * **RANGE:** `0-2`
+    * **Base grid:** `0-2`
     *
-    * **Type:** `i32`
+    * **Type:** `i32` (base-grid positions: {@linkcode [schema].PosY | PosY})
     */
    y?: number;
 }

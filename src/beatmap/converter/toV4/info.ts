@@ -7,8 +7,13 @@ function tag(name: string): string[] {
 
 /**
  * Convert to beatmap v4.
+ * @example
  * ```ts
- * const converted = toV4Info(data);
+ * import { toV4Info, wrapper } from '@kvl/bsmap';
+ *
+ * const data = wrapper.createInfo({ version: 2, song: { title: 'Song' } });
+ * toV4Info(data);
+ * console.log(data.song.title); // Song
  * ```
  *
  * **WARNING:** Custom data may be lost on conversion, as well as other incompatible attributes.

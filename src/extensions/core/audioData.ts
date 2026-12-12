@@ -90,6 +90,12 @@ export class AudioData extends BaseItem implements IWrapAudioData {
     * Builds audio regions from BPM events in beat order. The first BPM also applies
     * from beat zero to the first event's beat when calculating its start sample.
     * Omit `sampleCount` or pass zero to reuse the stored sample count.
+    * An empty event list leaves the audio data unchanged.
+    *
+    * @throws {RangeError} If the frequency or any BPM is nonpositive or nonfinite,
+    * the sample count is not a nonnegative safe integer, or the first beat is negative.
+    * Beat boundaries must be finite and strictly increasing. Each region must span
+    * at least one sample within the audio.
     */
    fromBpmEvents(data: IWrapBPMEvent[], frequency = 44100, sampleCount?: number): this {
       if (!data.length) return this;

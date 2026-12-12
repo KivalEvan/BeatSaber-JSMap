@@ -6,7 +6,16 @@ import { chronological } from './_chronological.ts';
 import { isInteractiveObstacle } from './core/obstacle.ts';
 import { TimeProcessor } from './timeProcessor.ts';
 
-/** Calculates the number of notes per second. */
+/**
+ * Calculate color notes per second over `duration` in seconds. Returns 0 when duration is 0.
+ *
+ * @example
+ * ```ts
+ * import { calculateNps, wrapper } from '@kvl/bsmap';
+ * const map = wrapper.createBeatmap({ difficulty: { colorNotes: [{ time: 4 }, { time: 5 }] } });
+ * calculateNps(map, 2); // 1 note per second
+ * ```
+ */
 export function calculateNps<
    T extends IWrapBeatmapSubset<'colorNotes', never>,
 >(beatmap: T, duration: number): number {
@@ -14,7 +23,18 @@ export function calculateNps<
    return duration ? notes.length / duration : 0;
 }
 
-/** Calculates peak notes per second over a trailing beat window ending at each note. */
+/**
+ * Calculate peak color notes per second in a trailing `beatCount`-beat window
+ * ending at each note. The time processor converts the window to seconds,
+ * including BPM changes. Returns 0 when `beatCount` is not positive.
+ *
+ * @example
+ * ```ts
+ * import { calculateNpsPeak, TimeProcessor, wrapper } from '@kvl/bsmap';
+ * const map = wrapper.createBeatmap({ difficulty: { colorNotes: [{ time: 4 }, { time: 5 }] } });
+ * calculateNpsPeak(map, 2, new TimeProcessor(120)); // 2 notes per second
+ * ```
+ */
 export function calculateNpsPeak<
    T extends IWrapBeatmapSubset<'colorNotes', 'time'>,
 >(beatmap: T, beatCount: number, timeProcessor: Pick<TimeProcessor, 'toRealTime'>): number {
@@ -43,9 +63,16 @@ export function calculateNpsPeak<
 }
 
 /**
- * Get the first interactive time.
+ * Get the first interactive beat, or `Number.MAX_VALUE` when there are no interactive objects.
  *
  * Color notes, bomb notes, chains and obstacles in middle lane are considered interactive object.
+ *
+ * @example
+ * ```ts
+ * import { getFirstInteractiveTime, wrapper } from '@kvl/bsmap';
+ * const map = wrapper.createBeatmap({ difficulty: { colorNotes: [{ time: 8 }, { time: 4 }] } });
+ * getFirstInteractiveTime(map); // beat 4
+ * ```
  */
 export function getFirstInteractiveTime<
    T extends IWrapInteractiveBeatmap,
@@ -61,9 +88,16 @@ export function getFirstInteractiveTime<
 }
 
 /**
- * Get the last interactive time.
+ * Get the last interactive beat, or 0 when there are no interactive objects.
  *
  * Color notes, bomb notes, chains and obstacles in middle lane are considered interactive object.
+ *
+ * @example
+ * ```ts
+ * import { getLastInteractiveTime, wrapper } from '@kvl/bsmap';
+ * const map = wrapper.createBeatmap({ difficulty: { colorNotes: [{ time: 8 }, { time: 4 }] } });
+ * getLastInteractiveTime(map); // beat 8
+ * ```
  */
 export function getLastInteractiveTime<
    T extends IWrapInteractiveBeatmap,
@@ -79,7 +113,14 @@ export function getLastInteractiveTime<
 }
 
 /**
- * Get the first obstacle interactive time.
+ * Get the first interactive obstacle's start beat, or `Number.MAX_VALUE` if none exists.
+ *
+ * @example
+ * ```ts
+ * import { findFirstInteractiveObstacleTime, wrapper } from '@kvl/bsmap';
+ * const map = wrapper.createBeatmap({ difficulty: { obstacles: [{ time: 4, posX: 1 }] } });
+ * findFirstInteractiveObstacleTime(map); // beat 4
+ * ```
  */
 export function findFirstInteractiveObstacleTime<
    T extends IWrapBeatmapSubset<'obstacles', 'time' | 'posX' | 'width'>,
@@ -96,7 +137,14 @@ export function findFirstInteractiveObstacleTime<
 }
 
 /**
- * Get the last obstacle interactive time.
+ * Get the latest interactive obstacle end beat, or 0 if none ends after beat 0.
+ *
+ * @example
+ * ```ts
+ * import { findLastInteractiveObstacleTime, wrapper } from '@kvl/bsmap';
+ * const map = wrapper.createBeatmap({ difficulty: { obstacles: [{ time: 4, duration: 2, posX: 1 }] } });
+ * findLastInteractiveObstacleTime(map); // beat 6
+ * ```
  */
 export function findLastInteractiveObstacleTime<
    T extends IWrapBeatmapSubset<'obstacles', 'time' | 'posX' | 'duration' | 'width'>,

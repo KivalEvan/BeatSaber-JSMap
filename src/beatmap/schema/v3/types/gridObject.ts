@@ -15,7 +15,7 @@ export interface IGridObject extends IBaseObject {
     *
     * **RANGE:** `0-3`
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].PosX | PosX})
     */
    x?: number;
    /**
@@ -28,7 +28,7 @@ export interface IGridObject extends IBaseObject {
     *
     * **RANGE:** `0-2`
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].PosY | PosY})
     */
    y?: number;
 }

@@ -14,7 +14,7 @@ export interface IFxEventFloat extends IItem {
    /**
     * Ease type of FX event.
     *
-    * **Type:** {@linkcode EaseType}
+    * **Type:** `i32` ({@linkcode [schema].EaseType | EaseType})
     */
    e?: EaseType;
    /**

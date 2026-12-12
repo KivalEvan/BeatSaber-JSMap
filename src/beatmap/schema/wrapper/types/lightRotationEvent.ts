@@ -12,7 +12,7 @@ export interface IWrapLightRotationEvent extends IWrapBaseObject {
    /**
     * Ease type of light rotation.
     *
-    * **Type:** {@linkcode EaseType}
+    * **Type:** {@linkcode [schema].EaseType | EaseType}
     */
    easing: EaseType;
    /**
@@ -29,7 +29,7 @@ export interface IWrapLightRotationEvent extends IWrapBaseObject {
     * 2 -> Counter-clockwise
     * ```
     *
-    * **Type:** {@linkcode LightRotationDirection}
+    * **Type:** {@linkcode [schema].LightRotationDirection | LightRotationDirection}
     */
    direction: LightRotationDirection;
    /**

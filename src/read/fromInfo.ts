@@ -67,6 +67,20 @@ function prepareBatch<
    return { difficulties, readEntry };
 }
 
+/**
+ * Reads each difficulty listed in Info and returns it with its original Info entry.
+ * Entries retain the order in Info. An empty list returns an empty array.
+ * For a loaded v4 beatmap, this also reads its lightshow using synchronous file I/O.
+ * The directory is resolved once before reading the entries.
+ *
+ * @example
+ * ```ts
+ * import { readInfoFile, readFromInfo } from '@kvl/bsmap';
+ *
+ * const info = await readInfoFile('Info.dat', { directory: './map' });
+ * const entries = await readFromInfo(info, { directory: './map' });
+ * ```
+ */
 export async function readFromInfo<
    T extends Pick<InferBeatmapWrapper<'info'>, 'difficulties'>,
    TVersion extends InferBeatmapVersion<'difficulty'>,
@@ -91,6 +105,18 @@ export async function readFromInfo<
    return entries;
 }
 
+/**
+ * Reads the difficulties and v4 lightshows in Info synchronously.
+ * See {@linkcode readFromInfo} for pairing and directory behavior.
+ *
+ * @example
+ * ```ts
+ * import { readInfoFileSync, readFromInfoSync } from '@kvl/bsmap';
+ *
+ * const info = readInfoFileSync('Info.dat', { directory: './map' });
+ * const entries = readFromInfoSync(info, { directory: './map' });
+ * ```
+ */
 export function readFromInfoSync<
    T extends Pick<InferBeatmapWrapper<'info'>, 'difficulties'>,
    TVersion extends InferBeatmapVersion<'difficulty'>,

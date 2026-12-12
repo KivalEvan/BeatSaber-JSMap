@@ -8,6 +8,12 @@ import { hasOwn } from '../../utils/misc/hasOwn.ts';
  *
  * The implicit version is used when the version is not specified
  * in the beatmap due to certain issues related within time period.
+ *
+ * @example
+ * ```ts
+ * import { implicitVersion } from '@kvl/bsmap';
+ * implicitVersion('difficulty'); // '2.0.0'
+ * ```
  */
 export function implicitVersion(type: BeatmapFileType): Version {
    switch (type) {
@@ -27,6 +33,12 @@ export function implicitVersion(type: BeatmapFileType): Version {
  * @returns `undefined` when no version key is present. Otherwise, the raw version
  * value is returned without validation. Callers must check that it is a well-formed
  * version string with `parseMajorVersion` before use.
+ *
+ * @example
+ * ```ts
+ * import { retrieveVersion } from '@kvl/bsmap';
+ * retrieveVersion({ version: '3.3.0' }); // '3.3.0'
+ * ```
  */
 export function retrieveVersion<T extends Record<string, any>>(
    json: T,
@@ -47,7 +59,9 @@ const maxPartValue = 2147483647;
  *
  * Mirrors the game's version handling: malformed strings are rejected instead of truncated.
  *
+ * @example
  * ```ts
+ * import { parseMajorVersion } from '@kvl/bsmap';
  * parseMajorVersion('2.6.0'); // 2
  * parseMajorVersion('2'); // undefined
  * parseMajorVersion('2147483648.0'); // undefined
@@ -82,6 +96,12 @@ export function parseMajorVersion(version: string): number | undefined {
  *
  * @param type Beatmap file type
  * @param major Major version number; must be an integer
+ *
+ * @example
+ * ```ts
+ * import { isSupportedMajorVersion } from '@kvl/bsmap';
+ * isSupportedMajorVersion('lightshow', 4); // true
+ * ```
  */
 export function isSupportedMajorVersion(
    type: BeatmapFileType,
@@ -106,6 +126,12 @@ export function isSupportedMajorVersion(
  * Compare version between two versions.
  *
  * @returns -1 if current version is lower, 1 if higher, 0 if equal
+ *
+ * @example
+ * ```ts
+ * import { compareVersion } from '@kvl/bsmap';
+ * compareVersion('3.3.0', '4.0.0'); // -1
+ * ```
  */
 export function compareVersion(
    current: Version,

@@ -19,7 +19,7 @@ export interface IWrapFxEventBox extends IWrapEventBox {
     * 2 -> Step // adds to consequent ID.
     * ```
     *
-    * **Type:** {@linkcode DistributionType}
+    * **Type:** {@linkcode [schema].DistributionType | DistributionType}
     */
    fxDistributionType: DistributionType;
    /** FX event list. */

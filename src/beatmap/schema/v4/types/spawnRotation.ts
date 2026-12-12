@@ -16,7 +16,7 @@ export interface ISpawnRotation extends IItem {
     * 1 -> Late
     * ```
     *
-    * **Type:** {@linkcode ExecutionTime}
+    * **Type:** `i32` ({@linkcode [schema].ExecutionTime | ExecutionTime})
     */
    t?: ExecutionTime;
    /**

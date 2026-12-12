@@ -22,7 +22,7 @@ export interface ILightColorEventBox extends IEventBox {
     * 2 -> Step // adds to consequent ID.
     * ```
     *
-    * **Type:** {@linkcode DistributionType}
+    * **Type:** `i32` ({@linkcode [schema].DistributionType | DistributionType})
     */
    t?: DistributionType;
    /**

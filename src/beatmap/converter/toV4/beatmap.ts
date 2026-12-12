@@ -10,8 +10,16 @@ function tag(name: string): string[] {
 
 /**
  * Convert to beatmap v4.
+ * @example
  * ```ts
- * const converted = toV4Beatmap(data);
+ * import { toV4Beatmap, wrapper } from '@kvl/bsmap';
+ *
+ * const data = wrapper.createBeatmap({
+ *    version: 3,
+ *    difficulty: { colorNotes: [{ time: 4, posX: 1, color: 0, direction: 1 }] },
+ * });
+ * toV4Beatmap(data);
+ * console.log(data.difficulty.colorNotes[0].time); // 4
  * ```
  *
  * **WARNING:** Custom data may be lost on conversion, as well as other incompatible attributes.

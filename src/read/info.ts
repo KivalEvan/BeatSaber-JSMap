@@ -10,16 +10,18 @@ import type { LooseAutocomplete } from '../types/utils.ts';
 import { handleRead, handleReadSync, tag } from './_main.ts';
 
 /**
- * Asynchronously read beatmap info file.
+ * Reads an Info file and returns its wrapper.
+ * Relative paths use `options.directory`, then `globals.directory`.
+ * A target version converts mismatched input by default. Without one, the detected version is used.
+ * If the file has no version, the reader identifies or assumes its format.
+ * The default path is `Info.dat`.
  *
  * @example
  * ```ts
- * readInfoFile('Info.dat', 4).then((data) => console.log(data));
+ * import { readInfoFile } from '@kvl/bsmap';
+ *
+ * const info = await readInfoFile('Info.dat', { directory: './map' });
  * ```
- *
- * Default to `Info.dat` if path not provided.
- *
- * Mismatched beatmap version will be automatically converted, unspecified will leave the version as is but not known.
  */
 export function readInfoFile<
    TVersion extends InferBeatmapVersion<'info'>,
@@ -53,17 +55,14 @@ export function readInfoFile<
 }
 
 /**
- * Synchronously read beatmap info file.
+ * Reads an Info file synchronously. See {@linkcode readInfoFile} for defaults.
  *
  * @example
  * ```ts
- * const info = readInfoFileSync('Info.dat', 4);
- * console.log(info);
+ * import { readInfoFileSync } from '@kvl/bsmap';
+ *
+ * const info = readInfoFileSync('Info.dat', { directory: './map' });
  * ```
- *
- * Default to `Info.dat` if path not provided.
- *
- * Mismatched beatmap version will be automatically converted, unspecified will leave the version as is but not known.
  */
 export function readInfoFileSync<
    TVersion extends InferBeatmapVersion<'info'>,

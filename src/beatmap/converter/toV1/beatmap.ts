@@ -7,12 +7,20 @@ function tag(name: string): string[] {
 }
 
 /**
- * Feeling nostalgic?
+ * Convert the beatmap wrapper to v1 in place.
+ * @example
  * ```ts
- * const converted = toV1Beatmap(data);
+ * import { toV1Beatmap, wrapper } from '@kvl/bsmap';
+ *
+ * const data = wrapper.createBeatmap({
+ *    version: 2,
+ *    difficulty: { colorNotes: [{ time: 4, posX: 1, color: 0, direction: 1 }] },
+ * });
+ * toV1Beatmap(data);
+ * console.log(data.difficulty.colorNotes[0].time); // 4
  * ```
  *
- * **WARNING:** Guess you should know this legacy version does not have modern features.
+ * Serialization to v1 omits data that the format cannot represent.
  */
 export function toV1Beatmap<T extends IWrapBeatmap>(
    data: T,

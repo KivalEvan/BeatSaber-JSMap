@@ -9,6 +9,14 @@ import {
 import type { Vector2, Vector3 } from '../../types/vector.ts';
 import { clamp, mod, nearEqual } from './helpers.ts';
 
+/**
+ * @example
+ * ```ts
+ * import { bezierCubicSplitCurve } from '@kvl/bsmap/utils/math';
+ *
+ * const halves = bezierCubicSplitCurve([0, 0], [1, 0], [2, 0], [3, 0], 0.5);
+ * ```
+ */
 export function bezierCubicSplitCurve<T extends Vector2 | Vector3>(
    p0: T,
    p1: T,
@@ -36,6 +44,14 @@ export function bezierCubicSplitCurve<T extends Vector2 | Vector3>(
    return [p0, q0, r0, s, r1, q2, p3];
 }
 
+/**
+ * @example
+ * ```ts
+ * import { bezierCubic } from '@kvl/bsmap/utils/math';
+ *
+ * const [position, tangent] = bezierCubic([0, 0], [0, 1], [1, 1], [1, 0], 0.5);
+ * ```
+ */
 export function bezierCubic<T extends Vector2 | Vector3>(
    p0: T,
    p1: T,
@@ -56,6 +72,14 @@ export function bezierCubic<T extends Vector2 | Vector3>(
    return [pos, tangent];
 }
 
+/**
+ * @example
+ * ```ts
+ * import { bezierQuad } from '@kvl/bsmap/utils/math';
+ *
+ * const [position, tangent] = bezierQuad([0, 0], [1, 1], [2, 0], 0.5);
+ * ```
+ */
 export function bezierQuad<T extends Vector2 | Vector3>(
    p0: T,
    p1: T,
@@ -89,6 +113,16 @@ const enum ControlMode {
    Automatic,
 }
 
+/**
+ * @example
+ * ```ts
+ * import { BezierPath } from '@kvl/bsmap/utils/math';
+ *
+ * const path = new BezierPath();
+ * path.addSegmentToEnd([4, 0, 0]);
+ * const segment = path.getPointsInSegment(1);
+ * ```
+ */
 export class BezierPath {
    #points: Vector3[] = [];
    #controlMode: ControlMode = ControlMode.Automatic;

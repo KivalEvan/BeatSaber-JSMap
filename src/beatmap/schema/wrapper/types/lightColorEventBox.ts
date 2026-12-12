@@ -22,7 +22,7 @@ export interface IWrapLightColorEventBox extends IWrapEventBox {
     * 2 -> Step // adds to consequent ID.
     * ```
     *
-    * **Type:** {@linkcode DistributionType}
+    * **Type:** {@linkcode [schema].DistributionType | DistributionType}
     */
    brightnessDistributionType: DistributionType;
    events: IWrapLightColorEvent[];

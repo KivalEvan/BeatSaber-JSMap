@@ -1,5 +1,12 @@
 /**
  * Convert number value of second to MM:SS string.
+ *
+ * @example
+ * ```ts
+ * import { secToMmss } from '@kvl/bsmap/utils/misc';
+ *
+ * secToMmss(75); // '1:15'
+ * ```
  */
 export function secToMmss(seconds: number): string {
    if (!seconds) {
@@ -16,6 +23,13 @@ export function secToMmss(seconds: number): string {
 
 /**
  * Convert number value of minute to HH:MM:SS string.
+ *
+ * @example
+ * ```ts
+ * import { minToHhmmss } from '@kvl/bsmap/utils/misc';
+ *
+ * minToHhmmss(62.5); // '1:02:30'
+ * ```
  */
 export function minToHhmmss(minutes: number): string {
    if (!minutes) {
@@ -29,6 +43,13 @@ export function minToHhmmss(minutes: number): string {
 
 /**
  * Convert number value of second to MM:SS.SSS string.
+ *
+ * @example
+ * ```ts
+ * import { secToMmssms } from '@kvl/bsmap/utils/misc';
+ *
+ * secToMmssms(75.25); // '1:15.250'
+ * ```
  */
 export function secToMmssms(seconds: number): string {
    if (!seconds) {
@@ -40,6 +61,13 @@ export function secToMmssms(seconds: number): string {
 
 /**
  * Convert MM:SS string to number value of second.
+ *
+ * @example
+ * ```ts
+ * import { mmssToSec } from '@kvl/bsmap/utils/misc';
+ *
+ * mmssToSec('1:15'); // 75
+ * ```
  */
 export function mmssToSec(mmss: string): number {
    const separator = mmss.indexOf(':');

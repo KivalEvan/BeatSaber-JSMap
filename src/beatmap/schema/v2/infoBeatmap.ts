@@ -34,7 +34,7 @@ export function serializeInfoBeatmap(data: IWrapInfoBeatmap): IInfoDifficulty {
 
 /** Deserialize schema object into beatmap v2 `Info Beatmap` object.
  * @param data The serialized schema object.
- * @param options Deserialization polyfills and custom-data ownership options.
+ * @param options Deserialization polyfills and custom data ownership options.
  * @returns The unwrapped beatmap object.
  */
 export function deserializeInfoBeatmap(

@@ -14,7 +14,7 @@ export interface ILightTranslationEvent extends IItem {
    /**
     * Ease type of light translation.
     *
-    * **Type:** {@linkcode EaseType}
+    * **Type:** `i32` ({@linkcode [schema].EaseType | EaseType})
     */
    e?: EaseType;
    /**

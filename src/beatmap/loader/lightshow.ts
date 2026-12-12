@@ -9,13 +9,25 @@ import type {
 import { loadBeatmap, tag } from './_main.ts';
 
 /**
- * Load beatmap lightshow.
+ * Load lightshow JSON into a normalized wrapper.
+ * Without a target version, the loader uses the detected source version.
+ * If the version is absent, it uses the format’s fallback version.
+ * A different supported target converts the wrapper by default. Set
+ * `forceConvert` to `false` to reject a mismatch.
+ *
+ * @example
  * ```ts
- * const data = loadLightshow(json, 4);
- * console.log(data);
+ * import { loadLightshow } from '@kvl/bsmap';
+ *
+ * const lightshow = loadLightshow({
+ *    version: '4.0.0',
+ *    basicEvents: [{ b: 4, i: 0 }],
+ *    basicEventsData: [{ t: 0, i: 1, f: 1 }],
+ * }, 4);
  * ```
  *
- * Mismatched beatmap version will be automatically converted, unspecified will leave the version as is but not known.
+ * @throws If the input or version is invalid, conversion fails, or enabled
+ * schema validation rejects the JSON.
  */
 export function loadLightshow<
    TVersion extends InferBeatmapVersion<'lightshow'>,

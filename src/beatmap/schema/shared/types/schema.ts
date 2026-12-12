@@ -12,7 +12,7 @@ export type CustomDataOwnership = 'copy' | 'transfer';
  */
 export interface IDeserializationOptions {
    /**
-    * Defines whether custom-data values are copied before they are assigned to wrappers.
+    * Defines whether custom data values are copied before they are assigned to wrappers.
     * `copy` creates independent nested values; `transfer` passes references unchanged.
     */
    customDataOwnership: CustomDataOwnership;

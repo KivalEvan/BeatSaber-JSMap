@@ -14,7 +14,7 @@ export interface IWrapFxEventFloat extends IWrapBaseObject {
    /**
     * Ease type of FX event.
     *
-    * **Type:** {@linkcode EaseType}
+    * **Type:** {@linkcode [schema].EaseType | EaseType}
     */
    easing: EaseType;
    /**

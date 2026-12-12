@@ -40,6 +40,7 @@ type IInfoSettings =
  */
 export interface ICustomDataInfoBeatmap extends ICustomDataBase, IColorScheme, IInfoSettings {
    _difficultyLabel?: string;
+   /** **Type:** `f32` */
    _editorOffset?: number;
    _editorOldOffset?: number;
    _warnings?: string[];

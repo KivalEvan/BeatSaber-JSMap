@@ -231,7 +231,7 @@ export interface IVivifyCustomEventAssignObjectPrefab {
       asset?: string;
       debrisAsset?: string;
    };
-   /** Legacy JSMap spelling. Use `burstSliderElements` for new Vivify events. */
+   /** @deprecated Legacy JSMap spelling. Use `burstSliderElements` for new Vivify events. */
    burstSlidersElement?: IVivifyCustomEventAssignObjectPrefab['burstSliderElements'];
    bombNotes?: {
       track: string;

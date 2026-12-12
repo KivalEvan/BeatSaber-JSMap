@@ -1,5 +1,30 @@
 # Changelog
 
+## 3.2.0 [Unreleased]
+
+```diff
++ Added the Rock Mixtape 2 environment, color scheme, and lighting tracks
++ Exported IReadOptions and IWriteOptions
++ Added burstSliderElements to Vivify prefab types and kept the legacy burstSlidersElement spelling
+* Kept difficulty and lightshow reads in the same directory throughout a batch
+* Fixed BPM lookups, timing after BPM and offset edits, and audio sample boundaries
+* Fixed peak NPS, swing analysis, note ordering, and initial parity detection
+* Fixed quadratic Bézier endpoints, chain link positions, and arc mid-anchor checks
+* Fixed chain scoring order and arc endpoint matching
+* Fixed grid comparisons, missing environment tracks, event labels, and nested null selectors
+* Fixed track removal, generated light IDs, and color and NJS gradients on unsorted input
+* Preserved Noodle coordinate fallbacks when mirroring, repairing, and saving objects
+* Fixed Info indices, numeric defaults, fake notes, links, light IDs, and animation data during repair
+* Preserved custom data keys, track names, and named animation references during saves
+* Fixed shared v3 FX and v4 index remapping and reduced v4 table deduplication time
+* Fixed npm declaration generation with Valibot 1.6
+# Noodle position helpers return null when either coordinate axis is missing
+# AudioData.getBpmEvents requires a positive sample rate when BPM regions exist
+# schemaCheck rejects asynchronous validators and enforces fatal issues beyond the reporting limit
+# Invalid expansion counts and light pulses that cannot advance now throw
+# Deduplication rejects invalid or conflicting references before applying index changes
+```
+
 ## 3.1.5 [2026-11-30]
 
 ```diff

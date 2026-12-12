@@ -15,7 +15,7 @@ export interface IArc {
     * 1 -> Blue
     * ```
     *
-    * **Type:** {@linkcode NoteColor}
+    * **Type:** `i32` ({@linkcode [schema].NoteColor | NoteColor})
     */
    _colorType?: NoteColor;
    /**
@@ -27,13 +27,13 @@ export interface IArc {
    /**
     * Head line index of arc.
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].PosX | PosX})
     */
    _headLineIndex?: number;
    /**
     * Head line layer of arc.
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].PosY | PosY})
     */
    _headLineLayer?: number;
    /**
@@ -52,7 +52,7 @@ export interface IArc {
     *
     * Grid represents cut direction from center.
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].NoteDirection | NoteDirection})
     */
    _headCutDirection?: number;
    /**
@@ -64,13 +64,13 @@ export interface IArc {
    /**
     * Tail line index of arc.
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].PosX | PosX})
     */
    _tailLineIndex?: number;
    /**
     * Tail line layer of arc.
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].PosY | PosY})
     */
    _tailLineLayer?: number;
    /**
@@ -89,7 +89,7 @@ export interface IArc {
     *
     * Grid represents cut direction from center.
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].NoteDirection | NoteDirection})
     */
    _tailCutDirection?: number;
    /**
@@ -100,7 +100,7 @@ export interface IArc {
     * 2 -> Counter-Clockwise
     * ```
     *
-    * **Type:** {@linkcode SliderMidAnchorMode}
+    * **Type:** `i32` ({@linkcode [schema].SliderMidAnchorMode | SliderMidAnchorMode})
     */
    _sliderMidAnchorMode?: SliderMidAnchorMode;
    _customData?: ICustomDataBase;

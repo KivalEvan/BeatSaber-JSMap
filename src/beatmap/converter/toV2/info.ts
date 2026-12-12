@@ -7,12 +7,17 @@ function tag(name: string): string[] {
 }
 
 /**
- * Convert to beatmap v2.
+ * Convert the Info wrapper to v2 in place.
+ * @example
  * ```ts
- * const converted = toV2Info(data);
+ * import { toV2Info, wrapper } from '@kvl/bsmap';
+ *
+ * const data = wrapper.createInfo({ version: 4, song: { title: 'Song' } });
+ * toV2Info(data);
+ * console.log(data.song.title); // Song
  * ```
  *
- * **WARNING:** Chain and other new stuff will be gone!
+ * Serialization to v2 omits data that the format cannot represent.
  */
 export function toV2Info<T extends IWrapInfo>(
    data: T,

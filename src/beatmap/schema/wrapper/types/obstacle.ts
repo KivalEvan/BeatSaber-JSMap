@@ -10,7 +10,7 @@ export interface IWrapObstacle extends IWrapGridObject {
     *
     * **RANGE:** `0-4`
     *
-    * **Type:** `i32`
+    * **Type:** `i32` (base-grid positions: {@linkcode [schema].PosY | PosY})
     */
    posY: number;
    /**

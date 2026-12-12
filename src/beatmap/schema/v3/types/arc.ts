@@ -34,7 +34,7 @@ export interface IArc extends IBaseSlider {
     *
     * **WARNING:** Dot-directional is not recommended, assumes down-directional.
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].NoteDirection | NoteDirection})
     */
    tc?: number;
    /**
@@ -47,7 +47,7 @@ export interface IArc extends IBaseSlider {
     *
     * **NOTE:** The visual will only be applied under specific condition.
     *
-    * **Type:** {@linkcode SliderMidAnchorMode}
+    * **Type:** `i32` ({@linkcode [schema].SliderMidAnchorMode | SliderMidAnchorMode})
     */
    m?: SliderMidAnchorMode;
    customData?: ICustomDataSlider;

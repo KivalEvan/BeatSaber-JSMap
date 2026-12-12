@@ -9,13 +9,21 @@ import type {
 import { saveBeatmap, tag } from './_main.ts';
 
 /**
- * Save beatmap info.
+ * Serialize normalized Info data to a versioned JSON object.
+ * Without a target version, the wrapper's version is used. A different
+ * supported target converts the wrapper by default. Set `forceConvert` to
+ * `false` to reject a mismatch. Conversion and sorting can mutate the wrapper.
+ *
+ * @example
  * ```ts
- * const json = saveInfo(data, 4);
- * console.log(json);
+ * import { saveInfo, wrapper } from '@kvl/bsmap';
+ *
+ * const info = wrapper.createInfo({ version: 4, song: { title: 'Song' } });
+ * const json = saveInfo(info, 4);
  * ```
  *
- * Mismatched beatmap version will be automatically converted, unspecified will leave the version as is but not known.
+ * @throws If the source or target version is invalid, conversion fails, or
+ * enabled validation rejects the result.
  */
 export function saveInfo<
    TVersion extends InferBeatmapVersion<'info'>,

@@ -1,3 +1,21 @@
+/**
+ * Versioned JSON schemas and conversion functions for beatmap files.
+ * The `wrapper` namespace provides normalized data shared across versions.
+ * Serialize a wrapper to produce versioned JSON. Deserialize JSON to load it
+ * into a wrapper.
+ *
+ * @example
+ * ```ts
+ * import { v4, wrapper } from '@kvl/bsmap/schema';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    difficulty: { colorNotes: [{ time: 4, posX: 1, color: 0, direction: 1 }] },
+ * });
+ * const json = v4.serializeDifficulty(beatmap);
+ * const loaded = v4.deserializeDifficulty(json);
+ * ```
+ * @module
+ */
 export * from './shared/mod.ts';
 
 export * as v1 from './v1/mod.ts';

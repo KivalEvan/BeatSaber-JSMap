@@ -6,12 +6,17 @@ function tag(name: string): string[] {
 }
 
 /**
- * Convert to beatmap v2.
+ * Set the audio wrapper version to v2 in place.
+ * @example
  * ```ts
- * const converted = toV2AudioData(data);
+ * import { toV2AudioData, wrapper } from '@kvl/bsmap';
+ *
+ * const data = wrapper.createAudioData({ version: 4, frequency: 44100 });
+ * toV2AudioData(data);
+ * console.log(data.frequency); // 44100
  * ```
  *
- * **WARNING:** Chain and other new stuff will be gone!
+ * The wrapper is updated in place. The v2 format may omit newer audio data.
  */
 export function toV2AudioData<T extends IWrapAudioData>(
    data: T,

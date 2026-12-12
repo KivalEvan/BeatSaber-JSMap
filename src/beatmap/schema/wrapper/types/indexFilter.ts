@@ -14,7 +14,7 @@ export interface IWrapIndexFilter extends IWrapBaseItem {
     * 2 -> Step And Offset
     * ```
     *
-    * **Type:** {@linkcode IndexFilterType}
+    * **Type:** {@linkcode [schema].IndexFilterType | IndexFilterType}
     */
    type: IndexFilterType;
    /**
@@ -62,7 +62,7 @@ export interface IWrapIndexFilter extends IWrapBaseItem {
     * 3 -> All
     * ```
     *
-    * **Type:** {@linkcode RandomType}
+    * **Type:** {@linkcode [schema].RandomType | RandomType}
     */
    random: RandomType;
    /**
@@ -92,7 +92,7 @@ export interface IWrapIndexFilter extends IWrapBaseItem {
     *
     * Adjust to limited ID list and has no effect with `Step` type.
     *
-    * **Type:** {@linkcode LimitAlsoAffectsType}
+    * **Type:** {@linkcode [schema].LimitAlsoAffectsType | LimitAlsoAffectsType}
     */
    limitAffectsType: LimitAlsoAffectsType;
 }

@@ -2,17 +2,17 @@ import type { EaseType } from '../../shared/types/constants.ts';
 import type { IItem } from './item.ts';
 
 /**
- * Schema for v4 `Color Boost Event`.
+ * Note jump speed event data for v4.1 beatmaps.
  */
 export interface INJSEvent extends IItem {
    /**
-    * Modifier value.
+    * Difference from the base note jump speed in Info.dat.
     *
     * **Type:** `f32`
     */
    d?: number;
    /**
-    * Use previous event value in FX event.
+    * Use the previous note jump speed event value when set to `1`.
     *
     * **Type:** `i32`
     */
@@ -20,7 +20,7 @@ export interface INJSEvent extends IItem {
    /**
     * Easing value.
     *
-    * **Type:** {@linkcode EaseType}
+    * **Type:** `i32` ({@linkcode [schema].EaseType | EaseType})
     */
    e?: EaseType;
 }

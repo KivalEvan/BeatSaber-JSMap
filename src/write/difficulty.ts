@@ -9,9 +9,19 @@ import type { IWriteOptions } from './types.ts';
 import { handleWrite, handleWriteSync, tag } from './_main.ts';
 
 /**
- * Asynchronously write beatmap difficulty file.
+ * Writes a difficulty file and returns the serialized JSON object.
+ * The default filename is `data.filename`.
+ * Relative filenames use `options.directory`, then `globals.directory`.
+ * The wrapper version is used unless a target version is supplied.
+ * By default, saving sorts supported wrappers and converts mismatched versions in place.
+ * File and serialization errors propagate to the caller.
+ *
+ * @example
  * ```ts
- * await writeDifficultyFile(beatmap, 4);
+ * import { readDifficultyFile, writeDifficultyFile } from '@kvl/bsmap';
+ *
+ * const beatmap = await readDifficultyFile('ExpertStandard.dat', { directory: './map' });
+ * await writeDifficultyFile(beatmap, { directory: './output', filename: 'ExpertStandard.copy.dat' });
  * ```
  */
 export function writeDifficultyFile<
@@ -51,9 +61,14 @@ export function writeDifficultyFile<
 }
 
 /**
- * Synchronously write beatmap difficulty file.
+ * Writes a difficulty file synchronously. See {@linkcode writeDifficultyFile} for defaults and side effects.
+ *
+ * @example
  * ```ts
- * writeDifficultyFileSync(beatmap, 4);
+ * import { readDifficultyFileSync, writeDifficultyFileSync } from '@kvl/bsmap';
+ *
+ * const beatmap = readDifficultyFileSync('ExpertStandard.dat', { directory: './map' });
+ * writeDifficultyFileSync(beatmap, { directory: './output', filename: 'ExpertStandard.copy.dat' });
  * ```
  */
 export function writeDifficultyFileSync<

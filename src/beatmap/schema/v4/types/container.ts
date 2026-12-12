@@ -22,9 +22,9 @@ import type { ISpawnRotation } from './spawnRotation.ts';
 import type { IWaypoint } from './waypoint.ts';
 
 /**
- * Schema container for v4 `Arc`.
- *
- * Contains `IObjectArc`, `IArc` and `IColorNote`.
+ * Resolved v4 arc data used by the arc serializer and deserializer.
+ * `headData` and `tailData` come from `colorNotesData`. `data` comes from
+ * `arcsData`.
  */
 export interface IArcContainer {
    object: IObjectArc;
@@ -64,9 +64,9 @@ export interface IBombNoteContainer {
 }
 
 /**
- * Schema container for v4 `Chain`.
- *
- * Contains `IObjectChain`, `IChain` and `IColorNote`.
+ * Resolved v4 chain data used by the chain serializer and deserializer.
+ * `data` is the head from `colorNotesData`. `chainData` comes from
+ * `chainsData`.
  */
 export interface IChainContainer {
    object: IObjectChain;
@@ -95,9 +95,8 @@ export interface IColorNoteContainer {
 }
 
 /**
- * Schema container for v4 `Event Box Group`.
- *
- * Contains `IEventBoxGroup` and generic `TEvent`.
+ * Resolved v4 event box group used by the group serializer.
+ * `boxData` holds box data separately from the references in `object.e`.
  */
 export interface IEventBoxGroupContainer<TEvent> {
    object: IEventBoxGroup;
@@ -122,6 +121,7 @@ export interface ILightColorBoxContainer {
  */
 export interface ILightColorEventContainer {
    data: ILightColorEvent;
+   /** **Type:** `f32` */
    time: number;
 }
 
@@ -143,6 +143,7 @@ export interface ILightRotationBoxContainer {
  */
 export interface ILightRotationEventContainer {
    data: ILightRotationEvent;
+   /** **Type:** `f32` */
    time: number;
 }
 
@@ -164,6 +165,7 @@ export interface ILightTranslationBoxContainer {
  */
 export interface ILightTranslationEventContainer {
    data: ILightTranslationEvent;
+   /** **Type:** `f32` */
    time: number;
 }
 
@@ -185,6 +187,7 @@ export interface IFxEventFloatBoxContainer {
  */
 export interface IFxEventFloatContainer {
    data: IFxEventFloat;
+   /** **Type:** `f32` */
    time: number;
 }
 

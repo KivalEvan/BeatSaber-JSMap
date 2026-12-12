@@ -11,12 +11,17 @@ import type { LooseAutocomplete } from '../types/utils.ts';
 import { handleRead, handleReadSync, tag } from './_main.ts';
 
 /**
- * Asynchronously read beatmap lightshow file.
- * ```ts
- * readLightshowFile('Lightshow.dat', 4).then((data) => console.log(data));
- * ```
+ * Reads a lightshow file and returns its wrapper.
+ * Relative paths use `options.directory`, then `globals.directory`.
+ * A target version converts mismatched input by default. Without one, the detected version is used.
+ * If the file has no version, the reader identifies or assumes its format.
  *
- * Mismatched beatmap version will be automatically converted, unspecified will leave the version as is but not known.
+ * @example
+ * ```ts
+ * import { readLightshowFile } from '@kvl/bsmap';
+ *
+ * const lightshow = await readLightshowFile('ExpertPlusStandard.lightshow.dat', { directory: './map' });
+ * ```
  */
 export function readLightshowFile<
    TVersion extends InferBeatmapVersion<'lightshow'>,
@@ -50,13 +55,14 @@ export function readLightshowFile<
 }
 
 /**
- * Synchronously read beatmap lightshow file.
- * ```ts
- * const lightshow = readLightshowFileSync('Lightshow.dat', 4);
- * console.log(lightshow);
- * ```
+ * Reads a lightshow file synchronously. See {@linkcode readLightshowFile} for defaults.
  *
- * Mismatched beatmap version will be automatically converted, unspecified will leave the version as is but not known.
+ * @example
+ * ```ts
+ * import { readLightshowFileSync } from '@kvl/bsmap';
+ *
+ * const lightshow = readLightshowFileSync('ExpertPlusStandard.lightshow.dat', { directory: './map' });
+ * ```
  */
 export function readLightshowFileSync<
    TVersion extends InferBeatmapVersion<'lightshow'>,

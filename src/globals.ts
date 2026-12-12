@@ -9,17 +9,16 @@ class Globals {
    #directory = './';
 
    /**
-    * Global source and destination directory.
+    * Default directory for file reads and writes. It starts as `./`.
     *
-    * Input will be resolved to absolute path, otherwise uses the current working directory (CWD).
+    * Assigning a path trims whitespace and resolves it against the current
+    * working directory. A file operation's `directory` option takes precedence.
+    *
+    * @example
     * ```ts
-    * // CWD: C:\Users\user\Scripts
-    * globals.directory = '.\\Maps'; // C:\Users\user\Scripts\Maps
-    * globals.directory = 'C:\\Maps'; // C:\Maps
+    * import { globals } from '@kvl/bsmap';
+    * globals.directory = './map';
     * ```
-    * **For Windows user:** use `\\` instead of `\` in input as it is an escape character.
-    *
-    * This will be overriden if directory is specified elsewhere.
     */
    get directory(): string {
       return this.#directory;
@@ -36,5 +35,5 @@ class Globals {
    }
 }
 
-/** Global variables. */
+/** Shared defaults for file operations. */
 export const globals: Globals = /* @__PURE__ */ new Globals();

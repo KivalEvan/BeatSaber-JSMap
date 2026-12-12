@@ -2,7 +2,11 @@ import type { Vector2 } from '../../../types/vector.ts';
 import { degToRad, radToDeg } from '../../../utils/math/trigonometry.ts';
 import { MAX_ARRAY_LENGTH } from '../../../utils/misc/_arrayLength.ts';
 
-/** Create points around circle, higher precision is more accurate. */
+/**
+ * Create `precision` points around a circle. Zero returns an empty array.
+ *
+ * @throws {RangeError} If `precision` is not a valid array length.
+ */
 export function createCircle(
    radius: number,
    precision: number,
@@ -23,6 +27,12 @@ export function createCircle(
    return points;
 }
 
+/**
+ * Calculate the vertices, edge rotations and side lengths of a regular polygon.
+ *
+ * @throws {Error} If `sides` is less than three or `radius` is zero.
+ * @throws {RangeError} If `sides` passes the minimum check but is not a valid array length.
+ */
 export function drawPolygon(
    radius: number,
    sides: number,

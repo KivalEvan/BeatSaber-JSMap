@@ -13,7 +13,7 @@ export interface IWrapBaseNote extends IWrapGridObject {
     * 1 -> Blue
     * ```
     *
-    * **Type:** {@linkcode NoteColor}
+    * **Type:** {@linkcode [schema].NoteColor | NoteColor}
     */
    color: NoteColor;
    /**
@@ -28,7 +28,7 @@ export interface IWrapBaseNote extends IWrapGridObject {
     *
     * **WARNING:** Dot-directional is not recommended with arcs, assumes down-directional.
     *
-    * **Type:** `i32`
+    * **Type:** `i32` (known values: {@linkcode [schema].NoteDirection | NoteDirection})
     */
    direction: number;
 }

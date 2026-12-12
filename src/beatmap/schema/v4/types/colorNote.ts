@@ -13,7 +13,7 @@ export interface IColorNote extends IGrid {
     * 1 -> Blue
     * ```
     *
-    * **Type:** {@linkcode NoteColor}
+    * **Type:** `i32` ({@linkcode [schema].NoteColor | NoteColor})
     */
    c?: NoteColor;
    /**
@@ -28,7 +28,7 @@ export interface IColorNote extends IGrid {
     *
     * **WARNING:** Dot-directional is not recommended with arcs, assumes down-directional.
     *
-    * **Type:** `i32`
+    * **Type:** `i32` (known values: {@linkcode [schema].NoteDirection | NoteDirection})
     */
    d?: number;
    /**

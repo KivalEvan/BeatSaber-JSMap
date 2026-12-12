@@ -9,13 +9,26 @@ import type {
 import { loadBeatmap, tag } from './_main.ts';
 
 /**
- * Load beatmap difficulty.
+ * Load gameplay difficulty JSON into a normalized wrapper.
+ * Without a target version, the loader uses the detected source version.
+ * If the version is absent, it uses the format’s fallback version.
+ * A different supported target converts the wrapper by default. Set
+ * `forceConvert` to `false` to reject a mismatch.
+ *
+ * @example
  * ```ts
- * const data = loadDifficulty(json, 4);
- * console.log(data);
+ * import { loadDifficulty, saveDifficulty } from '@kvl/bsmap';
+ *
+ * const beatmap = loadDifficulty({
+ *    version: '4.1.0',
+ *    colorNotes: [{ b: 4, i: 0 }],
+ *    colorNotesData: [{ x: 1, y: 0, c: 0, d: 1 }],
+ * });
+ * const json = saveDifficulty(beatmap, 4);
  * ```
  *
- * Mismatched beatmap version will be automatically converted, unspecified will leave the version as is but not known.
+ * @throws If the input or version is invalid, conversion fails, or enabled
+ * schema validation rejects the JSON.
  */
 export function loadDifficulty<
    TVersion extends InferBeatmapVersion<'difficulty'>,

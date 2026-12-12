@@ -9,6 +9,7 @@ import type { IFxEventFloat } from './fxEventFloat.ts';
  * Contains generic `TBox` and `TEvent`.
  */
 export interface IEventBoxGroupContainer<TBox, TEvent> {
+   /** `object.t` type: `i32` ({@linkcode [schema].FxType | FxType}). */
    object: IEventBoxGroup<TBox> & { t: FxType };
    boxData: TEvent[];
 }

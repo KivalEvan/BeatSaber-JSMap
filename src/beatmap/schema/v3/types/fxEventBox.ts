@@ -18,7 +18,7 @@ export interface IFxEventBox extends IEventBox {
     * 2 -> Step // adds to consequent ID.
     * ```
     *
-    * **Type:** {@linkcode DistributionType}
+    * **Type:** `i32` ({@linkcode [schema].DistributionType | DistributionType})
     */
    t?: DistributionType;
    /**
@@ -28,9 +28,9 @@ export interface IFxEventBox extends IEventBox {
     */
    b?: 0 | 1;
    /**
-    * FX index list.
+    * FX event indices. JSMap resolves these against `_fxEventsCollection._fl`.
     *
-    * **Type:** `usize[]`
+    * **Type:** `i32[]`
     */
    l?: number[];
 }

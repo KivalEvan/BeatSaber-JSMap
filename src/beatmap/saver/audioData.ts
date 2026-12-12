@@ -9,13 +9,21 @@ import type {
 import { saveBeatmap, tag } from './_main.ts';
 
 /**
- * Save beatmap audio data.
+ * Serialize normalized audio timing data to a versioned JSON object.
+ * Without a target version, the wrapper's version is used. A different
+ * supported target converts the wrapper by default. Set `forceConvert` to
+ * `false` to reject a mismatch. Conversion and sorting can mutate the wrapper.
+ *
+ * @example
  * ```ts
- * const json = saveAudioData(data, 4);
- * console.log(json);
+ * import { saveAudioData, wrapper } from '@kvl/bsmap';
+ *
+ * const audio = wrapper.createAudioData({ version: 4, frequency: 44100 });
+ * const json = saveAudioData(audio, 4);
  * ```
  *
- * Mismatched beatmap version will be automatically converted, unspecified will leave the version as is but not known.
+ * @throws If the source or target version is invalid, conversion fails, or
+ * enabled validation rejects the result.
  */
 export function saveAudioData<
    TVersion extends InferBeatmapVersion<'audioData'>,

@@ -12,7 +12,7 @@ export interface IRotationEvent extends IBaseObject {
     * 1 -> Late
     * ```
     *
-    * **Type:** {@linkcode ExecutionTime}
+    * **Type:** `i32` ({@linkcode [schema].ExecutionTime | ExecutionTime})
     */
    e?: ExecutionTime;
    /**

@@ -13,7 +13,7 @@ export interface IColorNote extends IGridObject {
     * 1 -> Blue
     * ```
     *
-    * **Type:** {@linkcode NoteColor}
+    * **Type:** `i32` ({@linkcode [schema].NoteColor | NoteColor})
     */
    c?: NoteColor;
    /**
@@ -28,13 +28,13 @@ export interface IColorNote extends IGridObject {
     *
     * **WARNING:** Dot-directional is not recommended with arcs, assumes down-directional.
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].NoteDirection | NoteDirection})
     */
    d?: number;
    /**
     * Angle offset in degree counter-clockwise of note.
     *
-    * **Type:** `f32`
+    * **Type:** `i32`
     */
    a?: number;
    customData?: ICustomDataNote;

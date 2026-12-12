@@ -15,7 +15,7 @@ export interface ICustomInfo {
  */
 export interface ICustomInfoDifficulty {
    /**
-    * **Type:** `i32`
+    * **Type:** `f32`
     */
    offset?: number;
    /**

@@ -14,7 +14,7 @@ export interface INote extends IBaseObject {
     * 3 -> Outer Right
     * ```
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].PosX | PosX})
     */
    _lineIndex: number;
    /**
@@ -25,7 +25,7 @@ export interface INote extends IBaseObject {
     * 2 -> Top row
     * ```
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].PosY | PosY})
     */
    _lineLayer: number;
    /**
@@ -36,7 +36,7 @@ export interface INote extends IBaseObject {
     * 3 -> Bomb
     * ```
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].NoteType | NoteType})
     */
    _type: NoteColor | 3;
    /**
@@ -47,7 +47,7 @@ export interface INote extends IBaseObject {
     * 6 | 1 | 7
     * ```
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].NoteDirection | NoteDirection})
     */
    _cutDirection: number;
 }

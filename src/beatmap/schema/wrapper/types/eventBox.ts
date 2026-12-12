@@ -23,13 +23,13 @@ export interface IWrapEventBox extends IWrapBaseItem {
     * 2 -> Step // adds to consequent ID.
     * ```
     *
-    * **Type:** {@linkcode DistributionType}
+    * **Type:** {@linkcode [schema].DistributionType | DistributionType}
     */
    beatDistributionType: DistributionType;
    /**
     * Easing of distribution.
     *
-    * **Type:** {@linkcode EaseType}
+    * **Type:** {@linkcode [schema].EaseType | EaseType}
     */
    easing: EaseType;
    /**

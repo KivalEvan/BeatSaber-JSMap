@@ -22,7 +22,17 @@ enum LogLevels {
 }
 
 // really simple logger
-/** Simple logging system class. */
+/**
+ * Logger with configurable levels and tags.
+ *
+ * @example
+ * ```ts
+ * import { Logger } from '@kvl/bsmap';
+ * const logger = new Logger();
+ * logger.setLevel(Logger.LogLevels.WARN);
+ * logger.tWarn(['map', 'lighting'], 'Missing lightshow');
+ * ```
+ */
 export class Logger {
    static readonly LogLevels = LogLevels;
 
@@ -155,7 +165,15 @@ export class Logger {
 
 let _logger: Logger | null = null;
 
-/** Retrieves the global logging instance used across the module. */
+/**
+ * Retrieves the global logging instance used across the module, or `null` before setup.
+ *
+ * @example
+ * ```ts
+ * import { getLogger } from '@kvl/bsmap';
+ * getLogger()?.info('Map loaded');
+ * ```
+ */
 export function getLogger(): Logger | null {
    return _logger;
 }
@@ -165,6 +183,12 @@ export function getLogger(): Logger | null {
  * Call this at the top of your execution stack to output logs to console.
  *
  * @param newLogger A new logger object to optionally replace the global instance.
+ *
+ * @example
+ * ```ts
+ * import { setupLogger } from '@kvl/bsmap';
+ * setupLogger();
+ * ```
  */
 export function setupLogger(newLogger?: Logger) {
    if (newLogger) {

@@ -8,6 +8,7 @@ import type {
 import type { BeatmapFileType, CustomDataOwnership } from '../schema/shared/types/schema.ts';
 import type { ISchemaCheckOptions } from '../mapping/types/schema.ts';
 
+/** Options for loading versioned JSON into a normalized wrapper. */
 export interface ILoadOptions<
    TFileType extends BeatmapFileType,
    TVersion extends InferBeatmapVersion<TFileType>,
@@ -15,7 +16,8 @@ export interface ILoadOptions<
    TSerial = Record<string, any>,
 > {
    /**
-    * Force version conversion if loaded difficulty version is mismatched.
+    * Convert when the source and requested target versions differ.
+    * If false, a mismatch throws.
     *
     * @default true
     */
@@ -30,18 +32,18 @@ export interface ILoadOptions<
     * @default 'copy' for direct load operations.
     */
    customDataOwnership?: CustomDataOwnership;
-   /** Data check option when loading. */
+   /** Schema checks before deserialization. Disabled unless `enabled` is true. */
    schemaCheck?: Partial<ISchemaCheckOptions>;
    /**
-    * Sort object(s) on load.
+    * Call the wrapper’s `sort` method if it has one.
     *
     * @default true
     */
    sort?: boolean;
    /**
-    * Perform any preprocessing when JSON is created or passed.
-    *
-    * **Warning**: This may result in side-effects if object is passed.
+    * Run on JSON before version detection and schema validation. The first
+    * function converts the input shape. Later functions run in array order.
+    * These functions can mutate the caller’s JSON.
     *
     * @default []
     */
@@ -50,7 +52,9 @@ export interface ILoadOptions<
       ...MirrorFn<InferBeatmapSerial<TFileType, TVersion>>[],
    ];
    /**
-    * Perform any postprocessing after object attribute has been instantiated.
+    * Run after deserialization, conversion, and sorting. Functions before
+    * the last run in reverse array order. The last function converts the
+    * wrapper to the returned shape.
     *
     * @default []
     */

@@ -4,18 +4,21 @@ import type { InferBeatmapVersion } from '../beatmap/schema/shared/types/infer.t
 import type { BeatmapFileType } from '../beatmap/schema/shared/types/schema.ts';
 import type { IBaseOptions } from '../types/_bsmapIo.ts';
 
+/** Options for writing a beatmap JSON file. */
 export interface IWriteOptions<
    TFileType extends BeatmapFileType,
    TVersion extends InferBeatmapVersion<TFileType>,
    TWrapper extends Record<string, any> = Record<string, any>,
    TSerial extends Record<string, any> = Record<string, any>,
 > extends IBaseOptions {
+   /** Destination filename. Defaults to the wrapper filename for the file type. */
    filename?: string;
    /**
-    * Prettify format JSON.
+    * Number of indentation spaces passed to `JSON.stringify`.
     *
     * @default 0
     */
    format?: number;
+   /** Serialization, validation, conversion, and sorting options. */
    save?: ISaveOptions<TFileType, TVersion, TWrapper, TSerial>;
 }

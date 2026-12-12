@@ -20,7 +20,7 @@ export interface IWrapLightRotationEventBox extends IWrapEventBox {
     * 2 -> Step // adds to consequent ID.
     * ```
     *
-    * **Type:** {@linkcode DistributionType}
+    * **Type:** {@linkcode [schema].DistributionType | DistributionType}
     */
    rotationDistributionType: DistributionType;
    /**
@@ -31,7 +31,7 @@ export interface IWrapLightRotationEventBox extends IWrapEventBox {
     * 2 -> Z
     * ```
     *
-    * **Type:** {@linkcode Axis}
+    * **Type:** {@linkcode [schema].Axis | Axis}
     */
    axis: Axis;
    /**

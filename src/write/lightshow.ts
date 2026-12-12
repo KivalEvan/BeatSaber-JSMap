@@ -9,9 +9,19 @@ import type { IWriteOptions } from './types.ts';
 import { handleWrite, handleWriteSync, tag } from './_main.ts';
 
 /**
- * Asynchronously write beatmap lightshow file.
+ * Writes a lightshow file and returns the serialized JSON object.
+ * The default filename is `data.lightshowFilename`.
+ * Relative filenames use `options.directory`, then `globals.directory`.
+ * The wrapper version is used unless a target version is supplied.
+ * By default, saving sorts supported wrappers and converts mismatched versions in place.
+ * File and serialization errors propagate to the caller.
+ *
+ * @example
  * ```ts
- * await writeLightshowFile(beatmap, 4);
+ * import { readLightshowFile, writeLightshowFile } from '@kvl/bsmap';
+ *
+ * const lightshow = await readLightshowFile('ExpertPlusStandard.lightshow.dat', { directory: './map' });
+ * await writeLightshowFile(lightshow, { directory: './output', filename: 'Lightshow.copy.dat' });
  * ```
  */
 export function writeLightshowFile<
@@ -51,9 +61,14 @@ export function writeLightshowFile<
 }
 
 /**
- * Synchronously write beatmap lightshow file.
+ * Writes a lightshow file synchronously. See {@linkcode writeLightshowFile} for defaults and side effects.
+ *
+ * @example
  * ```ts
- * writeLightshowFileSync(beatmap, 4);
+ * import { readLightshowFileSync, writeLightshowFileSync } from '@kvl/bsmap';
+ *
+ * const lightshow = readLightshowFileSync('ExpertPlusStandard.lightshow.dat', { directory: './map' });
+ * writeLightshowFileSync(lightshow, { directory: './output', filename: 'Lightshow.copy.dat' });
  * ```
  */
 export function writeLightshowFileSync<

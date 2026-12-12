@@ -40,7 +40,7 @@ export interface IBasicEventBase extends IItem {
     * 100 -> BPM Change
     * ```
     *
-    * **Type:** `i32`
+    * **Type:** `i32` (known values: {@linkcode [schema].EventType | EventType})
     */
    t?: number;
    /**
@@ -62,6 +62,7 @@ export interface IBasicEventBase extends IItem {
  * Generic schema for v4 `Basic Event`.
  */
 export interface IBasicEventGeneric extends IBasicEventBase {
+   /** **Type:** `i32` (known values: {@linkcode [schema].EventType | EventType}) */
    t?: number;
 }
 
@@ -69,6 +70,7 @@ export interface IBasicEventGeneric extends IBasicEventBase {
  * Light schema for v4 `Basic Event`.
  */
 export interface IBasicEventLight extends IBasicEventBase {
+   /** **Type:** `i32` (known values: {@linkcode [schema].EventType | EventType}) */
    t?: 0 | 1 | 2 | 3 | 4 | 6 | 7 | 10 | 11;
    /**
     * State of light event. ( Blue | Red | White )
@@ -79,6 +81,8 @@ export interface IBasicEventLight extends IBasicEventBase {
     * 3 | 7 | 11 -> Fade
     * 4 | 8 | 12 -> Transition
     * ```
+    *
+    * **Type:** `i32` (known values: {@linkcode [schema].EventLightValue | EventLightValue})
     */
    i?: number;
    /**
@@ -98,7 +102,7 @@ export interface IBasicEventLight extends IBasicEventBase {
 /**  @deprecated use `colorBoostEvents` to apply boost event. */
 export interface IBasicEventBoost extends IBasicEventBase {
    /**
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].EventType | EventType})
     *
     * @deprecated use `colorBoostEvents` to apply boost event.
     */
@@ -115,6 +119,7 @@ export interface IBasicEventBoost extends IBasicEventBase {
  * Ring schema for v4 `Basic Event`.
  */
 export interface IBasicEventRing extends IBasicEventBase {
+   /** **Type:** `i32` (known values: {@linkcode [schema].EventType | EventType}) */
    t?: 8 | 9;
    customData?: IChromaEventRing;
 }
@@ -123,8 +128,13 @@ export interface IBasicEventRing extends IBasicEventBase {
  * Laser schema for v4 `Basic Event`.
  */
 export interface IBasicEventLaserRotation extends IBasicEventBase {
+   /** **Type:** `i32` (known values: {@linkcode [schema].EventType | EventType}) */
    t?: 12 | 13;
-   /** Laser rotation speed in degree per second multiplied by 20. */
+   /**
+    * Laser rotation speed in degree per second multiplied by 20.
+    *
+    * **Type:** `i32`
+    */
    i?: number;
    customData?: IChromaEventLaser;
 }
@@ -136,7 +146,7 @@ export interface IBasicEventLaserRotation extends IBasicEventBase {
  */
 export interface IBasicEventLaneRotation extends IBasicEventBase {
    /**
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].EventType | EventType})
     *
     * @deprecated Unsupported in v4. Use per-object lane rotations instead.
     */
@@ -164,6 +174,7 @@ export interface IBasicEventLaneRotation extends IBasicEventBase {
  * Extra schema for v4 `Basic Event`.
  */
 export interface IBasicEventExtra extends IBasicEventBase {
+   /** **Type:** `i32` (known values: {@linkcode [schema].EventType | EventType}) */
    t?: 16 | 17 | 18 | 19;
 }
 
@@ -171,6 +182,7 @@ export interface IBasicEventExtra extends IBasicEventBase {
  * Special schema for v4 `Basic Event`.
  */
 export interface IBasicEventSpecial extends IBasicEventBase {
+   /** **Type:** `i32` (known values: {@linkcode [schema].EventType | EventType}) */
    t?: 40 | 41 | 42 | 43;
 }
 
@@ -180,6 +192,7 @@ export interface IBasicEventSpecial extends IBasicEventBase {
  * @deprecated use `bpmEvents` to apply BPM change.
  */
 export interface IBasicEventBPMChange extends IBasicEventBase {
+   /** **Type:** `i32` (known values: {@linkcode [schema].EventType | EventType}) */
    t?: 100;
    /**
     * Changes the BPM to event value.

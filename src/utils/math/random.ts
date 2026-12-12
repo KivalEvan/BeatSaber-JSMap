@@ -59,6 +59,13 @@ function _random(
  * Reset the random seed to retain same randomness if needed.
  *
  * **WARNING:** This is not meant to be used for security, rather quick and simple for pseudorandom purpose.
+ *
+ * @example
+ * ```ts
+ * import { pRandom } from '@kvl/bsmap/utils/math';
+ *
+ * const value = pRandom(0, 10);
+ * ```
  */
 export function pRandom(max: number, int?: boolean): number;
 export function pRandom(int?: boolean): number;
@@ -81,9 +88,13 @@ export function pRandom(
 
 /**
  * Create instance of pseudorandom function.
+ *
+ * @example
  * ```ts
- * const pRandom = utils.pRandomFn('seed');
- * console.log(pRandom());
+ * import { pRandomFn } from '@kvl/bsmap/utils/math';
+ *
+ * const next = pRandomFn('seed');
+ * const value = next(0, 10);
  * ```
  *
  * **NOTE:** Seed cannot be reset.
@@ -112,6 +123,14 @@ export function pRandomFn(
  * Recalling this resets the seed.
  *
  * If this is never called, defaults to randomly generated seed.
+ *
+ * @example
+ * ```ts
+ * import { pRandom, pRandomSeed } from '@kvl/bsmap/utils/math';
+ *
+ * pRandomSeed('map');
+ * const value = pRandom();
+ * ```
  */
 export function pRandomSeed(seed: string | number | bigint): void {
    if (!_seed) {
@@ -123,7 +142,16 @@ export function pRandomSeed(seed: string | number | bigint): void {
    }
 }
 
-/** Random number generator helpers using built-in JS Math. */
+/**
+ * Random number generator helpers using built-in JS Math.
+ *
+ * @example
+ * ```ts
+ * import { random } from '@kvl/bsmap/utils/math';
+ *
+ * const value = random(0, 10);
+ * ```
+ */
 export function random(max: number, int?: boolean): number;
 export function random(int?: boolean): number;
 export function random(min: number, max: number): number;
@@ -143,6 +171,13 @@ export function random(
  * This returns value closer to `[-6, 6]` range but can be completely outside of the range due to precision.
  *
  * @link https://spin.atomicobject.com/skew-normal-prng-javascript/
+ *
+ * @example
+ * ```ts
+ * import { randomNormal } from '@kvl/bsmap/utils/math';
+ *
+ * const value = randomNormal(0, 1);
+ * ```
  */
 export function randomNormal(
    mean = 0,

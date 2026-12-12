@@ -1,6 +1,15 @@
 import type { Easings } from '../../../../../types/easings.ts';
 import type { LooseAutocomplete } from '../../../../../types/utils.ts';
 
+/**
+ * One scalar animation point. Time is normalized from 0 to 1.
+ * A single value can omit time. Options can specify easing.
+ *
+ * @example
+ * ```ts
+ * const point: PointDefinition1Base = [0.5, 1, 'easeLinear'];
+ * ```
+ */
 export type PointDefinition1Base =
    | [
       base1: number | LooseAutocomplete<BaseModifier>,
@@ -127,14 +136,24 @@ export type PointDefinition4Modifier = [
    ...PointDefinitionAllOperand[],
 ];
 
+/** Scalar animation as timed points or a single value with optional modifiers. */
 export type FloatPointDefinition =
    | PointDefinition1Base[]
    | PointDefinition1Modifier;
+/**
+ * Animation for a three-dimensional property.
+ *
+ * @example
+ * ```ts
+ * const movement: Vector3PointDefinition = [[0, 0, 0, 0], [1, 0, 0, 1]];
+ * ```
+ */
 export type Vector3PointDefinition =
    | (PointDefinition1Base | PointDefinition2Base | PointDefinition3Base)[]
    | PointDefinition1Modifier
    | PointDefinition2Modifier
    | PointDefinition3Modifier;
+/** Animation for a four-component property, such as color. */
 export type Vector4PointDefinition =
    | (
       | PointDefinition1Base
@@ -147,6 +166,7 @@ export type Vector4PointDefinition =
    | PointDefinition3Modifier
    | PointDefinition4Modifier;
 
+/** Component-wise operation applied by a point modifier. */
 export type PointOperation = `op${'None' | 'Add' | 'Sub' | 'Mul' | 'Div'}`;
 export type PointFlag = 'splineCatmullRom';
 export type PointOption = 'lerpHSV' | Easings | PointFlag;

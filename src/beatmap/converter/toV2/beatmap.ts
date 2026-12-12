@@ -20,11 +20,19 @@ function tag(name: string): string[] {
 
 /**
  * Convert to beatmap v2.
+ * @example
  * ```ts
- * const converted = toV2Beatmap(data);
+ * import { toV2Beatmap, wrapper } from '@kvl/bsmap';
+ *
+ * const data = wrapper.createBeatmap({
+ *    version: 3,
+ *    difficulty: { colorNotes: [{ time: 4, posX: 1, color: 0, direction: 1 }] },
+ * });
+ * toV2Beatmap(data);
+ * console.log(data.difficulty.colorNotes[0].time); // 4
  * ```
  *
- * **WARNING:** Chain and other new stuff will be gone!
+ * Serialization to v2 omits data that the format cannot represent.
  * @throws If AnimateTrack repeats cannot be expanded, track transforms cannot be represented
  * safely, or different lanes at the same beat require conflicting rotations.
  */

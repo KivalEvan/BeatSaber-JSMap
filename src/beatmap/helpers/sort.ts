@@ -22,10 +22,15 @@ function compareNotePositions(
 }
 
 /**
- * Pass this to wrapper object array `sort` function as an argument.
+ * Sort wrapper objects by beat in ascending order. Use as an array comparator.
  *
+ * @example
  * ```ts
- * data.basicEvents.sort(sortObjectFn);
+ * import { sortObjectFn, wrapper } from '@kvl/bsmap';
+ *
+ * const notes = [wrapper.createColorNote({ time: 2 }), wrapper.createColorNote({ time: 1 })];
+ * notes.sort(sortObjectFn);
+ * notes.map((note) => note.time); // [1, 2]
  * ```
  */
 export function sortObjectFn<T extends Pick<IWrapBaseObject, 'time'>>(a: T, b: T): number {
@@ -33,10 +38,19 @@ export function sortObjectFn<T extends Pick<IWrapBaseObject, 'time'>>(a: T, b: T
 }
 
 /**
- * Pass this to wrapper note type array `sort` function as an argument.
+ * Sort wrapper grid objects by beat, then X and Y. Noodle coordinates take
+ * precedence over grid positions. Pass this comparator to `Array.sort`.
  *
+ * @example
  * ```ts
- * data.chains.sort(sortNoteFn);
+ * import { sortNoteFn, wrapper } from '@kvl/bsmap';
+ *
+ * const notes = [
+ *    wrapper.createColorNote({ time: 1, posX: 2, posY: 0 }),
+ *    wrapper.createColorNote({ time: 1, posX: 0, posY: 0 }),
+ * ];
+ * notes.sort(sortNoteFn);
+ * notes.map((note) => note.posX); // [0, 2]
  * ```
  */
 export function sortNoteFn<
@@ -54,10 +68,15 @@ export function sortNoteFn<
 }
 
 /**
- * Pass this to schema v1 or v2 object array `sort` function as an argument.
+ * Sort v1 or v2 objects by `_time` in ascending order.
  *
+ * @example
  * ```ts
- * data._events.sort(sortV2ObjectFn);
+ * import { sortV2ObjectFn, type v2 } from '@kvl/bsmap';
+ *
+ * const events: v2.IEvent[] = [{ _time: 2, _type: 0 }, { _time: 1, _type: 1 }];
+ * events.sort(sortV2ObjectFn);
+ * events.map((event) => event._time); // [1, 2]
  * ```
  */
 export function sortV2ObjectFn<T extends Pick<IV2BaseObject, '_time'>>(a: T, b: T): number {
@@ -65,10 +84,19 @@ export function sortV2ObjectFn<T extends Pick<IV2BaseObject, '_time'>>(a: T, b: 
 }
 
 /**
- * Pass this to schema v1 or v2 note type array `sort` function as an argument.
+ * Sort v1 or v2 notes by beat, then X and Y. Noodle `_position` takes
+ * precedence over grid positions. Missing values default to zero.
  *
+ * @example
  * ```ts
- * data._notes.sort(sortV2NoteFn);
+ * import { sortV2NoteFn, type v2 } from '@kvl/bsmap';
+ *
+ * const notes: v2.INote[] = [
+ *    { _time: 2, _lineIndex: 1, _lineLayer: 0, _type: 0, _cutDirection: 1 },
+ *    { _time: 1, _lineIndex: 0, _lineLayer: 0, _type: 1, _cutDirection: 1 },
+ * ];
+ * notes.sort(sortV2NoteFn);
+ * notes.map((note) => note._time); // [1, 2]
  * ```
  */
 export function sortV2NoteFn<
@@ -85,10 +113,15 @@ export function sortV2NoteFn<
 }
 
 /**
- * Pass this to schema v3 object array `sort` function as an argument.
+ * Sort v3 objects by `b` in ascending order.
  *
+ * @example
  * ```ts
- * data.basicBeatmapEvents.sort(sortV3ObjectFn);
+ * import { sortV3ObjectFn, type v3 } from '@kvl/bsmap';
+ *
+ * const events: v3.IBPMEvent[] = [{ b: 2, m: 150 }, { b: 1, m: 120 }];
+ * events.sort(sortV3ObjectFn);
+ * events.map((event) => event.b); // [1, 2]
  * ```
  */
 export function sortV3ObjectFn<T extends Pick<IV3BaseObject, 'b'>>(a: T, b: T): number {
@@ -96,10 +129,19 @@ export function sortV3ObjectFn<T extends Pick<IV3BaseObject, 'b'>>(a: T, b: T): 
 }
 
 /**
- * Pass this to schema v3 note type array `sort` function as an argument.
+ * Sort v3 grid objects by beat, then X and Y. Noodle `coordinates` take
+ * precedence over grid positions. Missing values default to zero.
  *
+ * @example
  * ```ts
- * data.arcs.sort(sortV3NoteFn);
+ * import { sortV3NoteFn, type v3 } from '@kvl/bsmap';
+ *
+ * const notes: v3.IColorNote[] = [
+ *    { b: 2, x: 1, y: 0, c: 0, d: 1 },
+ *    { b: 1, x: 0, y: 0, c: 1, d: 1 },
+ * ];
+ * notes.sort(sortV3NoteFn);
+ * notes.map((note) => note.b); // [1, 2]
  * ```
  */
 export function sortV3NoteFn<

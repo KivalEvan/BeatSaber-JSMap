@@ -11,7 +11,8 @@ import type { IBombNote } from '../bombNote.ts';
 import type { IObstacle } from '../obstacle.ts';
 
 /**
- * Custom Data interface for difficulty file.
+ * Custom data for a difficulty file.
+ * The fake object arrays do not contribute to note count or score.
  */
 export interface ICustomDataDifficulty extends ICustomDataBase, IHeckCustomData, IChromaCustomData {
    /**
@@ -24,7 +25,9 @@ export interface ICustomDataDifficulty extends ICustomDataBase, IHeckCustomData,
    fakeBurstSliders?: IChain[];
    fakeBombNotes?: IBombNote[];
    fakeObstacles?: IObstacle[];
+   /** Events that target tracks or mod features. Their times use beats. */
    customEvents?: ICustomEvent[];
+   /** Named animations that events can reference by key. */
    pointDefinitions?: IPointDefinition;
    BPMChanges?: IBPMChange[];
    bookmarks?: IBookmark[];

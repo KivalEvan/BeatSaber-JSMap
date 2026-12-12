@@ -6,7 +6,14 @@ import type {
    Vector4PointDefinition,
 } from '../../../shared/types/custom/heck.ts';
 
-/** Point Definition interface. */
+/**
+ * Named v3 point definitions. Events reference each definition by its key.
+ *
+ * @example
+ * ```ts
+ * const points: IPointDefinition = { fade: [[0, 0], [1, 1]] };
+ * ```
+ */
 export type IPointDefinition = {
    [key: string]:
       | [number]

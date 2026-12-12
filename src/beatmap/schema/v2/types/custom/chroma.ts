@@ -47,31 +47,17 @@ export interface IChromaGeometryCustom {
 
 export type IChromaGeometry = IChromaGeometryBase | IChromaGeometryCustom;
 
-/** Chroma interface for Environment Enhancement Base. */
+/** Common fields for a v2 Chroma environment enhancement. */
 export interface IChromaEnvironmentBase {
-   /**
-    * Look up environment object name.
-    *
-    * This grabs every environment objects that match the string.
-    * ```ts
-    * **id:** 'Environment.[0]GlowLine' // Non-regex
-    * **id:** 'Environment\.\\[\\d+\\]GlowLine$' // Regex
-    * ```
-    */
+   /** Object name or pattern used by `_lookupMethod`. */
    _id?: unknown;
-   /**
-    * Look-up method to grab the object name.
-    *
-    * Regex is considered an advanced method and more powerful than other methods.
-    */
+   /** Match rule for `_id`. */
    _lookupMethod?: unknown;
    _geometry?: unknown;
    /** Assign track to the object for animation use. */
    _track?: string;
    /**
-    * Duplicate the object by set amount.
-    *
-    * **WARNING:** You should always duplicate only one at a time unless you know what you are doing.
+    * Number of copies to create.
     *
     * **Type:** `i32`
     */
@@ -108,7 +94,18 @@ export interface IChromaEnvironmentGeometry extends IChromaEnvironmentBase {
    _geometry: IChromaGeometry;
 }
 
-/** Chroma interface for Environment Enhancement. */
+/**
+ * Match existing objects by ID or create geometry.
+ *
+ * @example
+ * ```ts
+ * const enhancement: IChromaEnvironment = {
+ *    _id: 'Environment.[0]GlowLine',
+ *    _lookupMethod: 'Exact',
+ *    _active: false,
+ * };
+ * ```
+ */
 export type IChromaEnvironment = IChromaEnvironmentID | IChromaEnvironmentGeometry;
 
 /** Chroma interface for Beatmap Object Animation Custom Data. */
@@ -128,6 +125,7 @@ export interface IChromaObstacle {
 }
 
 export interface IChromaLightGradient {
+   /** **Type:** `f32` */
    _duration: number;
    _startColor: ColorArray;
    _endColor: ColorArray;
@@ -137,7 +135,13 @@ export interface IChromaLightGradient {
 /** Chroma interface for Beatmap Event Light Custom Data. */
 export interface IChromaEventLight extends ICustomDataBase {
    _color?: ColorArray;
+   /**
+    * One light ID or a list of light IDs affected by the event.
+    *
+    * **Type:** `i32`
+    */
    _lightID?: number | number[];
+   /** **Type:** `i32` */
    _propID?: number;
    _lightGradient?: IChromaLightGradient;
    _lerpType?: 'HSV' | 'RGB';
@@ -147,8 +151,11 @@ export interface IChromaEventLight extends ICustomDataBase {
 /** Chroma interface for Beatmap Event Laser Rotation Custom Data. */
 export interface IChromaEventLaser extends ICustomDataBase {
    _lockPosition?: boolean;
+   /** **Type:** `f32` */
    _speed?: number;
+   /** **Type:** `f32` */
    _preciseSpeed?: number;
+   /** **Type:** `i32` */
    _direction?: number;
 }
 
@@ -157,19 +164,19 @@ export interface IChromaEventRing extends ICustomDataBase {
    _nameFilter?: string;
    _reset?: boolean;
    /**
-    * **Type:** `i32`
+    * **Type:** `f32`
     */
    _rotation?: number;
    /**
-    * **Type:** `i32`
+    * **Type:** `f32`
     */
    _step?: number;
    /**
-    * **Type:** `i32`
+    * **Type:** `f32`
     */
    _prop?: number;
    /**
-    * **Type:** `i32`
+    * **Type:** `f32`
     */
    _speed?: number;
    /**
@@ -194,11 +201,11 @@ export interface IChromaEventRing extends ICustomDataBase {
 /** Chroma interface for Beatmap Event Ring Zoom Custom Data. */
 export interface IChromaEventZoom extends ICustomDataBase {
    /**
-    * **Type:** `i32`
+    * **Type:** `f32`
     */
    _step?: number;
    /**
-    * **Type:** `i32`
+    * **Type:** `f32`
     */
    _speed?: number;
 }
@@ -219,9 +226,13 @@ export interface IChromaCustomEventDataAssignPathAnimation extends Required<IHec
 
 /** AssignFogTrack interface for Chroma Custom Event. */
 export interface IChromaCustomEventDataAssignFogTrack extends Required<IHeckBase> {
+   /** **Type:** `f32` */
    _attenuation?: number;
+   /** **Type:** `f32` */
    _offset?: number;
+   /** **Type:** `f32` */
    _startY?: number;
+   /** **Type:** `f32` */
    _height?: number;
 }
 

@@ -23,7 +23,7 @@ export interface IWrapLightColorEvent extends IWrapBaseObject {
     * 2 -> White
     * ```
     *
-    * **Type:** {@linkcode EventLightColor}
+    * **Type:** {@linkcode [schema].EventLightColor | EventLightColor}
     */
    color: EventLightColor;
    /**
@@ -59,7 +59,7 @@ export interface IWrapLightColorEvent extends IWrapBaseObject {
    /**
     * Easing of base light color.
     *
-    * **Type:** {@linkcode EaseType}
+    * **Type:** {@linkcode [schema].EaseType | EaseType}
     */
    easing: EaseType;
    customData: IChromaGLSLightColorEvent;

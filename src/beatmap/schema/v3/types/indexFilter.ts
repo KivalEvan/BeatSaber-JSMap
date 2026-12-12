@@ -13,7 +13,7 @@ interface IIndexFilterBase extends IBaseItem {
     * 2 -> Step And Offset
     * ```
     *
-    * **Type:** {@linkcode IndexFilterType}
+    * **Type:** `i32` ({@linkcode [schema].IndexFilterType | IndexFilterType})
     */
    f?: IndexFilterType;
    /**
@@ -53,7 +53,7 @@ interface IIndexFilterBase extends IBaseItem {
     * 3 -> All
     * ```
     *
-    * **Type:** {@linkcode RandomType}
+    * **Type:** `i32` ({@linkcode [schema].RandomType | RandomType})
     */
    n?: RandomType;
    /**
@@ -83,12 +83,13 @@ interface IIndexFilterBase extends IBaseItem {
     *
     * Adjust to limited ID list and has no effect with `Step` type.
     *
-    * **Type:** {@linkcode LimitAlsoAffectsType}
+    * **Type:** `i32` ({@linkcode [schema].LimitAlsoAffectsType | LimitAlsoAffectsType})
     */
    d?: LimitAlsoAffectsType;
 }
 
 interface IIndexFilterSection extends IIndexFilterBase {
+   /** **Type:** `i32` ({@linkcode [schema].IndexFilterType | IndexFilterType}) */
    f?: typeof IndexFilterType.DIVISION;
    /**
     * Divide into sections in index filter.
@@ -107,6 +108,7 @@ interface IIndexFilterSection extends IIndexFilterBase {
 }
 
 interface IIndexFilterStepOffset extends IIndexFilterBase {
+   /** **Type:** `i32` ({@linkcode [schema].IndexFilterType | IndexFilterType}) */
    f?: typeof IndexFilterType.STEP_AND_OFFSET;
    /**
     * Light ID  in index filter.

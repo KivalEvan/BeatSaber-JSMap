@@ -1,40 +1,30 @@
 # Beat Saber Beatmap Schema
 
-Current schema as of game version 1.42.0.
-
-> [!NOTE]
->
-> Work-In-Progress: Will be further expanded.
-
 ## Introduction
 
-The purpose of this document is to inform the user of the module the implementation detail of Beat
-Saber Beatmap to better understand the use of the module. For further detail, visit
-[BSMG Wiki page here](https://bsmg.wiki/mapping/map-format.html).
-
-The module takes an effort to follow closely to features presented from the game and to be as
-version agnostic. It uses singular core model, which means no version specific object is needed but
-may require explicit instruction from the user on handling version specific task. Both `Difficulty`
-and `Lightshow` exist in `Beatmap` as unification process.
+JSMap uses version-independent wrappers for Info, AudioData, and Beatmap files. A Beatmap wrapper
+contains difficulty and lightshow data. Versioned schema types describe the serialized JSON fields.
+For the game formats, see the
+[BSMG map format reference](https://bsmg.wiki/mapping/map-format.html).
 
 ## Version and Conversion
 
-Versioning only exist within `Info`, `AudioData`, and `Beatmap`. By default, instantiating without
-version will default to `-1` which prevents any save to be processed. You may set version to any
-arbitrary version so long the module supports it or customised to be available. You may also use
-conversion helper to handle version specific task including custom data, otherwise it will proceed
-to save as version without any further context.
+Loading without a target version uses the detected source version. Saving without a target version
+uses the wrapper version. A different target version converts the wrapper by default. Saving also
+optimizes the serialized output by default. Conversion can change data that the target format cannot
+represent directly.
 
-As certain beatmap schema groups object differently between version, the module takes an approach to
-separate and group the object accordingly. It also takes an effort to interpret and convert any
-non-vanilla value to and from modded value upon serialisation and deserialisation for compatibility
-reason. This may cause issue for beatmap that uses invalid data value or abuses the quirk of the
-game. However, if you find anything that are not supposed to break or modified when using this
-module, please do report them.
+```ts
+import { loadDifficulty, saveDifficulty, type v3 } from '@kvl/bsmap';
 
-Upon save, certain data may be stripped or added than what was originally available within the core
-model. This is important to note as each version of the schema may only hold certain data that are
-compatible.
+const source: v3.IDifficulty = {
+   version: '3.3.0',
+   colorNotes: [{ b: 4, x: 1, y: 0, c: 0, d: 1 }],
+};
+const beatmap = loadDifficulty(source, 3);
+beatmap.difficulty.colorNotes[0].time = 8;
+const output = saveDifficulty(beatmap, 3);
+```
 
 ## Notables
 

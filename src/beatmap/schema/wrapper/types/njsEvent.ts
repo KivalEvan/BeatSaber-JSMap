@@ -20,7 +20,7 @@ export interface IWrapNJSEvent extends IWrapBaseObject {
    /**
     * Easing value.
     *
-    * **Type:** {@linkcode EaseType}
+    * **Type:** {@linkcode [schema].EaseType | EaseType}
     */
    easing: EaseType;
 }

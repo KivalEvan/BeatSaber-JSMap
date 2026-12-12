@@ -1,17 +1,17 @@
 import type { IWrapBaseNote } from './baseNote.ts';
 
 /**
- * Wrapper attribute for beatmap base slider.
+ * Shared wrapper attributes for arcs and chains.
  */
 export interface IWrapBaseSlider extends IWrapBaseNote {
    /**
-    * Tail beat time of base slider.
+    * Tail beat time of the arc or chain.
     *
     * **Type:** `f32`
     */
    tailTime: number;
    /**
-    * Tail position X of base slider.
+    * Tail position X of the arc or chain.
     * ```ts
     * 0 -> Outer Left
     * 1 -> Middle Left
@@ -21,24 +21,24 @@ export interface IWrapBaseSlider extends IWrapBaseNote {
     *
     * **RANGE:** `none`
     *
-    * **Type:** `i32`
+    * **Type:** `i32` (base-grid positions: {@linkcode [schema].PosX | PosX})
     */
    tailPosX: number;
    /**
-    * Tail position Y of base slider.
+    * Tail position Y of the arc or chain.
     * ```ts
     * 0 -> Bottom row
     * 1 -> Middle row
     * 2 -> Top row
     * ```
     *
-    * **RANGE:** `0-2`
+    * **Base grid:** `0-2`
     *
-    * **Type:** `i32`
+    * **Type:** `i32` (base-grid positions: {@linkcode [schema].PosY | PosY})
     */
    tailPosY: number;
    /**
-    * Tail lane rotation of base slider.
+    * Tail lane rotation of the arc or chain.
     *
     * **Type:** `f32`
     */

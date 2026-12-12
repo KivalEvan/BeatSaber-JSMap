@@ -14,7 +14,7 @@ export interface ILightRotationEvent {
    /**
     * Ease type of light rotation.
     *
-    * **Type:** {@linkcode EaseType}
+    * **Type:** `i32` ({@linkcode [schema].EaseType | EaseType})
     */
    e?: EaseType;
    /**
@@ -31,7 +31,7 @@ export interface ILightRotationEvent {
     * 2 -> Counter-clockwise
     * ```
     *
-    * **Type:** {@linkcode LightRotationDirection}
+    * **Type:** `i32` ({@linkcode [schema].LightRotationDirection | LightRotationDirection})
     */
    o?: LightRotationDirection;
    /**

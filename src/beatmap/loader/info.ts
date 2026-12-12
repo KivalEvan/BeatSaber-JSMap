@@ -9,13 +9,23 @@ import type {
 import { loadBeatmap, tag } from './_main.ts';
 
 /**
- * Load beatmap info.
+ * Load Info data JSON into a normalized wrapper.
+ * Without a target version, the loader uses the detected source version.
+ * Versionless legacy Info is identified by its fields. Other versionless Info
+ * uses the format’s fallback version.
+ * A different supported target converts the wrapper by default. Set
+ * `forceConvert` to `false` to reject a mismatch.
+ *
+ * @example
  * ```ts
- * const data = loadInfo(json, 4);
- * console.log(data);
+ * import { loadInfo, v4, wrapper } from '@kvl/bsmap';
+ *
+ * const json = v4.serializeInfo(wrapper.createInfo({ song: { title: 'Song' } }));
+ * const info = loadInfo(json, 4);
  * ```
  *
- * Mismatched beatmap version will be automatically converted, unspecified will leave the version as is but not known.
+ * @throws If the input or version is invalid, conversion fails, or enabled
+ * schema validation rejects the JSON.
  */
 export function loadInfo<
    TVersion extends InferBeatmapVersion<'info'>,

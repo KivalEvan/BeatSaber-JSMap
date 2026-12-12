@@ -11,12 +11,18 @@ import type { LooseAutocomplete } from '../types/utils.ts';
 import { handleRead, handleReadSync, tag } from './_main.ts';
 
 /**
- * Asynchronously read beatmap difficulty file.
- * ```ts
- * readDifficultyFile('EasyStandard.dat', 4).then((data) => console.log(data));
- * ```
+ * Reads a difficulty file and returns its wrapper.
+ * Relative paths use `options.directory`, then `globals.directory`.
+ * A target version converts mismatched input by default. Without one, the detected version is used.
+ * If the file has no version, the reader identifies or assumes its format.
+ * A v4 lightshow file is read separately.
  *
- * Mismatched beatmap version will be automatically converted, unspecified will leave the version as is but not known.
+ * @example
+ * ```ts
+ * import { readDifficultyFile } from '@kvl/bsmap';
+ *
+ * const beatmap = await readDifficultyFile('ExpertStandard.dat', { directory: './map' });
+ * ```
  */
 export function readDifficultyFile<
    TVersion extends InferBeatmapVersion<'difficulty'>,
@@ -55,13 +61,14 @@ export function readDifficultyFile<
 }
 
 /**
- * Synchronously read beatmap difficulty file.
- * ```ts
- * const difficulty = readDifficultyFileSync('EasyStandard.dat', 4);
- * console.log(difficulty);
- * ```
+ * Reads a difficulty file synchronously. See {@linkcode readDifficultyFile} for defaults.
  *
- * Mismatched beatmap version will be automatically converted, unspecified will leave the version as is but not known.
+ * @example
+ * ```ts
+ * import { readDifficultyFileSync } from '@kvl/bsmap';
+ *
+ * const beatmap = readDifficultyFileSync('ExpertStandard.dat', { directory: './map' });
+ * ```
  */
 export function readDifficultyFileSync<
    TVersion extends InferBeatmapVersion<'difficulty'>,

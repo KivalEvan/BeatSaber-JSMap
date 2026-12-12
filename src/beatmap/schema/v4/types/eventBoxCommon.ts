@@ -19,7 +19,7 @@ export interface IEventBoxCommon extends IItem {
     * 2 -> Step // adds to consequent ID.
     * ```
     *
-    * **Type:** {@linkcode DistributionType}
+    * **Type:** `i32` ({@linkcode [schema].DistributionType | DistributionType})
     */
    d?: DistributionType;
    /**
@@ -35,7 +35,7 @@ export interface IEventBoxCommon extends IItem {
     * 2 -> Step // adds to consequent ID.
     * ```
     *
-    * **Type:** {@linkcode DistributionType}
+    * **Type:** `i32` ({@linkcode [schema].DistributionType | DistributionType})
     */
    t?: DistributionType;
    /**
@@ -47,7 +47,7 @@ export interface IEventBoxCommon extends IItem {
    /**
     * Easing `<int>` of distribution.
     *
-    * **Type:** {@linkcode EaseType}
+    * **Type:** `i32` ({@linkcode [schema].EaseType | EaseType})
     */
    e?: EaseType;
 }

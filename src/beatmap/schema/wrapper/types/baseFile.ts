@@ -2,18 +2,19 @@ import type { LooseAutocomplete } from '../../../../types/utils.ts';
 import type { IWrapBaseItem } from './baseItem.ts';
 
 /**
- * Wrapper attribute for beatmap base file.
+ * Shared filename and source version for normalized beatmap files.
  */
 export interface IWrapBaseFile<T extends string = ''> {
    filename: LooseAutocomplete<T>;
 
    /**
-    * Upon load by any mean, this value is set by their corresponding implementation.
-    * This can be used to implicitly save by version if not given explicitly.
+    * The loaded major version, or `-1` for a new wrapper.
+    * Saving uses this as the source version and as the target when no target
+    * is given. Set a supported source version before saving. An explicit target
+    * must also be supported for the file type. See `InferBeatmapSourceVersion`
+    * and `InferBeatmapVersion`.
     *
-    * It is advisable to not explicitly set this value unless you know what you are doing.
-    *
-    * @default -1 prevents from saving entirely.
+    * @default -1
     */
    version: number;
 }

@@ -14,7 +14,7 @@ export interface IFxEventFloat {
    /**
     * Ease type of FX event.
     *
-    * **Type:** {@link EaseType}
+    * **Type:** `i32` ({@linkcode [schema].EaseType | EaseType})
     */
    i?: EaseType;
    /**

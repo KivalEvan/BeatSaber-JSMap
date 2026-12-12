@@ -18,7 +18,17 @@ import type { IRotationEvent } from './rotationEvent.ts';
 import type { IWaypoint } from './waypoint.ts';
 
 /**
- * Schema for v3 `Difficulty`.
+ * Schema for a v3 difficulty file, including gameplay and lighting data.
+ * Object beats are measured from the start of the song.
+ *
+ * @example
+ * ```ts
+ * const difficulty: IDifficulty = {
+ *    version: '3.3.0',
+ *    colorNotes: [{ b: 4, x: 1, y: 0, c: 0, d: 1 }],
+ *    bpmEvents: [{ b: 8, m: 150 }],
+ * };
+ * ```
  */
 export interface IDifficulty extends IBaseItem {
    version: `3.${0 | 1 | 2 | 3}.0`;

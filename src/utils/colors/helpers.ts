@@ -6,7 +6,11 @@ import { convertColorType, hsvaToRgba, labToHue, rgbaToLabA } from './convertor.
 
 /**
  * Interpolate between colors and returns RGBA array.
+ *
+ * @example
  * ```ts
+ * import { lerpColor } from '@kvl/bsmap/utils/colors';
+ *
  * const rgba = lerpColor([90, 1, 1], [180, 1, 1], 0.5, 'hsva');
  * ```
  */
@@ -46,6 +50,13 @@ export function lerpColor(
  * Calculate the delta E00 color difference between two colors.
  *
  * @see https://en.wikipedia.org/wiki/Color_difference
+ *
+ * @example
+ * ```ts
+ * import { deltaE00 } from '@kvl/bsmap/utils/colors';
+ *
+ * const difference = deltaE00([1, 0, 0], [0.9, 0, 0]);
+ * ```
  */
 export function deltaE00(rgbaAry1: ColorArray, rgbaAry2: ColorArray): number {
    const [l1, a1, b1] = rgbaToLabA(rgbaAry1);

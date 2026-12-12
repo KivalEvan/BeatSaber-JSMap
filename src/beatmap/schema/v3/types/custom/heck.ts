@@ -1,20 +1,22 @@
 import type { Easings } from '../../../../../types/easings.ts';
 import type { Vector3PointDefinition } from '../../../shared/types/custom/heck.ts';
 
-/** Heck Base Custom Event interface. */
+/** Heck track names targeted by a v3 custom event. */
 export interface IHeckBase {
    track?: string | string[];
 }
 
-/**
- * AssignPathAnimation interface for Heck Custom Event.
- */
+/** Heck properties for the v3 `AnimateTrack` event. */
 export interface IHeckCustomEventDataAnimateTrack extends Required<IHeckBase> {
    /**
+    * Animation duration in beats.
+    *
     * **Type:** `f32`
     */
    duration?: number;
    /**
+    * Number of additional repetitions.
+    *
     * **Type:** `i32`
     */
    repeat?: number;
@@ -25,10 +27,13 @@ export interface IHeckCustomEventDataAnimateTrack extends Required<IHeckBase> {
    scale?: string | Vector3PointDefinition;
 }
 
-/**
- * AssignPathAnimation interface for Heck Custom Event.
- */
+/** Heck properties for the v3 `AssignPathAnimation` event. */
 export interface IHeckCustomEventDataAssignPathAnimation extends Required<IHeckBase> {
+   /**
+    * Transition duration in beats.
+    *
+    * **Type:** `f32`
+    */
    duration?: number;
    easing?: Easings;
    position?: string | Vector3PointDefinition;

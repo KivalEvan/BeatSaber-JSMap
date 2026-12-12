@@ -11,12 +11,17 @@ import type { LooseAutocomplete } from '../types/utils.ts';
 import { handleRead, handleReadSync, tag } from './_main.ts';
 
 /**
- * Asynchronously read beatmap audio data file.
- * ```ts
- * readAudioDataFile('AudioData.dat', 4).then((data) => console.log(data));
- * ```
+ * Reads an audio data file and returns its wrapper.
+ * Relative paths use `options.directory`, then `globals.directory`.
+ * A target version converts mismatched input by default. Without one, the detected version is used.
+ * If the file has no version, the reader identifies or assumes its format.
  *
- * Mismatched beatmap version will be automatically converted, unspecified will leave the version as is but not known.
+ * @example
+ * ```ts
+ * import { readAudioDataFile } from '@kvl/bsmap';
+ *
+ * const audioData = await readAudioDataFile('AudioData.dat', { directory: './map' });
+ * ```
  */
 export function readAudioDataFile<
    TVersion extends InferBeatmapVersion<'audioData'>,
@@ -50,13 +55,14 @@ export function readAudioDataFile<
 }
 
 /**
- * Synchronously read beatmap audio data file.
- * ```ts
- * const audioData = readAudioDataFileSync('AudioData.dat', 4);
- * console.log(audioData);
- * ```
+ * Reads an audio data file synchronously. See {@linkcode readAudioDataFile} for defaults.
  *
- * Mismatched beatmap version will be automatically converted, unspecified will leave the version as is but not known.
+ * @example
+ * ```ts
+ * import { readAudioDataFileSync } from '@kvl/bsmap';
+ *
+ * const audioData = readAudioDataFileSync('AudioData.dat', { directory: './map' });
+ * ```
  */
 export function readAudioDataFileSync<
    TVersion extends InferBeatmapVersion<'audioData'>,

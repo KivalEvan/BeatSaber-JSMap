@@ -13,7 +13,7 @@ export interface IFxEventBoxGroup extends IEventBoxGroup<IFxEventBox> {
     * 2 -> Bool
     * ```
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].FxType | FxType})
     */
    t?: 0 | 1 | 2;
 }

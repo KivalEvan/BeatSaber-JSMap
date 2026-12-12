@@ -29,6 +29,7 @@ export interface IChromaMaterial {
 /** Chroma Geometry interface for Environment Enhancement. */
 export interface IChromaGeometryBase {
    type: GeometryType;
+   /** Inline material or a name from the difficulty's `materials` record. */
    material: IChromaMaterial | string;
    collision?: boolean;
 }
@@ -48,27 +49,35 @@ export interface IChromaGeometryCustom {
 export type IChromaGeometry = IChromaGeometryBase | IChromaGeometryCustom;
 
 export interface IChromaComponentLightWithID {
-   /** `<int>` Assign event type value. */
+   /**
+    * Assign event type value.
+    *
+    * **Type:** `i32`
+    */
    type?: number;
-   /** `<int>` Assign lightID value. */
+   /**
+    * Assign lightID value.
+    *
+    * **Type:** `i32`
+    */
    lightID?: number;
 }
 
 export interface IChromaComponentBloomFogEnvironment {
-   /** `<float>` */
+   /** **Type:** `f32` */
    attenuation?: number;
-   /** `<float>` */
+   /** **Type:** `f32` */
    offset?: number;
-   /** `<float>` */
+   /** **Type:** `f32` */
    startY?: number;
-   /** `<float>` */
+   /** **Type:** `f32` */
    height?: number;
 }
 
 export interface IChromaComponentTubeBloomPrePassLight {
-   /** `<float>` */
+   /** **Type:** `f32` */
    colorAlphaMultiplier?: number;
-   /** `<float>` */
+   /** **Type:** `f32` */
    bloomFogIntensityMultiplier?: number;
 }
 
@@ -79,31 +88,19 @@ export interface IChromaComponent {
    TubeBloomPrePassLight?: IChromaComponentTubeBloomPrePassLight;
 }
 
-/** Chroma interface for Environment Enhancement Base. */
+/** Common fields for a v3 Chroma environment enhancement. */
 export interface IChromaEnvironmentBase {
-   /**
-    * Look up environment object name.
-    *
-    * This grabs every environment objects that match the string.
-    * ```ts
-    * **id:** 'Environment.[0]GlowLine' // Non-regex
-    * **id:** 'Environment\.\\[\\d+\\]GlowLine$' // Regex
-    * ```
-    */
+   /** Object name or pattern used by `lookupMethod`. */
    id?: unknown;
-   /**
-    * Look-up method to grab the object name.
-    *
-    * Regex is considered an advanced method and more powerful than other methods.
-    */
+   /** Match rule for `id`. */
    lookupMethod?: unknown;
    geometry?: unknown;
    /** Assign track to the object for animation use. */
    track?: string;
    /**
-    * Duplicate the object by set amount.
+    * Number of copies to create.
     *
-    * **WARNING:** You should always duplicate only one at a time unless you know what you are doing.
+    * **Type:** `i32`
     */
    duplicate?: number;
    active?: boolean;
@@ -134,7 +131,18 @@ export interface IChromaEnvironmentGeometry extends IChromaEnvironmentBase {
    geometry: IChromaGeometry;
 }
 
-/** Chroma interface for Environment Enhancement. */
+/**
+ * Match existing objects by ID or create geometry.
+ *
+ * @example
+ * ```ts
+ * const enhancement: IChromaEnvironment = {
+ *    id: 'Environment.[0]GlowLine',
+ *    lookupMethod: 'Exact',
+ *    active: false,
+ * };
+ * ```
+ */
 export type IChromaEnvironment = IChromaEnvironmentID | IChromaEnvironmentGeometry;
 
 /** Chroma interface for Beatmap Object Animation Custom Data. */
@@ -157,6 +165,11 @@ export interface IChromaObstacle {
 /** Chroma interface for Beatmap Event Light Custom Data. */
 export interface IChromaEventLight extends ICustomDataBase {
    color?: ColorArray;
+   /**
+    * One light ID or a list of light IDs affected by the event.
+    *
+    * **Type:** `i32`
+    */
    lightID?: number | number[];
    lerpType?: 'HSV' | 'RGB';
    easing?: Easings;
@@ -165,40 +178,56 @@ export interface IChromaEventLight extends ICustomDataBase {
 /** Chroma interface for Beatmap Event Laser Rotation Custom Data. */
 export interface IChromaEventLaser extends ICustomDataBase {
    lockRotation?: boolean;
+   /** **Type:** `f32` */
    speed?: number;
+   /** **Type:** `i32` */
    direction?: number;
 }
 
 /** Chroma interface for Beatmap Event Ring Spin Custom Data. */
 export interface IChromaEventRing extends ICustomDataBase {
    nameFilter?: string;
+   /** **Type:** `f32` */
    rotation?: number;
-   /** ChromaGLS also accepts a fractional ring-position scalar in The Second. */
+   /**
+    * ChromaGLS also accepts a fractional ring-position scalar in The Second.
+    *
+    * **Type:** `f32`
+    */
    step?: number;
+   /** **Type:** `f32` */
    prop?: number;
+   /** **Type:** `f32` */
    speed?: number;
+   /** **Type:** `i32` */
    direction?: number;
 }
 
 /** Chroma interface for Beatmap Event Ring Zoom Custom Data. */
 export interface IChromaEventZoom extends ICustomDataBase {
-   /** ChromaGLS also accepts a fractional ring-position scalar in The Second. */
+   /**
+    * ChromaGLS also accepts a fractional ring-position scalar in The Second.
+    *
+    * **Type:** `f32`
+    */
    step?: number;
+   /** **Type:** `f32` */
    speed?: number;
 }
 
-/** AnimateComponent interface for Chroma Custom Event. */
+/** Chroma color property for `AnimateTrack`. */
 export interface IChromaCustomEventDataAnimateTrack extends Required<IHeckBase> {
    color?: string | ColorArray | Vector4PointDefinition;
 }
 
-/** AnimateComponent interface for Chroma Custom Event. */
+/** Chroma color property for `AssignPathAnimation`. */
 export interface IChromaCustomEventDataAssignPathAnimation extends Required<IHeckBase> {
    color?: string | ColorArray | Vector4PointDefinition;
 }
 
 /** AnimateComponent interface for Chroma Custom Event. */
 export interface IChromaCustomEventDataAnimateComponent extends Required<IHeckBase> {
+   /** **Type:** `f32` */
    duration: number;
    easing?: string;
    BloomFogEnvironment?: {

@@ -1,6 +1,19 @@
 import type { DifficultyName } from '../schema/shared/types/difficulty.ts';
 
-/** NJS class for various utility around jump distance, reaction time, etc. */
+/**
+ * Calculate jump duration, distance, and reaction time from note jump speed.
+ * BPM is in beats per minute, speed is in game units per second, and offset
+ * is in beats. Speed defaults to 10 and offset to 0. Optional calculation
+ * arguments default to values derived from the current settings.
+ *
+ * @example
+ * ```ts
+ * import { NoteJumpSpeed } from '@kvl/bsmap';
+ *
+ * const jump = new NoteJumpSpeed(120, 16);
+ * jump.calcJd(); // 32 game units
+ * ```
+ */
 export class NoteJumpSpeed {
    static readonly HJD_START: number = 4;
    static readonly HJD_MIN: number = 0.25;
@@ -16,25 +29,21 @@ export class NoteJumpSpeed {
    }
 
    /**
-    * Create and return new instance of NJS class.
+    * Create a jump calculator. Speed defaults to 10 and offset to 0 beats.
+    *
+    * @example
     * ```ts
-    * const njs = NoteJumpSpeed.create(128, 16, 0);
+    * import { NoteJumpSpeed } from '@kvl/bsmap';
+    *
+    * const jump = NoteJumpSpeed.create(120, 16, 0);
+    * jump.reactionTime; // 1 second
     * ```
     */
    static create(bpm: number, njs?: number, sdm?: number): NoteJumpSpeed {
       return new NoteJumpSpeed(bpm, njs, sdm);
    }
 
-   /**
-    * Fallback value used if NJS value is null or 0.
-    * ```ts
-    * 'ExpertPlus' -> 16,
-    * 'Expert' -> 12,
-    * 'Hard' -> 10,
-    * 'Normal' -> 10,
-    * 'Easy' -> 10
-    * ```
-    */
+   /** Suggested fallback speeds by difficulty. They are not applied automatically. */
    static readonly FallbackNJS: { readonly [key in DifficultyName]: number } = {
       ExpertPlus: 16,
       Expert: 12,
@@ -54,11 +63,14 @@ export class NoteJumpSpeed {
    }
 
    /**
-    * Calculate half jump duration given NJS offset.
+    * Half jump duration in beats. Defaults to the stored offset in beats.
+    *
+    * @example
     * ```ts
-    * const hjd = njs.calcHjd();
-    * const hjdOffset = njs.calcHjd(0.5);
-    * const hjdNoOffset = njs.calcHjd(0);
+    * import { NoteJumpSpeed } from '@kvl/bsmap';
+    *
+    * const jump = new NoteJumpSpeed(120, 16);
+    * jump.calcHjd(); // 2 beats
     * ```
     */
    calcHjd(offset: number = this.offset): number {
@@ -72,10 +84,14 @@ export class NoteJumpSpeed {
    }
 
    /**
-    * Calculate half jump duration given jump distance.
+    * Convert jump distance in game units to half jump duration in beats.
+    *
+    * @example
     * ```ts
-    * const hjd = njs.calcHjdFromJd();
-    * const hjdSpecified = njs.calcHjdFromJd(21);
+    * import { NoteJumpSpeed } from '@kvl/bsmap';
+    *
+    * const jump = new NoteJumpSpeed(120, 16);
+    * jump.calcHjdFromJd(32); // 2 beats
     * ```
     */
    calcHjdFromJd(jd: number = this.calcJd()): number {
@@ -83,10 +99,14 @@ export class NoteJumpSpeed {
    }
 
    /**
-    * Calculate half jump duration given real time in second.
+    * Convert reaction time in seconds to half jump duration in beats.
+    *
+    * @example
     * ```ts
-    * const hjd = njs.calcHjdFromRt();
-    * const hjdSpecified = njs.calcHjdFromRt(4.5);
+    * import { NoteJumpSpeed } from '@kvl/bsmap';
+    *
+    * const jump = new NoteJumpSpeed(120, 16);
+    * jump.calcHjdFromRt(1); // 2 beats
     * ```
     */
    calcHjdFromRt(rt: number = this.calcRtFromHjd()): number {
@@ -94,9 +114,14 @@ export class NoteJumpSpeed {
    }
 
    /**
-    * Calculate offset given half jump duration.
+    * Find the beat offset for a half jump duration in beats.
+    *
+    * @example
     * ```ts
-    * const hjd = njs.calcOffsetFromHjd();
+    * import { NoteJumpSpeed } from '@kvl/bsmap';
+    *
+    * const jump = new NoteJumpSpeed(120, 16);
+    * jump.calcOffsetFromHjd(2.5); // 0.5 beats
     * ```
     */
    calcOffsetFromHjd(hjd: number): number {
@@ -104,10 +129,14 @@ export class NoteJumpSpeed {
    }
 
    /**
-    * Calculate offset given real time in second.
+    * Find the beat offset for a reaction time in seconds.
+    *
+    * @example
     * ```ts
-    * const offset = njs.calcOffsetFromRt();
-    * const offsetSpecified = njs.calcOffsetFromRt(4.5);
+    * import { NoteJumpSpeed } from '@kvl/bsmap';
+    *
+    * const jump = new NoteJumpSpeed(120, 16);
+    * jump.calcOffsetFromRt(1.25); // 0.5 beats
     * ```
     */
    calcOffsetFromRt(rt: number = this.calcRtFromHjd()): number {
@@ -115,10 +144,14 @@ export class NoteJumpSpeed {
    }
 
    /**
-    * Calculate jump distance given half jump duration.
+    * Jump distance in game units for a half jump duration in beats.
+    *
+    * @example
     * ```ts
-    * const jd = njs.calcJd();
-    * const jdSpecified = njs.calcJd(1.5);
+    * import { NoteJumpSpeed } from '@kvl/bsmap';
+    *
+    * const jump = new NoteJumpSpeed(120, 16);
+    * jump.calcJd(2); // 32 game units
     * ```
     */
    calcJd(hjd: number = this.calcHjd()): number {
@@ -126,9 +159,14 @@ export class NoteJumpSpeed {
    }
 
    /**
-    * Calculate optimal jump distance.
+    * Suggested lower and upper jump distances in game units for this speed.
+    *
+    * @example
     * ```ts
-    * const [lowJd, highJd] = njs.calcJdOptimal();
+    * import { NoteJumpSpeed } from '@kvl/bsmap';
+    *
+    * const jump = new NoteJumpSpeed(120, 16);
+    * const [low, high] = jump.calcJdOptimal();
     * ```
     */
    calcJdOptimal(): [low: number, high: number] {
@@ -139,10 +177,14 @@ export class NoteJumpSpeed {
    }
 
    /**
-    * Calculate reaction time given jump distance.
+    * Reaction time in seconds for a jump distance in game units.
+    *
+    * @example
     * ```ts
-    * const rt = njs.calcRtFromJd();
-    * const rtSpecified = njs.calcRtFromJd(21);
+    * import { NoteJumpSpeed } from '@kvl/bsmap';
+    *
+    * const jump = new NoteJumpSpeed(120, 16);
+    * jump.calcRtFromJd(32); // 1 second
     * ```
     */
    calcRtFromJd(jd: number = this.calcJd()): number {
@@ -150,10 +192,14 @@ export class NoteJumpSpeed {
    }
 
    /**
-    * Calculate reaction time given half jump duration.
+    * Reaction time in seconds for a half jump duration in beats.
+    *
+    * @example
     * ```ts
-    * const rt = njs.calcRtFromHjd();
-    * const rtSpecified = njs.calcRtFromHjd(1.5);
+    * import { NoteJumpSpeed } from '@kvl/bsmap';
+    *
+    * const jump = new NoteJumpSpeed(120, 16);
+    * jump.calcRtFromHjd(2); // 1 second
     * ```
     */
    calcRtFromHjd(hjd: number = this.calcHjd()): number {
@@ -161,9 +207,14 @@ export class NoteJumpSpeed {
    }
 
    /**
-    * Calculate unity distance given beat.
+    * Distance in game units for twice the given duration in beats.
+    *
+    * @example
     * ```ts
-    * const distance = njs.calcDistance(1);
+    * import { NoteJumpSpeed } from '@kvl/bsmap';
+    *
+    * const jump = new NoteJumpSpeed(120, 16);
+    * jump.calcDistance(2); // 32 game units
     * ```
     */
    calcDistance(beat: number): number {

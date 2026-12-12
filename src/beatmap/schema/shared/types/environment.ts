@@ -149,12 +149,15 @@ export interface IBasicTrack {
     *  5 -> Character selection value (BTS)
     *  6 -> Car selection value (Interscope)
     * ```
+    *
+    * **Type:** `number` ({@linkcode [schema].EventKind | EventKind})
     */
    type: EventKind;
 }
 
 /** Metadata for event box group track. */
 export interface IGroupTrack {
+   /** **Type:** `number` */
    count: number;
    color: boolean;
    rotation: readonly [x: boolean, y: boolean, z: boolean];

@@ -2,21 +2,21 @@ import type { NoteColor } from '../../shared/types/constants.ts';
 import type { IGridObject } from './gridObject.ts';
 
 /**
- * Base schema for v3 `Slider`.
+ * Shared fields for v3 arcs and chains.
  */
 export interface IBaseSlider extends IGridObject {
    /**
-    * Color type of base arc.
+    * Color type of the arc or chain.
     * ```ts
     * 0 -> Red
     * 1 -> Blue
     * ```
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].NoteColor | NoteColor})
     */
    c?: NoteColor;
    /**
-    * Head cut direction of base arc.
+    * Head cut direction of the arc or chain.
     * ```ts
     * 4 | 0 | 5
     * 2 | 8 | 3
@@ -27,17 +27,17 @@ export interface IBaseSlider extends IGridObject {
     *
     * **WARNING:** Dot-directional is not recommended, assumes down-directional.
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].NoteDirection | NoteDirection})
     */
    d?: number;
    /**
-    * Tail beat time of base arc.
+    * Tail time in beats.
     *
     * **Type:** `f32`
     */
    tb?: number;
    /**
-    * Tail position X of base arc.
+    * Tail position X of the arc or chain.
     * ```ts
     * 0 -> Outer Left
     * 1 -> Middle Left
@@ -47,11 +47,11 @@ export interface IBaseSlider extends IGridObject {
     *
     * **RANGE:** `none`
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].PosX | PosX})
     */
    tx?: number;
    /**
-    * Tail position Y of base arc.
+    * Tail position Y of the arc or chain.
     * ```ts
     * 0 -> Bottom row
     * 1 -> Middle row
@@ -60,7 +60,7 @@ export interface IBaseSlider extends IGridObject {
     *
     * **RANGE:** `0-2`
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].PosY | PosY})
     */
    ty?: number;
 }

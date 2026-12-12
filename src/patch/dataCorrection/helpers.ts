@@ -11,9 +11,16 @@ import { EasingsFn } from '../../utils/math/easings.ts';
 import { clamp } from '../../utils/math/helpers.ts';
 
 /**
- * Fix boolean value by interpreting unknown value as boolean or return default value.
+ * Convert a boolean, number or case-insensitive `"true"` or `"false"` string to a boolean.
+ *
+ * @throws {TypeError} If the string is unrecognized or the input has another type.
  */
 export function fixBoolean(value: unknown): boolean;
+/**
+ * Convert a boolean or number, or parse a string using the default for unrecognized strings.
+ *
+ * @throws {TypeError} If the input has any other type, including `undefined`.
+ */
 export function fixBoolean(value: unknown, defaultValue: boolean): boolean;
 export function fixBoolean(value: unknown, defaultValue?: boolean): boolean {
    switch (typeof value) {
@@ -35,10 +42,24 @@ export function fixBoolean(value: unknown, defaultValue?: boolean): boolean {
 }
 
 /**
- * Fix integer value by interpreting unknown value as integer or return default value.
+ * Round a number or parse the integer prefix of a string.
+ *
+ * @throws {TypeError} If the input has another type or the result is not finite.
  */
 export function fixInt<T extends number>(value: unknown): T;
+/**
+ * Round a number or parse a string, using the default for `undefined` or a nonfinite result.
+ *
+ * @throws {TypeError} If the default is not an integer or the input has another type.
+ */
 export function fixInt<T extends number>(value: unknown, defaultValue: T): T;
+/**
+ * Keep integers in `range`. Otherwise use the numeric default or clamp to the supplied bounds.
+ * For `undefined` or a nonfinite result, use the numeric default or the first bound.
+ *
+ * @throws {TypeError} If a default, bound or range entry is not an integer, or the input
+ * is anything other than a number, a string or `undefined`.
+ */
 export function fixInt<T extends number>(
    value: unknown,
    defaultValue: T | [T, T],
@@ -85,10 +106,22 @@ export function fixInt<T extends number>(
 }
 
 /**
- * Fix float value by interpreting unknown value as float or return default value.
+ * Read a number or parse the numeric prefix of a string.
+ *
+ * @throws {TypeError} If the input has another type or the result is not finite.
  */
 export function fixFloat(value: unknown): number;
+/**
+ * Read a number or parse a string, falling back to the default for invalid input.
+ *
+ * @throws {TypeError} If the default is not finite.
+ */
 export function fixFloat(value: unknown, defaultValue: number): number;
+/**
+ * Clamp a finite result to the supplied bounds. Invalid input returns the default unchanged.
+ *
+ * @throws {TypeError} If the default is not finite.
+ */
 export function fixFloat(
    value: unknown,
    defaultValue: number,
@@ -131,9 +164,16 @@ export function fixFloat(
 }
 
 /**
- * Fix string value by interpreting unknown value as string or return default value.
+ * Keep a string or convert a number to a string.
+ *
+ * @throws {TypeError} If the input has another type.
  */
 export function fixString<T extends string>(value: unknown): T;
+/**
+ * Keep a string, convert a number to a string or use the default for other types.
+ *
+ * @throws {TypeError} If the default is empty or contains only whitespace.
+ */
 export function fixString<T extends string>(value: unknown, defaultValue: T): T;
 export function fixString<T extends string>(
    value: unknown,

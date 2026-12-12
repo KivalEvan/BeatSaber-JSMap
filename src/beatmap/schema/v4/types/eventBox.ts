@@ -2,25 +2,26 @@ import type { IObject } from './object.ts';
 import type { IItem } from './item.ts';
 
 /**
- * Base schema for v4 `Event Box`.
+ * A v4 event box. The parent group's type selects the box and event tables.
  */
 export interface IEventBox extends IItem {
    /**
-    * Index of typed event box array.
+    * Zero-based index into the event box data table.
     *
     * **Type:** `i32`
     */
    e?: number;
    /**
-    * Index of index filter array.
+    * Zero-based index into `indexFilters`.
     *
     * **Type:** `i32`
     */
    f?: number;
    /**
-    * Index array of typed event array.
+    * Events with offsets relative to the group beat and indices into the
+    * event data table.
     *
-    * **Type:** `usize[]`
+    * **Type:** `IObject[]`
     */
    l?: IObject[];
 }

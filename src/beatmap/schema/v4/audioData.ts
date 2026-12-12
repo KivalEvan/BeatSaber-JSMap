@@ -30,7 +30,7 @@ export function serializeAudioData(data: IWrapAudioData): IAudio {
 
 /** Deserialize schema object into beatmap v4 `Audio Data` object.
  * @param data The serialized schema object.
- * @param options Deserialization polyfills and custom-data ownership options.
+ * @param options Deserialization polyfills and custom data ownership options.
  * @returns The unwrapped beatmap object.
  */
 export function deserializeAudioData(

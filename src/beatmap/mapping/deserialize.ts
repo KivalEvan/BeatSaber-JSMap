@@ -92,7 +92,7 @@ function resolveDeserializer<
  * @param type The beatmap file type.
  * @param version The implied map format of the beatmap file.
  * @param data The serial contents of the beatmap file.
- * @param options The custom-data ownership context. The default copies custom data.
+ * @param options The custom data ownership context. The default copies custom data.
  * @returns The newly-transformed wrapper contents of the beatmap file.
  */
 export function deserializeBeatmap<

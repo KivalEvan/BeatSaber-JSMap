@@ -22,13 +22,13 @@ export interface ILightColorEvent extends IItem {
     * 2 -> White
     * ```
     *
-    * **Type:** {@linkcode EventLightColor}
+    * **Type:** `i32` ({@linkcode [schema].EventLightColor | EventLightColor})
     */
    c?: EventLightColor;
    /**
     * Easing type of light color.
     *
-    * **Type:** {@linkcode EaseType}
+    * **Type:** `i32` ({@linkcode [schema].EaseType | EaseType})
     */
    e?: EaseType;
    /**

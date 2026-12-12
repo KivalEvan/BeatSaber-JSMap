@@ -1,7 +1,15 @@
-import { setJsonProperty } from './_jsonProperty.ts';
 import type { DeepWritable, Writable } from '../../types/utils.ts';
+import { setJsonProperty } from './_jsonProperty.ts';
 import { hasOwn } from './hasOwn.ts';
 
+/**
+ * @example
+ * ```ts
+ * import { stableJsonKey } from '@kvl/bsmap/utils/misc';
+ *
+ * stableJsonKey({ b: 2, a: 1 }); // '{"a":1,"b":2}'
+ * ```
+ */
 // deno-lint-ignore no-explicit-any
 export function stableJsonKey(value: any): string {
    if (value === null || typeof value !== 'object') {
@@ -30,6 +38,14 @@ export function stableJsonKey(value: any): string {
    return result + '}';
 }
 
+/**
+ * @example
+ * ```ts
+ * import { deepEqual } from '@kvl/bsmap/utils/misc';
+ *
+ * deepEqual({ a: [1, 2] }, { a: [1, 2] }); // true
+ * ```
+ */
 // deno-lint-ignore no-explicit-any
 export function deepEqual(a: any, b: any): boolean {
    if (a === b) return true;
@@ -86,6 +102,15 @@ export function deepEqual(a: any, b: any): boolean {
  * Fast and simple copy for flat object like `{ name: 'hello' }`, `[0, 1, 2]` or any other primitives.
  *
  * **WARNING:** Avoid using if contain nested object.
+ *
+ * @example
+ * ```ts
+ * import { shallowCopy } from '@kvl/bsmap/utils/misc';
+ *
+ * const original = { color: [1, 0, 0] };
+ * const copy = shallowCopy(original);
+ * copy.color[0] = 0; // also changes original.color
+ * ```
  */
 export function shallowCopy<T>(object: T): T;
 export function shallowCopy<T>(object: T, omitReadonly: true): Writable<T>;
@@ -102,6 +127,15 @@ export function shallowCopy<T>(object: T) {
  * Recursive copy, used for nested object.
  *
  * Works best with only primitive object. Use `structuredClone()` for more complicated objects, or `clone()` or similar object method if available.
+ *
+ * @example
+ * ```ts
+ * import { deepCopy } from '@kvl/bsmap/utils/misc';
+ *
+ * const original = { notes: [1, 2] };
+ * const copy = deepCopy(original);
+ * copy.notes.push(3); // original.notes is still [1, 2]
+ * ```
  */
 export function deepCopy<T>(object: T): T;
 export function deepCopy<T>(object: T, omitReadonly: true): DeepWritable<T>;
@@ -130,6 +164,13 @@ export function deepCopy<T>(object: T) {
  * Works best with only primitive object. Use `structuredClone()` for more complicated objects, or `clone()` or similar object method if available.
  *
  * **WARNING:** Memory intensive operation especially for very large object.
+ *
+ * @example
+ * ```ts
+ * import { jsonCopy } from '@kvl/bsmap/utils/misc';
+ *
+ * jsonCopy({ notes: [1, 2] }); // { notes: [1, 2] }
+ * ```
  */
 export function jsonCopy<T>(object: T): T;
 export function jsonCopy<T>(object: T, omitReadonly: true): DeepWritable<T>;
@@ -138,19 +179,49 @@ export function jsonCopy<T>(object: T): DeepWritable<T> {
    return JSON.parse(JSON.stringify(object));
 }
 
-/** Check if an object has key/value pairs */
+/**
+ * Check for a non-null object. Arrays also pass this check.
+ *
+ * @example
+ * ```ts
+ * import { isRecord } from '@kvl/bsmap/utils/misc';
+ *
+ * const customData: unknown = JSON.parse('{"track":"notes"}');
+ * if (isRecord(customData)) {
+ *    const track = customData.track; // unknown
+ * }
+ * ```
+ */
 export function isRecord<T extends Record<string, unknown>>(
    data: unknown,
 ): data is T {
    return !!data && typeof data === 'object';
 }
 
-/** Describe the JSON-compatible type of a value for error messages. */
+/**
+ * Describe the JSON-compatible type of a value for error messages.
+ *
+ * @example
+ * ```ts
+ * import { jsonTypeName } from '@kvl/bsmap/utils/misc';
+ *
+ * jsonTypeName([]); // 'array'
+ * ```
+ */
 export function jsonTypeName(data: unknown): string {
    return data === null ? 'null' : Array.isArray(data) ? 'array' : typeof data;
 }
 
-/** Check if object is empty. */
+/**
+ * Check if object is empty.
+ *
+ * @example
+ * ```ts
+ * import { isEmpty } from '@kvl/bsmap/utils/misc';
+ *
+ * isEmpty({}); // true
+ * ```
+ */
 export function isEmpty(obj: Record<string, unknown>): boolean {
    for (const key in obj) {
       if (hasOwn(obj, key)) {

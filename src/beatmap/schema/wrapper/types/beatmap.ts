@@ -11,7 +11,8 @@ import type { IWrapDifficulty } from './difficulty.ts';
 import type { IWrapLightshow } from './lightshow.ts';
 
 /**
- * Wrapper attribute for beatmap data.
+ * Normalized gameplay and lighting data shared across file versions.
+ * Difficulty and lightshow JSON files both deserialize into this wrapper.
  */
 export interface IWrapBeatmap extends IWrapBaseItem, IWrapBaseFile<GenericBeatmapFilename> {
    difficulty: IWrapDifficulty;
@@ -21,9 +22,9 @@ export interface IWrapBeatmap extends IWrapBaseItem, IWrapBaseFile<GenericBeatma
    lightshowFilename: LooseAutocomplete<GenericLightshowFilename>;
 
    /**
-    * This custom data does not contain the actual custom data from difficulty file, rather an arbitrary placement.
+    * Arbitrary wrapper-level custom data.
     *
-    * @deprecated If you need to handle custom data from actual beatmap, use `customData` inside `difficulty` or `lightshow` instead.
+    * @deprecated Use `difficulty.customData` or `lightshow.customData` for file data.
     */
    customData: ICustomDataBase;
 }

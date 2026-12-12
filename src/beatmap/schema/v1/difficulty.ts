@@ -71,7 +71,7 @@ export function serializeDifficulty(
 
 /** Deserialize schema object into beatmap v1 `Difficulty` object.
  * @param data The serialized schema object.
- * @param options Deserialization polyfills and custom-data ownership options.
+ * @param options Deserialization polyfills and custom data ownership options.
  * @returns The unwrapped beatmap object.
  */
 export function deserializeDifficulty(

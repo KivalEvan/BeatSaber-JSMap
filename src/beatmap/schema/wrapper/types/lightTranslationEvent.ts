@@ -14,7 +14,7 @@ export interface IWrapLightTranslationEvent extends IWrapBaseObject {
    /**
     * Ease type of light translation.
     *
-    * **Type:** {@linkcode EaseType}
+    * **Type:** {@linkcode [schema].EaseType | EaseType}
     */
    easing: EaseType;
    /**

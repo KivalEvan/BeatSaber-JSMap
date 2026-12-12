@@ -16,7 +16,7 @@ export interface ILightRotationEventBox extends IEventBox {
     * 2 -> Step // adds to consequent ID.
     * ```
     *
-    * **Type:** {@linkcode DistributionType}
+    * **Type:** `i32` ({@linkcode [schema].DistributionType | DistributionType})
     */
    t?: DistributionType;
    /**
@@ -27,7 +27,7 @@ export interface ILightRotationEventBox extends IEventBox {
     * 2 -> Z
     * ```
     *
-    * **Type:** {@linkcode Axis}
+    * **Type:** `i32` ({@linkcode [schema].Axis | Axis})
     */
    a?: Axis;
    /**

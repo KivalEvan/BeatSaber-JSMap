@@ -7,7 +7,7 @@ export interface ISpecialEventsKeywordFiltersKeywords {
     */
    _keyword?: string;
    /**
-    * **Type:** `i32[]`
+    * **Type:** `i32[]` ({@linkcode [schema].EventType | EventType})
     */
    _specialEvents?: number[];
 }

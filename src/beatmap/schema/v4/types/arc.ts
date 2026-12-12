@@ -32,7 +32,7 @@ export interface IArc extends IItem {
     *
     * **NOTE:** The visual will only be applied under specific condition.
     *
-    * **Type:** {@linkcode SliderMidAnchorMode}
+    * **Type:** `i32` ({@linkcode [schema].SliderMidAnchorMode | SliderMidAnchorMode})
     */
    a?: SliderMidAnchorMode;
    customData?: ICustomDataSlider;

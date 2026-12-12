@@ -16,7 +16,21 @@ import type { IObject, IObjectLane } from './object.ts';
 import type { IWaypoint } from './waypoint.ts';
 
 /**
- * Schema for v4 `Lightshow`.
+ * A v4 lightshow file with basic events and indexed event box groups.
+ *
+ * Each group selects the event box and event data tables through its type.
+ * Event box filters use `indexFilters`.
+ *
+ * @example A color event at the start of a group on beat 4.
+ * ```ts
+ * const lightshow: ILightshow = {
+ *    version: '4.0.0',
+ *    eventBoxGroups: [{ b: 4, g: 0, t: 1, e: [{ f: 0, e: 0, l: [{ b: 0, i: 0 }] }] }],
+ *    indexFilters: [{}],
+ *    lightColorEventBoxes: [{}],
+ *    lightColorEvents: [{ c: 0, b: 1 }],
+ * };
+ * ```
  */
 export interface ILightshow extends IItem {
    version: '4.0.0';

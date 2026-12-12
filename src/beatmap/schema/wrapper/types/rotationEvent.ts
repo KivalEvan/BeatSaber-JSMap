@@ -12,7 +12,7 @@ export interface IWrapRotationEvent extends IWrapBaseObject {
     * 1 -> Late
     * ```
     *
-    * **Type:** {@linkcode ExecutionTime}
+    * **Type:** {@linkcode [schema].ExecutionTime | ExecutionTime}
     */
    executionTime: ExecutionTime;
    /**

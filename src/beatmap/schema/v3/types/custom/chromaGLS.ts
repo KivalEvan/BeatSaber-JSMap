@@ -34,28 +34,46 @@ export interface IChromaGLSLightColorEvent extends IChromaGLSColorDistributions 
     * When omitted, the undistributed normal color is used.
     */
    strobeColor?: ColorArray;
-   /** Incoming transition easing, including brightness/alpha. Omitted uses native timing. */
+   /**
+    * Incoming transition easing, including brightness/alpha. Omitted uses native timing.
+    *
+    * **Type:** {@linkcode [schema].EaseType | EaseType} (`i32`)
+    */
    easing?: Exclude<EaseType, -1 | 0>;
-   /** Incoming normal RGB easing. Omitted uses interval easing; 0 explicitly selects linear. */
+   /**
+    * Incoming normal RGB easing. Omitted uses interval easing; 0 explicitly selects linear.
+    *
+    * **Type:** {@linkcode [schema].EaseType | EaseType} (`i32`)
+    */
    colorEasing?: Exclude<EaseType, -1>;
-   /** Incoming strobe RGB easing. Omitted uses interval easing; 0 explicitly selects linear. */
+   /**
+    * Incoming strobe RGB easing. Omitted uses interval easing; 0 explicitly selects linear.
+    *
+    * **Type:** {@linkcode [schema].EaseType | EaseType} (`i32`)
+    */
    strobeColorEasing?: Exclude<EaseType, -1>;
    /** Incoming color interpolation model. Defaults to RGB; HSV uses the shortest hue path. */
    easingType?: 'HSV' | 'RGB';
    /**
     * Positive beats per strobe cycle, overriding native `f` at the event's starting BPM.
     * Zero or negative values leave native frequency unchanged.
+    *
+    * **Type:** `f32`
     */
    strobeInterval?: number;
    /**
     * Fraction of a cycle spent in the normal phase (`sf: 0`), or reaching the strobe
     * endpoint (`sf: 1`). The runtime clamps to [0, 1]; omitted defaults to 0.5.
     * Interpolates in uneased time and does not enable strobing by itself.
+    *
+    * **Type:** `f32`
     */
    strobePulseWidth?: number;
    /**
     * Active event's pulse fade curve when `sf: 1`; omitted defaults to InOutCubic (9).
     * Explicit 0 selects linear. Does not change the incoming transition easing.
+    *
+    * **Type:** {@linkcode [schema].EaseType | EaseType} (`i32`)
     */
    strobeEasing?: Exclude<EaseType, -1>;
 }

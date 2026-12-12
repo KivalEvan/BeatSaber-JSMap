@@ -2,7 +2,16 @@ import type { ColorArray, ColorInput, ColorObject, ColorType, IColor } from '../
 import { radToDeg } from '../math/trigonometry.ts';
 import { hexToDec, isHex } from '../misc/helpers.ts';
 
-/** Return RGBA color array from input. */
+/**
+ * Return RGBA color array from input.
+ *
+ * @example
+ * ```ts
+ * import { colorFrom } from '@kvl/bsmap/utils/colors';
+ *
+ * colorFrom('#ff0000'); // [1, 0, 0]
+ * ```
+ */
 export function colorFrom(
    r: number,
    g: number,
@@ -164,7 +173,11 @@ export function colorFrom(): ColorArray {
 
 /**
  * Convert color input to color object.
+ *
+ * @example
  * ```ts
+ * import { toColorObject } from '@kvl/bsmap/utils/colors';
+ *
  * const color1 = toColorObject([0, 1, 1]); // { r: 0, g: 1, b: 1 }
  * const color2 = toColorObject([0, 1, 1], true); // { r: 0, g: 1, b: 1, a: 1 }
  * ```
@@ -205,7 +218,11 @@ export function toColorObject(
 
 /**
  * Convert color input to standard hex string.
+ *
+ * @example
  * ```ts
+ * import { colorToHex } from '@kvl/bsmap/utils/colors';
+ *
  * const hex = colorToHex([0, 1, 1]); // '#00ffff'
  * ```
  */
@@ -225,7 +242,11 @@ export function colorToHex(color: ColorInput | IColor): string {
 
 /**
  * Convert hex string to RGBA array.
+ *
+ * @example
  * ```ts
+ * import { hexToRgba } from '@kvl/bsmap/utils/colors';
+ *
  * const rgba = hexToRgba('#00ffff'); // [0, 1, 1]
  * ```
  */
@@ -265,7 +286,11 @@ export function hexToRgba(hex: string): ColorArray {
 
 /**
  * Convert color input to standard RGBA array.
+ *
+ * @example
  * ```ts
+ * import { convertColorType } from '@kvl/bsmap/utils/colors';
+ *
  * const rgba = convertColorType([30, 0.75, 1], 'hsva')
  * ```
  *
@@ -323,9 +348,12 @@ export function convertColorType(
 
 /**
  * Convert RGBA value to HSVA array.
- * ```
- * const hsva1 = rgbaToHsva(r, g, b, a);
- * const hsva2 = rgbaToHsva(rgba);
+ *
+ * @example
+ * ```ts
+ * import { rgbaToHsva } from '@kvl/bsmap/utils/colors';
+ *
+ * rgbaToHsva([1, 0, 0]); // [0, 1, 1]
  * ```
  */
 export function rgbaToHsva(
@@ -378,9 +406,12 @@ export function rgbaToHsva(
 
 /**
  * Convert HSVA value to RGBA array.
- * ```
- * const rgba1 = hsvaToRgba(h, s, v, a);
- * const rgba2 = hsvaToRgba(hsva);
+ *
+ * @example
+ * ```ts
+ * import { hsvaToRgba } from '@kvl/bsmap/utils/colors';
+ *
+ * hsvaToRgba([120, 1, 1]); // [0, 1, 0]
  * ```
  */
 export function hsvaToRgba(
@@ -440,6 +471,14 @@ export function hsvaToRgba(
 }
 
 // https://www.easyrgb.com/ with Adobe RGB reference value
+/**
+ * @example
+ * ```ts
+ * import { rgbaToLabA } from '@kvl/bsmap/utils/colors';
+ *
+ * rgbaToLabA([0, 0, 0]); // [0, 0, 0]
+ * ```
+ */
 export function rgbaToLabA(rgbaAry: ColorArray): ColorArray {
    let r = rgbaAry[0],
       g = rgbaAry[1],
@@ -465,7 +504,16 @@ export function rgbaToLabA(rgbaAry: ColorArray): ColorArray {
    return result;
 }
 
-/** Convert LAB to Hue */
+/**
+ * Convert LAB to Hue
+ *
+ * @example
+ * ```ts
+ * import { labToHue } from '@kvl/bsmap/utils/colors';
+ *
+ * labToHue(1, 0); // 0
+ * ```
+ */
 export function labToHue(a: number, b: number): number {
    let bias = 0;
    if (a >= 0 && b === 0) return 0;

@@ -14,7 +14,7 @@ export interface IObstacle extends IBaseObject {
     * 3 -> Outer Right
     * ```
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].PosX | PosX})
     */
    _lineIndex?: number;
    /**
@@ -24,7 +24,7 @@ export interface IObstacle extends IBaseObject {
     * 1 -> Crouch Wall
     * ```
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].ObstacleType | ObstacleType})
     */
    _type?: number;
    /**

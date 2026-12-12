@@ -48,7 +48,18 @@ export interface ICustomEventBase {
    b: number;
 }
 
-/** Custom Event interface for AnimateTrack. */
+/**
+ * Animate properties of objects on one or more tracks at beat `b`.
+ *
+ * @example
+ * ```ts
+ * const event: ICustomEventAnimateTrack = {
+ *    b: 8,
+ *    t: 'AnimateTrack',
+ *    d: { track: 'walls', duration: 1, dissolve: [[0, 0], [1, 1]] },
+ * };
+ * ```
+ */
 export interface ICustomEventAnimateTrack extends ICustomEventBase {
    t: 'AnimateTrack';
    d: ICustomEventDataAnimateTrack;

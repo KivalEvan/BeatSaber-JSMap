@@ -1,12 +1,8 @@
 /**
- * Beatmap conversion module.
- *
- * The convertor will not perform copy operations on the beatmap data.
- * If you are handling or referencing any beatmap data elsewhere,
- * it is recommended to clone before passing over to conversion function.
- *
- * While the beatmap wrapper in the module is version agnostic,
- * the underlying data such as custom data are still required to be converted to respective version.
+ * Functions for converting normalized beatmap data between versions.
+ * Converters mutate and return the supplied wrapper. Clone it first if the
+ * original must remain unchanged. Conversion can discard data that the target
+ * format does not support.
  *
  * @module
  */

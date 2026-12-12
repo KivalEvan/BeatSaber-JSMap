@@ -21,7 +21,7 @@ export interface ILightColorEvent {
     * 2 -> White
     * ```
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].EventLightColor | EventLightColor})
     */
    c?: EventLightColor;
    /**
@@ -40,7 +40,7 @@ export interface ILightColorEvent {
     * 2 -> Extend
     * ```
     *
-    * **Type:** `i32`
+    * **Type:** `i32` ({@linkcode [schema].TransitionType | TransitionType})
     */
    i?: TransitionType;
    /**

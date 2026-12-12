@@ -22,13 +22,13 @@ export interface IEventBox extends IBaseItem {
     * 2 -> Step // adds to consequent ID.
     * ```
     *
-    * **Type:** {@linkcode DistributionType}
+    * **Type:** `i32` ({@linkcode [schema].DistributionType | DistributionType})
     */
    d?: DistributionType;
    /**
     * Easing of distribution.
     *
-    * **Type:** {@linkcode EaseType}
+    * **Type:** `i32` ({@linkcode [schema].EaseType | EaseType})
     */
    i?: EaseType;
 }

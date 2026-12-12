@@ -22,6 +22,13 @@ function tag(name: string): string[] {
  * @param data The data array to remap and deduplicate.
  * @param keySelector The function that gets the deduplication key for each item.
  * @returns The remapped and deduplicated data and a map of the original index to the new index.
+ *
+ * @example
+ * ```ts
+ * import { remapDedupe } from '@kvl/bsmap';
+ * const [values, indices] = remapDedupe(['red', 'blue', 'red']);
+ * // values: ['red', 'blue']; indices: [0, 1, 0]
+ * ```
  */
 export function remapDedupe<T>(
    data: T[],
@@ -57,6 +64,13 @@ export function remapDedupe<T>(
  * Delete props with zero values.
  *
  * @param data The data to purge props.
+ *
+ * @example
+ * ```ts
+ * import { purgeZeros } from '@kvl/bsmap';
+ * const data = { beat: 0, value: 2 };
+ * purgeZeros(data); // data is now { value: 2 }
+ * ```
  */
 // deno-lint-ignore no-explicit-any
 export function purgeZeros(data: Record<string, any>) {
@@ -82,7 +96,16 @@ function isEmptyJsonObject(obj: Record<string, unknown>): boolean {
    return true;
 }
 
-/** Recursively clean plain JSON object data in place. */
+/**
+ * Recursively clean plain JSON object data in place.
+ *
+ * @example
+ * ```ts
+ * import { deepClean } from '@kvl/bsmap';
+ * const data = { label: ' example ' };
+ * deepClean(data, 'data', { stringTrim: true }); // data.label is now 'example'
+ * ```
+ */
 export function deepClean(
    // deno-lint-ignore no-explicit-any
    obj: { [key: string | number]: any } | any[],

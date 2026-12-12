@@ -34,7 +34,7 @@ export interface IWrapArc extends IWrapBaseSlider {
     *
     * **WARNING:** Dot-directional is not recommended, assumes down-directional.
     *
-    * **Type:** `i32`
+    * **Type:** `i32` (known values: {@linkcode [schema].NoteDirection | NoteDirection})
     */
    tailDirection: number;
    /**
@@ -47,7 +47,7 @@ export interface IWrapArc extends IWrapBaseSlider {
     *
     * **NOTE:** The visual will only be applied under specific condition.
     *
-    * **Type:** {@linkcode SliderMidAnchorMode}
+    * **Type:** {@linkcode [schema].SliderMidAnchorMode | SliderMidAnchorMode}
     */
    midAnchor: SliderMidAnchorMode;
    customData: ICustomDataSlider;

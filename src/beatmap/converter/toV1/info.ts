@@ -7,12 +7,17 @@ function tag(name: string): string[] {
 }
 
 /**
- * Feeling nostalgic?
+ * Convert the Info wrapper to v1 in place.
+ * @example
  * ```ts
- * const converted = toV1Info(data);
+ * import { toV1Info, wrapper } from '@kvl/bsmap';
+ *
+ * const data = wrapper.createInfo({ version: 2, song: { title: 'Song' } });
+ * toV1Info(data);
+ * console.log(data.song.title); // Song
  * ```
  *
- * **WARNING:** Guess you should know this legacy version does not have modern features.
+ * Serialization to v1 omits data that the format cannot represent.
  */
 export function toV1Info<T extends IWrapInfo>(
    data: T,

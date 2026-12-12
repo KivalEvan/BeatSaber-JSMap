@@ -24,7 +24,7 @@ export function serializeRotationEvent(data: IWrapRotationEvent): ISpawnRotation
 /** Read unsupported legacy v4 rotation-event data for optional cleanup.
  * @deprecated Kept only for optional cleanup of legacy data.
  * @param data The serialized schema object.
- * @param options The custom-data ownership options.
+ * @param options The custom data ownership options.
  * @returns The unwrapped beatmap object.
  */
 export function deserializeRotationEvent(

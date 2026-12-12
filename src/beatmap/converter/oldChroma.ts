@@ -9,9 +9,21 @@ function tag(name: string): string[] {
 }
 
 /**
- * Convert old Chroma color value to Chroma 2 custom data.
+ * Convert old Chroma color values to Chroma 2 custom data in place.
+ *
+ * @example
  * ```ts
- * const newData = convert.ogChromaToV2Chroma(oldData);
+ * import { ogChromaToV2Chroma, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 2,
+ *    lightshow: { basicEvents: [
+ *       { time: 0, type: 0, value: 2_000_000_000 + 0xff0000 },
+ *       { time: 1, type: 0, value: 5 },
+ *    ] },
+ * });
+ * ogChromaToV2Chroma(beatmap);
+ * console.log(beatmap.lightshow.basicEvents[0].customData.color); // [1, 0, 0]
  * ```
  */
 export function ogChromaToV2Chroma<

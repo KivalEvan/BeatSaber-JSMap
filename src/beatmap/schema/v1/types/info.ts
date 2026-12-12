@@ -16,13 +16,17 @@ export interface IInfo extends ICustomInfo {
    songName: string;
    songSubName: string;
    authorName: string;
+   /** **Type:** `f32` */
    beatsPerMinute: number;
+   /** **Type:** `f32` */
    previewStartTime: number;
+   /** **Type:** `f32` */
    previewDuration: number;
    coverImagePath: string;
    environmentName: EnvironmentV2Name | EnvironmentV3Name;
    difficultyLevels: IInfoDifficulty[];
-   oneSaber: boolean; // need confirmation
+   /** If a difficulty omits `characteristic`, JSMap uses `OneSaber` when true and `Standard` when false. */
+   oneSaber: boolean;
 }
 
 type DifficultyRankOld = 2 | 4 | 6 | 8 | 10;
@@ -32,6 +36,7 @@ type DifficultyRankOld = 2 | 4 | 6 | 8 | 10;
  */
 export interface IInfoDifficulty extends ICustomInfoDifficulty {
    difficulty: DifficultyName;
+   /** **Type:** `i32` ({@linkcode [schema].DifficultyRank | DifficultyRank}). Legacy ranks use `2`, `4`, `6`, `8`, or `10`. */
    difficultyRank: DifficultyRankOld | DifficultyRank;
    audioPath: string;
    jsonPath: LooseAutocomplete<GenericJSONFilename>;

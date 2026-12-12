@@ -6,7 +6,7 @@ import type { ICustomDataInfo } from './custom/info.ts';
 import type { ICustomDataInfoBeatmap } from './custom/info.ts';
 
 /**
- * Schema for v4 `Info`.
+ * V4 Info.dat metadata and references to the song's files and beatmaps.
  */
 export interface IInfo extends IItem {
    version: '4.0.0' | '4.0.1';
@@ -14,7 +14,9 @@ export interface IInfo extends IItem {
    audio: IInfoAudio;
    songPreviewFilename: string;
    coverImageFilename: string;
+   /** Environments referenced by `difficultyBeatmaps[].environmentNameIdx`. */
    environmentNames: EnvironmentName[];
+   /** Schemes referenced by `difficultyBeatmaps[].beatmapColorSchemeIdx`. */
    colorSchemes: IInfoColorScheme[];
    difficultyBeatmaps: IInfoBeatmap[];
    customData?: ICustomDataInfo;
@@ -33,17 +35,44 @@ export interface IInfoSong {
  * Audio schema for v4 `Info`.
  */
 export interface IInfoAudio {
+   /** Filename of the full song audio. */
    songFilename: string;
-   songDuration: number; // float
+   /**
+    * Song length in seconds.
+    *
+    * **Type:** `f32`
+    */
+   songDuration: number;
+   /** Filename of the v4 audio timing data. */
    audioDataFilename: string;
-   bpm: number; // float
-   lufs: number; // float
-   previewStartTime: number; // float
-   previewDuration: number; // float
+   /**
+    * Base tempo in beats per minute.
+    *
+    * **Type:** `f32`
+    */
+   bpm: number;
+   /**
+    * Integrated song loudness in LUFS.
+    *
+    * **Type:** `f32`
+    */
+   lufs: number;
+   /**
+    * Start of the preview in seconds.
+    *
+    * **Type:** `f32`
+    */
+   previewStartTime: number;
+   /**
+    * Preview length in seconds.
+    *
+    * **Type:** `f32`
+    */
+   previewDuration: number;
 }
 
 /**
- * Color scheme schema for v4 `Info`.
+ * A v4 color scheme. Color values are hexadecimal strings such as `"C81414FF"`.
  */
 export interface IInfoColorScheme {
    colorSchemeName: string;
@@ -75,11 +104,33 @@ export interface IInfoBeatmap extends IItem {
    characteristic: CharacteristicName;
    difficulty: DifficultyName;
    beatmapAuthors: IInfoBeatmapAuthors;
-   environmentNameIdx: number; // int
-   beatmapColorSchemeIdx: number; // int
-   noteJumpMovementSpeed: number; // float
-   noteJumpStartBeatOffset: number; // float
+   /**
+    * Zero-based index into `environmentNames`.
+    *
+    * **Type:** `i32`
+    */
+   environmentNameIdx: number;
+   /**
+    * Index into `colorSchemes`, or `-1` to use the environment scheme.
+    *
+    * **Type:** `i32`
+    */
+   beatmapColorSchemeIdx: number;
+   /**
+    * Base note jump speed for this difficulty.
+    *
+    * **Type:** `f32`
+    */
+   noteJumpMovementSpeed: number;
+   /**
+    * Note jump start offset in beats.
+    *
+    * **Type:** `f32`
+    */
+   noteJumpStartBeatOffset: number;
+   /** Filename of the v4 lightshow. */
    lightshowDataFilename: string;
+   /** Filename of the beatmap difficulty. */
    beatmapDataFilename: string;
    customData?: ICustomDataInfoBeatmap;
 }

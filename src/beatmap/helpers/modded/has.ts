@@ -11,6 +11,18 @@ import { isCrouchHeightObstacle, isFullHeightObstacle } from '../core/obstacle.t
 
 /**
  * Checks if basic event has Chroma in beatmap v2.
+ *
+ * @example
+ * ```ts
+ * import { hasChromaEventV2, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 2,
+ *    lightshow: { basicEvents: [{ customData: { _lightID: 1 } }] },
+ * });
+ * const object = beatmap.lightshow.basicEvents[0];
+ * console.log(hasChromaEventV2(object)); // true
+ * ```
  */
 export function hasChromaEventV2<
    T extends Pick<IWrapBasicEvent, 'customData'>,
@@ -43,6 +55,18 @@ export function hasChromaEventV2<
 
 /**
  * Checks if note has Chroma in beatmap v2.
+ *
+ * @example
+ * ```ts
+ * import { hasChromaNoteV2, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 2,
+ *    difficulty: { colorNotes: [{ customData: { _disableSpawnEffect: true } }] },
+ * });
+ * const object = beatmap.difficulty.colorNotes[0];
+ * console.log(hasChromaNoteV2(object)); // true
+ * ```
  */
 export function hasChromaNoteV2<
    T extends Pick<IWrapColorNote | IWrapBombNote, 'customData'>,
@@ -55,6 +79,18 @@ export function hasChromaNoteV2<
 
 /**
  * Checks if note has Noodle Extensions in beatmap v2.
+ *
+ * @example
+ * ```ts
+ * import { hasNoodleExtensionsNoteV2, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 2,
+ *    difficulty: { colorNotes: [{ customData: { _fake: true } }] },
+ * });
+ * const object = beatmap.difficulty.colorNotes[0];
+ * console.log(hasNoodleExtensionsNoteV2(object)); // true
+ * ```
  */
 export function hasNoodleExtensionsNoteV2<
    T extends Pick<IWrapColorNote | IWrapBombNote, 'customData'>,
@@ -77,6 +113,18 @@ export function hasNoodleExtensionsNoteV2<
 
 /**
  * Checks if obstacle has Chroma in beatmap v2
+ *
+ * @example
+ * ```ts
+ * import { hasChromaObstacleV2, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 2,
+ *    difficulty: { obstacles: [{ customData: { _color: [1, 0, 0] } }] },
+ * });
+ * const object = beatmap.difficulty.obstacles[0];
+ * console.log(hasChromaObstacleV2(object)); // true
+ * ```
  */
 export function hasChromaObstacleV2<
    T extends Pick<IWrapObstacle, 'customData'>,
@@ -86,6 +134,18 @@ export function hasChromaObstacleV2<
 
 /**
  * Checks if obstacle has Noodle Extensions in beatmap v2.
+ *
+ * @example
+ * ```ts
+ * import { hasNoodleExtensionsObstacleV2, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 2,
+ *    difficulty: { obstacles: [{ customData: { _fake: true } }] },
+ * });
+ * const object = beatmap.difficulty.obstacles[0];
+ * console.log(hasNoodleExtensionsObstacleV2(object)); // true
+ * ```
  */
 export function hasNoodleExtensionsObstacleV2<
    T extends Pick<IWrapObstacle, 'customData'>,
@@ -105,6 +165,18 @@ export function hasNoodleExtensionsObstacleV2<
 
 /**
  * Checks if obstacle has Mapping Extensions in beatmap v2.
+ *
+ * @example
+ * ```ts
+ * import { hasMappingExtensionsObstacleV2, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 2,
+ *    difficulty: { obstacles: [{ posX: 4, posY: 0, width: 1, height: 5 }] },
+ * });
+ * const object = beatmap.difficulty.obstacles[0];
+ * console.log(hasMappingExtensionsObstacleV2(object)); // true
+ * ```
  */
 export function hasMappingExtensionsObstacleV2<
    T extends Pick<IWrapObstacle, 'posX' | 'posY' | 'width' | 'height'>,
@@ -120,6 +192,18 @@ export function hasMappingExtensionsObstacleV2<
 
 /**
  * Checks if rotation event has Noodle Extensions in beatmap v2.
+ *
+ * @example
+ * ```ts
+ * import { hasNoodleExtensionsRotationV2, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 2,
+ *    difficulty: { rotationEvents: [{ customData: { _rotation: 20 } }] },
+ * });
+ * const object = beatmap.difficulty.rotationEvents[0];
+ * console.log(hasNoodleExtensionsRotationV2(object)); // true
+ * ```
  */
 export function hasNoodleExtensionsRotationV2<
    T extends Pick<IWrapRotationEvent, 'customData'>,
@@ -129,6 +213,18 @@ export function hasNoodleExtensionsRotationV2<
 
 /**
  * Checks if rotation event has Mapping Extensions in beatmap v2.
+ *
+ * @example
+ * ```ts
+ * import { hasMappingExtensionsRotationV2, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 2,
+ *    difficulty: { rotationEvents: [{ rotation: 20 }] },
+ * });
+ * const object = beatmap.difficulty.rotationEvents[0];
+ * console.log(hasMappingExtensionsRotationV2(object)); // true
+ * ```
  */
 export function hasMappingExtensionsRotationV2<
    T extends Pick<IWrapRotationEvent, 'rotation'>,
@@ -138,6 +234,18 @@ export function hasMappingExtensionsRotationV2<
 
 /**
  * Checks if basic event has Chroma in beatmap v3.
+ *
+ * @example
+ * ```ts
+ * import { hasChromaEventV3, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 3,
+ *    lightshow: { basicEvents: [{ customData: { lightID: 1 } }] },
+ * });
+ * const object = beatmap.lightshow.basicEvents[0];
+ * console.log(hasChromaEventV3(object)); // true
+ * ```
  */
 export function hasChromaEventV3<
    T extends Pick<IWrapBasicEvent, 'customData'>,
@@ -162,6 +270,18 @@ export function hasChromaEventV3<
 
 /**
  * Checks if note has Chroma in beatmap v3.
+ *
+ * @example
+ * ```ts
+ * import { hasChromaNoteV3, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 3,
+ *    difficulty: { colorNotes: [{ customData: { spawnEffect: false } }] },
+ * });
+ * const object = beatmap.difficulty.colorNotes[0];
+ * console.log(hasChromaNoteV3(object)); // true
+ * ```
  */
 export function hasChromaNoteV3<
    T extends Pick<IWrapColorNote | IWrapBombNote, 'customData'>,
@@ -175,6 +295,18 @@ export function hasChromaNoteV3<
 
 /**
  * Checks if note has Noodle Extensions in beatmap v3.
+ *
+ * @example
+ * ```ts
+ * import { hasNoodleExtensionsNoteV3, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 3,
+ *    difficulty: { colorNotes: [{ customData: { disableNoteGravity: true } }] },
+ * });
+ * const object = beatmap.difficulty.colorNotes[0];
+ * console.log(hasNoodleExtensionsNoteV3(object)); // true
+ * ```
  */
 export function hasNoodleExtensionsNoteV3<
    T extends Pick<IWrapColorNote | IWrapBombNote, 'customData'>,
@@ -199,7 +331,19 @@ export function hasNoodleExtensionsNoteV3<
 }
 
 /**
- * Checks if slider has Noodle Extensions in beatmap v3.
+ * Checks if an arc or chain has Noodle Extensions in beatmap v3.
+ *
+ * @example
+ * ```ts
+ * import { hasNoodleExtensionsSliderV3, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 3,
+ *    difficulty: { chains: [{ customData: { tailCoordinates: [1, 2] } }] },
+ * });
+ * const object = beatmap.difficulty.chains[0];
+ * console.log(hasNoodleExtensionsSliderV3(object)); // true
+ * ```
  */
 export function hasNoodleExtensionsSliderV3<
    T extends Pick<IWrapArc | IWrapChain, 'customData'>,
@@ -226,6 +370,18 @@ export function hasNoodleExtensionsSliderV3<
 
 /**
  * Checks if obstacle has Chroma in beatmap v3.
+ *
+ * @example
+ * ```ts
+ * import { hasChromaObstacleV3, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 3,
+ *    difficulty: { obstacles: [{ customData: { color: [1, 0, 0] } }] },
+ * });
+ * const object = beatmap.difficulty.obstacles[0];
+ * console.log(hasChromaObstacleV3(object)); // true
+ * ```
  */
 export function hasChromaObstacleV3<
    T extends Pick<IWrapObstacle, 'customData'>,
@@ -235,6 +391,18 @@ export function hasChromaObstacleV3<
 
 /**
  * Checks if obstacle has Noodle Extensions in beatmap v3.
+ *
+ * @example
+ * ```ts
+ * import { hasNoodleExtensionsObstacleV3, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 3,
+ *    difficulty: { obstacles: [{ customData: { uninteractable: true } }] },
+ * });
+ * const object = beatmap.difficulty.obstacles[0];
+ * console.log(hasNoodleExtensionsObstacleV3(object)); // true
+ * ```
  */
 export function hasNoodleExtensionsObstacleV3<
    T extends Pick<IWrapObstacle, 'customData'>,
@@ -253,6 +421,18 @@ export function hasNoodleExtensionsObstacleV3<
 
 /**
  * Checks if obstacle has Mapping Extensions in beatmap v3.
+ *
+ * @example
+ * ```ts
+ * import { hasMappingExtensionsObstacleV3, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 3,
+ *    difficulty: { obstacles: [{ posX: 0, posY: 3, width: 1, height: 1 }] },
+ * });
+ * const object = beatmap.difficulty.obstacles[0];
+ * console.log(hasMappingExtensionsObstacleV3(object)); // true
+ * ```
  */
 export function hasMappingExtensionsObstacleV3<
    T extends Pick<IWrapObstacle, 'posX' | 'posY' | 'width' | 'height'>,
@@ -271,6 +451,18 @@ export function hasMappingExtensionsObstacleV3<
 
 /**
  * Checks if obstacle has Mapping Extensions in beatmap v4.
+ *
+ * @example
+ * ```ts
+ * import { hasMappingExtensionsObstacleV4, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 4,
+ *    difficulty: { obstacles: [{ posX: 0, posY: 5, width: 1, height: 1 }] },
+ * });
+ * const object = beatmap.difficulty.obstacles[0];
+ * console.log(hasMappingExtensionsObstacleV4(object)); // true
+ * ```
  */
 export function hasMappingExtensionsObstacleV4<
    T extends Pick<IWrapObstacle, 'posX' | 'posY' | 'width' | 'height'>,
@@ -289,6 +481,18 @@ export function hasMappingExtensionsObstacleV4<
 
 /**
  * Checks if arc has Mapping Extensions in beatmap v3.
+ *
+ * @example
+ * ```ts
+ * import { hasMappingExtensionsArc, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 3,
+ *    difficulty: { arcs: [{ posX: 0, posY: 0, direction: 1000, tailDirection: 0 }] },
+ * });
+ * const object = beatmap.difficulty.arcs[0];
+ * console.log(hasMappingExtensionsArc(object)); // true
+ * ```
  */
 export function hasMappingExtensionsArc<
    T extends Pick<IWrapArc, 'posX' | 'posY' | 'direction' | 'tailDirection'>,
@@ -305,6 +509,18 @@ export function hasMappingExtensionsArc<
 
 /**
  * Checks if bomb note has Mapping Extensions in beatmap v3.
+ *
+ * @example
+ * ```ts
+ * import { hasMappingExtensionsBombNote, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 3,
+ *    difficulty: { bombNotes: [{ posX: 4, posY: 0 }] },
+ * });
+ * const object = beatmap.difficulty.bombNotes[0];
+ * console.log(hasMappingExtensionsBombNote(object)); // true
+ * ```
  */
 export function hasMappingExtensionsBombNote<
    T extends Pick<IWrapBombNote, 'posX' | 'posY'>,
@@ -314,6 +530,18 @@ export function hasMappingExtensionsBombNote<
 
 /**
  * Checks if chain has Mapping Extensions in beatmap v3.
+ *
+ * @example
+ * ```ts
+ * import { hasMappingExtensionsChain, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 3,
+ *    difficulty: { chains: [{ posX: 0, posY: 0, direction: 1000 }] },
+ * });
+ * const object = beatmap.difficulty.chains[0];
+ * console.log(hasMappingExtensionsChain(object)); // true
+ * ```
  */
 export function hasMappingExtensionsChain<
    T extends Pick<IWrapChain, 'posX' | 'posY' | 'direction'>,
@@ -329,6 +557,18 @@ export function hasMappingExtensionsChain<
 
 /**
  * Checks if note has Mapping Extensions.
+ *
+ * @example
+ * ```ts
+ * import { hasMappingExtensionsNote, wrapper } from '@kvl/bsmap';
+ *
+ * const beatmap = wrapper.createBeatmap({
+ *    version: 3,
+ *    difficulty: { colorNotes: [{ posX: 4, posY: 0, direction: 0 }] },
+ * });
+ * const object = beatmap.difficulty.colorNotes[0];
+ * console.log(hasMappingExtensionsNote(object)); // true
+ * ```
  */
 export function hasMappingExtensionsNote<
    T extends Pick<IWrapColorNote, 'posX' | 'posY' | 'direction'>,

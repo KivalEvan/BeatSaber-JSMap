@@ -26,7 +26,7 @@ export function serializeNJSEvent(data: IWrapNJSEvent): INjsEventContainer {
 
 /** Deserialize schema object into beatmap v4 `NJSEvent` object.
  * @param data The serialized schema object.
- * @param options The custom-data ownership options.
+ * @param options The custom data ownership options.
  * @returns The unwrapped beatmap object.
  */
 export function deserializeNJSEvent(

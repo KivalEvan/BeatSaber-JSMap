@@ -9,13 +9,28 @@ import type {
 import { loadBeatmap, tag } from './_main.ts';
 
 /**
- * Load beatmap audio data.
+ * Load audio timing data JSON into a normalized wrapper.
+ * Without a target version, the loader uses the detected source version.
+ * If the version is absent, it uses the format’s fallback version.
+ * A different supported target converts the wrapper by default. Set
+ * `forceConvert` to `false` to reject a mismatch.
+ *
+ * @example
  * ```ts
- * const data = loadAudioData(json, 4);
- * console.log(data);
+ * import { loadAudioData } from '@kvl/bsmap';
+ *
+ * const audio = loadAudioData({
+ *    version: '4.0.0',
+ *    songChecksum: '',
+ *    songSampleCount: 44100,
+ *    songFrequency: 44100,
+ *    bpmData: [{ si: 0, ei: 44100, sb: 0, eb: 2 }],
+ *    lufsData: [],
+ * }, 4);
  * ```
  *
- * Mismatched beatmap version will be automatically converted, unspecified will leave the version as is but not known.
+ * @throws If the input or version is invalid, conversion fails, or enabled
+ * schema validation rejects the JSON.
  */
 export function loadAudioData<
    TVersion extends InferBeatmapVersion<'audioData'>,
