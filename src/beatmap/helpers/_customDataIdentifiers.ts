@@ -1,4 +1,4 @@
-import { hasOwn } from '../../utils/misc/hasOwn.ts';
+import { hasOwn } from '../../utils/misc/_hasOwn.ts';
 
 const entries = Symbol();
 const exactString = Symbol();

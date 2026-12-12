@@ -24,7 +24,7 @@ import type { IWrapLightTranslationEventBox } from '../wrapper/types/lightTransl
 import type { IWrapLightTranslationEventBoxGroup } from '../wrapper/types/lightTranslationEventBoxGroup.ts';
 import { deepCopy } from '../../../utils/misc/json.ts';
 import { assembleOwnedBeatmap } from '../wrapper/_ownedBeatmap.ts';
-import { copyCustomData } from '../wrapper/copyCustomData.ts';
+import { copyCustomData } from '../wrapper/_copyCustomData.ts';
 import {
    deserializeBasicEventTypesWithKeywords,
    serializeBasicEventTypesWithKeywords,
@@ -32,7 +32,7 @@ import {
 import { deserializeBasicEvent, serializeBasicEvent } from './basicEvent.ts';
 import { deserializeColorBoostEvent, serializeColorBoostEvent } from './colorBoostEvent.ts';
 import { serializeIndexFilter } from './indexFilter.ts';
-import { lookupIndexed } from './lookup.ts';
+import { lookupIndexed } from './_lookup.ts';
 import { deserializeWaypoint, serializeWaypoint } from './waypoint.ts';
 import type { DeepPartial } from '../../../types/utils.ts';
 import type { IDeserializationOptions } from '../shared/types/schema.ts';

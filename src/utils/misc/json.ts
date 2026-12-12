@@ -1,6 +1,6 @@
 import type { DeepWritable, Writable } from '../../types/utils.ts';
 import { setJsonProperty } from './_jsonProperty.ts';
-import { hasOwn } from './hasOwn.ts';
+import { hasOwn } from './_hasOwn.ts';
 
 /**
  * @example

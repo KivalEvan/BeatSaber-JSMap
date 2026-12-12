@@ -5,7 +5,7 @@ import { cleanCustomData, purgeZeros } from '../../../helpers/optimize.ts';
 import { EventBoxType } from '../../shared/types/constants.ts';
 import { isEmpty } from '../../../../utils/misc/json.ts';
 import { compactData, sharedData } from '../../../helpers/_compact.ts';
-import { referenceRows } from '../../shared/lookup.ts';
+import { referenceRows } from '../../shared/_lookup.ts';
 import { RemapPlan } from './_remap.ts';
 
 /**

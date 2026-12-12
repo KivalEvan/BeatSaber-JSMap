@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 import type { IAudio, IAudioBPM, IAudioLUFS } from '../types/audioData.ts';
-import { entity, field, type InferObjectEntries, mask } from '../../helpers.ts';
-import { VersionSchema } from '../../shared/declaration/common.ts';
+import { entity, field, type InferObjectEntries, mask } from '../../_helpers.ts';
+import { VersionSchema } from '../../shared/declaration/_common.ts';
 
 /** Schema declaration for v4 `Audio Data BPM`. */
 export function AudioDataBPMSchema(): v.ObjectSchema<

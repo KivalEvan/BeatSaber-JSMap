@@ -39,7 +39,7 @@ import {
    type EnvironmentV2Name,
    type EnvironmentV3Name,
 } from '../types/environment.ts';
-import { mask } from '../../helpers.ts';
+import { mask } from '../../_helpers.ts';
 
 /** Schema declaration for semantic version. */
 export function VersionSchema(): v.SchemaWithPipe<

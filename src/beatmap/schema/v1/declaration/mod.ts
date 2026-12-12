@@ -1,4 +1,4 @@
-import * as difficulty from './difficulty.ts';
+import * as difficulty from './_difficulty.ts';
 
 /** Schema for v1 `Note`. */
 export const NoteSchema: ReturnType<typeof difficulty.NoteSchema> = /* @__PURE__ */ difficulty
@@ -19,7 +19,7 @@ export const CustomBookmarkSchema: ReturnType<typeof difficulty.CustomBookmarkSc
 export const DifficultySchema: ReturnType<typeof difficulty.DifficultySchema> =
    /* @__PURE__ */ difficulty.DifficultySchema();
 
-import * as info from './info.ts';
+import * as info from './_info.ts';
 
 /** Schema for v1 `Color`. */
 export const CustomColorObjectSchema: ReturnType<typeof info.CustomColorObjectSchema> =

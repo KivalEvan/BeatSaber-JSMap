@@ -1,7 +1,7 @@
 import type { IWrapDifficulty } from './types/difficulty.ts';
 import type { DeepPartial } from '../../../types/utils.ts';
 import type { IDeserializationOptions } from '../shared/types/schema.ts';
-import { copyCustomData } from './copyCustomData.ts';
+import { copyCustomData } from './_copyCustomData.ts';
 import { createArc } from './arc.ts';
 import { createBombNote } from './bombNote.ts';
 import { createBPMEvent } from './bpmEvent.ts';

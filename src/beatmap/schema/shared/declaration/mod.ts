@@ -1,4 +1,4 @@
-import * as common from './common.ts';
+import * as common from './_common.ts';
 
 /** Schema for semantic version. */
 export const VersionSchema: ReturnType<typeof common.VersionSchema> = /* @__PURE__ */ common
@@ -91,7 +91,7 @@ export const FxTypeSchema: ReturnType<typeof common.FxTypeSchema> = /* @__PURE__
 export const EventBoxTypeSchema: ReturnType<typeof common.EventBoxTypeSchema> =
    /* @__PURE__ */ common.EventBoxTypeSchema();
 
-import * as vector from './vector.ts';
+import * as vector from './_vector.ts';
 
 /** Schema for one-dimensional vector tuple. */
 export const Vector1Schema: ReturnType<typeof vector.Vector1Schema> = /* @__PURE__ */ vector

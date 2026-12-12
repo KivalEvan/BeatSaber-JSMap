@@ -4,10 +4,10 @@ import type {
    ICustomDataInfoDifficulty,
    ICustomDataInfoSet,
 } from '../../types/custom/info.ts';
-import type { InferObjectEntries } from '../../../helpers.ts';
-import { CustomContributorSchema } from '../../../shared/declaration/custom/contributor.ts';
-import { CustomColorSchemeSchema } from './colorScheme.ts';
-import { CustomEditorSchema } from './editor.ts';
+import type { InferObjectEntries } from '../../../_helpers.ts';
+import { CustomContributorSchema } from '../../../shared/declaration/custom/_contributor.ts';
+import { CustomColorSchemeSchema } from './_colorScheme.ts';
+import { CustomEditorSchema } from './_editor.ts';
 
 /** Schema declaration for v2 `Info` custom data. */
 export function CustomDataInfoSchema(): v.LooseObjectSchema<

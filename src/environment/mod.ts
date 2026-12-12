@@ -16,7 +16,7 @@ export {
    GroupTrackDefinitions,
 } from '../beatmap/misc/environment.ts';
 import { BasicTrackDefinitions, GroupTrackDefinitions } from '../beatmap/misc/environment.ts';
-import { hasOwn } from '../utils/misc/hasOwn.ts';
+import { hasOwn } from '../utils/misc/_hasOwn.ts';
 import type {
    EnvironmentName,
    IBasicTrack,

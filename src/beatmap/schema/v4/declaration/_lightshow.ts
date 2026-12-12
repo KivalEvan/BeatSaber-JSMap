@@ -16,7 +16,7 @@ import type {
    ILightTranslationEventBox,
    IWaypoint,
 } from '../types/mod.ts';
-import { entity, field, type InferObjectEntries, mask } from '../../helpers.ts';
+import { entity, field, type InferObjectEntries, mask } from '../../_helpers.ts';
 import {
    AxisSchema,
    CustomDataSchema,
@@ -30,9 +30,9 @@ import {
    OffsetDirectionSchema,
    RandomTypeSchema,
    VersionSchema,
-} from '../../shared/declaration/common.ts';
-import { ObjectLaneSchema, ObjectSchema } from './common.ts';
-import { BasicEventTypesWithKeywordsSchema } from '../../v3/declaration/difficulty.ts';
+} from '../../shared/declaration/_common.ts';
+import { ObjectLaneSchema, ObjectSchema } from './_common.ts';
+import { BasicEventTypesWithKeywordsSchema } from '../../v3/declaration/_difficulty.ts';
 
 /** Schema declaration for v4 `Waypoint`. */
 export function WaypointSchema(): v.ObjectSchema<

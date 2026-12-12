@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 import type { IEditor, IEditorInfo } from '../../types/custom/editor.ts';
-import type { InferObjectEntries } from '../../../helpers.ts';
+import type { InferObjectEntries } from '../../../_helpers.ts';
 
 /** Schema declaration for v2 custom `Editor Info`. */
 export function CustomEditorInfoSchema(): v.LooseObjectSchema<

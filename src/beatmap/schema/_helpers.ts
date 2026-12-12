@@ -266,7 +266,7 @@ function createVersionCheck(
    return checkValue;
 }
 
-// The inferred declaration would reference private Valibot types in the npm build.
+// Keep the return type explicit so declaration emit avoids Valibot's private object helper types.
 /** Helper function to create an "entity" (object-like) schema, which recursively performs version checks on all nested entries. */
 // @__NO_SIDE_EFFECTS__
 export function entity<

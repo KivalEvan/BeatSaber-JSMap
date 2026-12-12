@@ -29,7 +29,7 @@ import type {
    IRotationEvent,
    IWaypoint,
 } from '../types/mod.ts';
-import { entity, field, type InferObjectEntries, mask } from '../../helpers.ts';
+import { entity, field, type InferObjectEntries, mask } from '../../_helpers.ts';
 import {
    AxisSchema,
    CustomDataSchema,
@@ -47,7 +47,7 @@ import {
    SliderMidAnchorModeSchema,
    TransitionTypeSchema,
    VersionSchema,
-} from '../../shared/declaration/common.ts';
+} from '../../shared/declaration/_common.ts';
 
 /** Schema declaration for v3 `Color Note`. */
 export function ColorNoteSchema(): v.ObjectSchema<

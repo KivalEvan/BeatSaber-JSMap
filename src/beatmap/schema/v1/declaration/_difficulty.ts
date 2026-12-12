@@ -2,8 +2,8 @@ import * as v from 'valibot';
 import type { IDifficulty, IEvent, INote, IObstacle } from '../types/mod.ts';
 import type { IBookmark } from '../../v2/types/custom/bookmark.ts';
 import type { IBPMChangeOld } from '../../v2/types/custom/bpmChange.ts';
-import { entity, field, type InferObjectEntries, mask } from '../../helpers.ts';
-import { NoteTypeSchema, VersionSchema } from '../../shared/declaration/common.ts';
+import { entity, field, type InferObjectEntries, mask } from '../../_helpers.ts';
+import { NoteTypeSchema, VersionSchema } from '../../shared/declaration/_common.ts';
 
 /** Schema declaration for v1 `Note`. */
 export function NoteSchema(): v.ObjectSchema<

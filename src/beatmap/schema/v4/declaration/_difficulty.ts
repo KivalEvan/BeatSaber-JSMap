@@ -9,7 +9,7 @@ import type {
    IObstacle,
    ISpawnRotation,
 } from '../types/mod.ts';
-import { entity, field, type InferObjectEntries, mask } from '../../helpers.ts';
+import { entity, field, type InferObjectEntries, mask } from '../../_helpers.ts';
 import {
    CustomDataSchema,
    EaseTypeSchema,
@@ -17,8 +17,8 @@ import {
    NoteColorSchema,
    SliderMidAnchorModeSchema,
    VersionSchema,
-} from '../../shared/declaration/common.ts';
-import { ObjectArcSchema, ObjectChainSchema, ObjectLaneSchema, ObjectSchema } from './common.ts';
+} from '../../shared/declaration/_common.ts';
+import { ObjectArcSchema, ObjectChainSchema, ObjectLaneSchema, ObjectSchema } from './_common.ts';
 
 /** Schema declaration for v4 `Color Note`. */
 export function ColorNoteSchema(): v.ObjectSchema<

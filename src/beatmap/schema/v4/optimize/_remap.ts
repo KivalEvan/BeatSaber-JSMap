@@ -1,5 +1,5 @@
 import { remapDedupe } from '../../../helpers/optimize.ts';
-import { referenceRows, resolveIndexed } from '../../shared/lookup.ts';
+import { referenceRows, resolveIndexed } from '../../shared/_lookup.ts';
 import { isRecord, stableJsonKey } from '../../../../utils/misc/json.ts';
 
 type TableKey<T> = Extract<

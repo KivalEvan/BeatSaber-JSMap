@@ -1,10 +1,10 @@
-import * as bookmark from './bookmark.ts';
+import * as bookmark from './_bookmark.ts';
 
 /** Schema for v2 custom `Bookmark`. */
 export const CustomBookmarkSchema: ReturnType<typeof bookmark.CustomBookmarkSchema> =
    /* @__PURE__ */ bookmark.CustomBookmarkSchema();
 
-import * as bpmChange from './bpmChange.ts';
+import * as bpmChange from './_bpmChange.ts';
 
 /** Schema for v2 custom `BPM Change (Old)`. */
 export const CustomBPMChangeOldSchema: ReturnType<typeof bpmChange.CustomBPMChangeOldSchema> =
@@ -13,7 +13,7 @@ export const CustomBPMChangeOldSchema: ReturnType<typeof bpmChange.CustomBPMChan
 export const CustomBPMChangeSchema: ReturnType<typeof bpmChange.CustomBPMChangeSchema> =
    /* @__PURE__ */ bpmChange.CustomBPMChangeSchema();
 
-import * as colorScheme from './colorScheme.ts';
+import * as colorScheme from './_colorScheme.ts';
 
 /** Schema for v2 custom `Color`. */
 export const CustomColorObjectSchema: ReturnType<typeof colorScheme.CustomColorObjectSchema> =
@@ -22,13 +22,13 @@ export const CustomColorObjectSchema: ReturnType<typeof colorScheme.CustomColorO
 export const CustomColorSchemeSchema: ReturnType<typeof colorScheme.CustomColorSchemeSchema> =
    /* @__PURE__ */ colorScheme.CustomColorSchemeSchema();
 
-import * as difficulty from './difficulty.ts';
+import * as difficulty from './_difficulty.ts';
 
 /** Schema for v2 `Difficulty` custom data. */
 export const CustomDataDifficultySchema: ReturnType<typeof difficulty.CustomDataDifficultySchema> =
    /* @__PURE__ */ difficulty.CustomDataDifficultySchema();
 
-import * as editor from './editor.ts';
+import * as editor from './_editor.ts';
 
 /** Schema for v2 custom `Editor Info`. */
 export const CustomEditorInfoSchema: ReturnType<typeof editor.CustomEditorInfoSchema> =
@@ -37,7 +37,7 @@ export const CustomEditorInfoSchema: ReturnType<typeof editor.CustomEditorInfoSc
 export const CustomEditorSchema: ReturnType<typeof editor.CustomEditorSchema> =
    /* @__PURE__ */ editor.CustomEditorSchema();
 
-import * as info from './info.ts';
+import * as info from './_info.ts';
 
 /** Schema for v2 `Info` custom data. */
 export const CustomDataInfoSchema: ReturnType<typeof info.CustomDataInfoSchema> =

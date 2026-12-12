@@ -2,7 +2,7 @@ import type { IWrapBeatmap } from './types/beatmap.ts';
 import type { IWrapDifficulty } from './types/difficulty.ts';
 import type { IWrapLightshow } from './types/lightshow.ts';
 import type { IDeserializationOptions } from '../shared/types/schema.ts';
-import { copyCustomData } from './copyCustomData.ts';
+import { copyCustomData } from './_copyCustomData.ts';
 
 type OwnedBeatmapData =
    & Partial<Omit<IWrapBeatmap, 'difficulty' | 'lightshow'>>

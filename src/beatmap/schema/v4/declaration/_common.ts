@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 import type { IObject, IObjectArc, IObjectChain, IObjectLane } from '../types/object.ts';
-import { field, type InferObjectEntries } from '../../helpers.ts';
-import { CustomDataSchema } from '../../shared/declaration/common.ts';
+import { field, type InferObjectEntries } from '../../_helpers.ts';
+import { CustomDataSchema } from '../../shared/declaration/_common.ts';
 
 /** Schema declaration for v4 `Object`. */
 export function ObjectSchema(): v.ObjectSchema<

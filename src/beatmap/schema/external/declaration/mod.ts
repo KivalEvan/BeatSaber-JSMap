@@ -1,4 +1,4 @@
-import * as bookmarks from './bookmarks.ts';
+import * as bookmarks from './_bookmarks.ts';
 
 /** Schema for official editor `Bookmark Element`  */
 export const BookmarkElementSchema: ReturnType<typeof bookmarks.BookmarkElementSchema> =

@@ -1,4 +1,4 @@
-import { copyCustomData } from '../wrapper/copyCustomData.ts';
+import { copyCustomData } from '../wrapper/_copyCustomData.ts';
 import type { IWrapFxEventBox } from '../wrapper/types/fxEventBox.ts';
 import type { IWrapFxEventBoxGroup } from '../wrapper/types/fxEventBoxGroup.ts';
 import type { IWrapFxEventFloat } from '../wrapper/types/fxEventFloat.ts';
@@ -12,7 +12,7 @@ import type { IWrapLightRotationEventBoxGroup } from '../wrapper/types/lightRota
 import type { IWrapLightTranslationEvent } from '../wrapper/types/lightTranslationEvent.ts';
 import type { IWrapLightTranslationEventBox } from '../wrapper/types/lightTranslationEventBox.ts';
 import type { IWrapLightTranslationEventBoxGroup } from '../wrapper/types/lightTranslationEventBoxGroup.ts';
-import { resolveIndexed } from '../shared/lookup.ts';
+import { resolveIndexed } from '../shared/_lookup.ts';
 import { EaseType, TransitionType } from '../shared/types/constants.ts';
 import type { IDeserializationOptions } from '../shared/types/schema.ts';
 import type { IFxEventBox } from './types/fxEventBox.ts';

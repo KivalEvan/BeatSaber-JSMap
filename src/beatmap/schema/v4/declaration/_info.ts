@@ -8,13 +8,13 @@ import type {
    IInfoColorScheme,
    IInfoSong,
 } from '../types/info.ts';
-import { entity, field, type InferObjectEntries, mask } from '../../helpers.ts';
+import { entity, field, type InferObjectEntries, mask } from '../../_helpers.ts';
 import {
    CharacteristicNameSchema,
    CustomDataSchema,
    DifficultyNameSchema,
    VersionSchema,
-} from '../../shared/declaration/common.ts';
+} from '../../shared/declaration/_common.ts';
 
 /** Schema declaration for v4 `Info Song`. */
 export function InfoSongSchema(): v.ObjectSchema<

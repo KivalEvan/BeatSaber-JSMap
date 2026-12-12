@@ -1,7 +1,7 @@
 import type { IWrapLightTranslationEventBoxGroup } from '../../beatmap/schema/wrapper/types/lightTranslationEventBoxGroup.ts';
 import type { DeepPartial } from '../../types/utils.ts';
 import { deepCopy } from '../../utils/misc/json.ts';
-import { reconcileClassObject } from './helpers/misc.ts';
+import { reconcileClassObject } from './helpers/_misc.ts';
 import { EventBoxGroup } from './abstract/eventBoxGroup.ts';
 import { LightTranslationEventBox } from './lightTranslationEventBox.ts';
 import { createLightTranslationEventBoxGroup } from '../../beatmap/schema/wrapper/lightTranslationEventBoxGroup.ts';

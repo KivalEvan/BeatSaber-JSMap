@@ -8,10 +8,10 @@ import { NoteDirectionAngle } from '../../misc/remaps.ts';
 import type { NoteDirection } from '../../schema/shared/types/constants.ts';
 import { vectorMul } from '../../../utils/math/vector.ts';
 import { MAX_ARRAY_LENGTH } from '../../../utils/misc/_arrayLength.ts';
-import eventToV2 from '../customData/eventToV2.ts';
-import objectToV2 from '../customData/objectToV2.ts';
+import eventToV2 from '../customData/_eventToV2.ts';
+import objectToV2 from '../customData/_objectToV2.ts';
 import { renameCustomDataKey } from '../customData/_helpers.ts';
-import { trackAnimationToV2 } from '../customData/trackAnimation.ts';
+import { trackAnimationToV2 } from '../customData/_trackAnimation.ts';
 import { prepareV4Rotation } from '../../helpers/_rotation.ts';
 
 function tag(name: string): string[] {

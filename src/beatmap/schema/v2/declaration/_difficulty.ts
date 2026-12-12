@@ -9,7 +9,7 @@ import type {
    ISpecialEventsKeywordFiltersKeywords,
    IWaypoint,
 } from '../../../schema/v2/types/mod.ts';
-import { entity, field, type InferObjectEntries, mask } from '../../helpers.ts';
+import { entity, field, type InferObjectEntries, mask } from '../../_helpers.ts';
 import {
    CustomDataSchema,
    NoteColorSchema,
@@ -17,7 +17,7 @@ import {
    OffsetDirectionSchema,
    SliderMidAnchorModeSchema,
    VersionSchema,
-} from '../../shared/declaration/common.ts';
+} from '../../shared/declaration/_common.ts';
 
 /** Schema declaration for v2 `Note`. */
 export function NoteSchema(): v.ObjectSchema<

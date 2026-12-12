@@ -1,7 +1,7 @@
 import type { IWrapLightRotationEventBox } from '../../beatmap/schema/wrapper/types/lightRotationEventBox.ts';
 import type { DeepPartial } from '../../types/utils.ts';
 import { deepCopy } from '../../utils/misc/json.ts';
-import { reconcileClassObject } from './helpers/misc.ts';
+import { reconcileClassObject } from './helpers/_misc.ts';
 import { EventBox } from './abstract/eventBox.ts';
 import { IndexFilter } from './indexFilter.ts';
 import { LightRotationEvent } from './lightRotationEvent.ts';

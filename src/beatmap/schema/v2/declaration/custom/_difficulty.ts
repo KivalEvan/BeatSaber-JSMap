@@ -1,8 +1,8 @@
 import * as v from 'valibot';
 import type { ICustomDataDifficulty } from '../../types/custom/difficulty.ts';
-import type { InferObjectEntries } from '../../../helpers.ts';
-import { CustomBookmarkSchema } from './bookmark.ts';
-import { CustomBPMChangeOldSchema, CustomBPMChangeSchema } from './bpmChange.ts';
+import type { InferObjectEntries } from '../../../_helpers.ts';
+import { CustomBookmarkSchema } from './_bookmark.ts';
+import { CustomBPMChangeOldSchema, CustomBPMChangeSchema } from './_bpmChange.ts';
 
 /** Schema declaration for v2 `Difficulty` custom data. */
 export function CustomDataDifficultySchema(): v.LooseObjectSchema<

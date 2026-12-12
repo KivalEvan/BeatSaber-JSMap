@@ -1,5 +1,5 @@
 import type fsType from 'node:fs/promises';
-import { isBun, isNode } from './utils.ts';
+import { isBun, isNode } from './_utils.ts';
 
 // deno-lint-ignore-file no-explicit-any
 let fsp: typeof fsType | null = null;

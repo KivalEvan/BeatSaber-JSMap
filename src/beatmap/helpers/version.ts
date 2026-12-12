@@ -1,7 +1,7 @@
 // deno-lint-ignore-file no-explicit-any
 import type { BeatmapFileType } from '../schema/shared/types/schema.ts';
 import type { Version } from '../schema/shared/types/version.ts';
-import { hasOwn } from '../../utils/misc/hasOwn.ts';
+import { hasOwn } from '../../utils/misc/_hasOwn.ts';
 
 /**
  * Get implicit version based on beatmap type.

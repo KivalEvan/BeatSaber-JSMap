@@ -1,4 +1,4 @@
-import * as audioData from './audioData.ts';
+import * as audioData from './_audioData.ts';
 
 /** Schema for v4 `Audio Data BPM`. */
 export const AudioDataBPMSchema: ReturnType<typeof audioData.AudioDataBPMSchema> =
@@ -10,7 +10,7 @@ export const AudioDataLUFSSchema: ReturnType<typeof audioData.AudioDataLUFSSchem
 export const AudioDataSchema: ReturnType<typeof audioData.AudioDataSchema> =
    /* @__PURE__ */ audioData.AudioDataSchema();
 
-import * as common from './common.ts';
+import * as common from './_common.ts';
 
 /** Schema for v4 `Object`. */
 export const ObjectSchema: ReturnType<typeof common.ObjectSchema> = /* @__PURE__ */ common
@@ -25,7 +25,7 @@ export const ObjectChainSchema: ReturnType<typeof common.ObjectChainSchema> = /*
 export const ObjectArcSchema: ReturnType<typeof common.ObjectArcSchema> = /* @__PURE__ */ common
    .ObjectArcSchema();
 
-import * as difficulty from './difficulty.ts';
+import * as difficulty from './_difficulty.ts';
 
 /** Schema for v4 `Color Note`. */
 export const ColorNoteSchema: ReturnType<typeof difficulty.ColorNoteSchema> =
@@ -54,7 +54,7 @@ export const NJSEventSchema: ReturnType<typeof difficulty.NJSEventSchema> =
 export const DifficultySchema: ReturnType<typeof difficulty.DifficultySchema> =
    /* @__PURE__ */ difficulty.DifficultySchema();
 
-import * as info from './info.ts';
+import * as info from './_info.ts';
 
 /** Schema for v4 `Info Song`. */
 export const InfoSongSchema: ReturnType<typeof info.InfoSongSchema> = /* @__PURE__ */ info
@@ -74,7 +74,7 @@ export const InfoDifficultySchema: ReturnType<typeof info.InfoDifficultySchema> 
 /** Schema for v4 `Info`. */
 export const InfoSchema: ReturnType<typeof info.InfoSchema> = /* @__PURE__ */ info.InfoSchema();
 
-import * as lightshow from './lightshow.ts';
+import * as lightshow from './_lightshow.ts';
 
 /** Schema for v4 `Waypoint`. */
 export const WaypointSchema: ReturnType<typeof lightshow.WaypointSchema> = /* @__PURE__ */ lightshow

@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 import type { IBookmark } from '../../types/custom/bookmark.ts';
-import type { InferObjectEntries } from '../../../helpers.ts';
-import { Vector3ColorSchema, Vector4ColorSchema } from '../../../shared/declaration/vector.ts';
+import type { InferObjectEntries } from '../../../_helpers.ts';
+import { Vector3ColorSchema, Vector4ColorSchema } from '../../../shared/declaration/_vector.ts';
 
 /** Schema declaration for v2 custom `Bookmark`. */
 export function CustomBookmarkSchema(): v.ObjectSchema<

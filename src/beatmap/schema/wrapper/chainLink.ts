@@ -4,7 +4,7 @@ import type { Vector2 } from '../../../types/vector.ts';
 import type { IDeserializationOptions } from '../shared/types/schema.ts';
 import { vectorAdd, vectorMagnitude, vectorSub } from '../../../utils/math/vector.ts';
 import { MAX_ARRAY_LENGTH } from '../../../utils/misc/_arrayLength.ts';
-import { copyCustomData } from './copyCustomData.ts';
+import { copyCustomData } from './_copyCustomData.ts';
 import { lerp, mod } from '../../../utils/math/helpers.ts';
 import { degToRad, radToDeg } from '../../../utils/math/trigonometry.ts';
 import { resolveGridPosition, resolveGridTailPosition } from '../../helpers/core/gridObject.ts';

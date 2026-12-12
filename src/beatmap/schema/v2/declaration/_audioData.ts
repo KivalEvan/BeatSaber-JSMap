@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 import type { IBPMInfo, IBPMInfoRegion } from '../../../schema/v2/types/bpmInfo.ts';
-import { entity, field, type InferObjectEntries, mask } from '../../helpers.ts';
-import { VersionSchema } from '../../shared/declaration/common.ts';
+import { entity, field, type InferObjectEntries, mask } from '../../_helpers.ts';
+import { VersionSchema } from '../../shared/declaration/_common.ts';
 
 /** Schema declaration for v2 `BPMInfo Region`. */
 export function BPMInfoRegionSchema(): v.ObjectSchema<

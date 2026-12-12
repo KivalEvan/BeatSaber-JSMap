@@ -1,6 +1,6 @@
 // deno-lint-ignore-file no-explicit-any
 import type { DeepPartial } from '../../../types/utils.ts';
-import { resolveIndexed } from '../shared/lookup.ts';
+import { resolveIndexed } from '../shared/_lookup.ts';
 
 /**
  * Resolve an object from an index in a v4 data array.

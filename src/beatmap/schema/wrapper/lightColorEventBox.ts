@@ -1,7 +1,7 @@
 import type { IWrapLightColorEventBox } from './types/lightColorEventBox.ts';
 import type { DeepPartial } from '../../../types/utils.ts';
 import type { IDeserializationOptions } from '../shared/types/schema.ts';
-import { copyCustomData } from './copyCustomData.ts';
+import { copyCustomData } from './_copyCustomData.ts';
 import { createIndexFilter } from './indexFilter.ts';
 import { createLightColorEvent } from './lightColorEvent.ts';
 

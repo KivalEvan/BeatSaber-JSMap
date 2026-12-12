@@ -1,6 +1,6 @@
 import { getLogger } from '../../logger.ts';
 import { stableJsonKey } from '../../utils/misc/json.ts';
-import { hasOwn } from '../../utils/misc/hasOwn.ts';
+import { hasOwn } from '../../utils/misc/_hasOwn.ts';
 import { round } from '../../utils/math/helpers.ts';
 import type { IOptimizeOptions } from '../mapping/types/optimize.ts';
 

@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 import type { IBPMChange, IBPMChangeOld } from '../../types/custom/bpmChange.ts';
-import type { InferObjectEntries } from '../../../helpers.ts';
+import type { InferObjectEntries } from '../../../_helpers.ts';
 
 /** Schema declaration for v2 custom `BPM Change (Old)`. */
 export function CustomBPMChangeOldSchema(): v.ObjectSchema<

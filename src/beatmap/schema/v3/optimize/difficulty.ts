@@ -4,7 +4,7 @@ import type { IDifficulty } from '../types/difficulty.ts';
 import type { IOptimizeOptions } from '../../../mapping/types/optimize.ts';
 import { cleanCustomData, purgeZeros, remapDedupe } from '../../../helpers/optimize.ts';
 import { isEmpty } from '../../../../utils/misc/json.ts';
-import { referenceRows, resolveIndexed } from '../../shared/lookup.ts';
+import { referenceRows, resolveIndexed } from '../../shared/_lookup.ts';
 
 /**
  * Optimize v3 `Difficulty` schema data.

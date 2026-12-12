@@ -13,7 +13,7 @@ import type {
 } from '../../beatmap/schema/wrapper/types/info.ts';
 import type { DeepPartial, LooseAutocomplete } from '../../types/utils.ts';
 import { deepCopy } from '../../utils/misc/json.ts';
-import { reconcileClassObject } from './helpers/misc.ts';
+import { reconcileClassObject } from './helpers/_misc.ts';
 import { CharacteristicOrder } from '../../beatmap/misc/characteristic.ts';
 import { DifficultyRanking } from '../../beatmap/misc/difficulty.ts';
 import { BaseItem } from './abstract/baseItem.ts';

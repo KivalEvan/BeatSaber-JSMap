@@ -4,11 +4,11 @@ import type {
    ICustomDataInfo,
    ICustomDataInfoBeatmap,
 } from '../../types/custom/info.ts';
-import type { InferObjectEntries } from '../../../helpers.ts';
-import { CharacteristicNameSchema } from '../../../shared/declaration/common.ts';
-import { CustomContributorSchema } from '../../../shared/declaration/custom/contributor.ts';
-import { CustomEditorSchema } from '../../../v2/declaration/custom/editor.ts';
-import { CustomColorSchemeSchema } from '../../../v2/declaration/custom/colorScheme.ts';
+import type { InferObjectEntries } from '../../../_helpers.ts';
+import { CharacteristicNameSchema } from '../../../shared/declaration/_common.ts';
+import { CustomContributorSchema } from '../../../shared/declaration/custom/_contributor.ts';
+import { CustomEditorSchema } from '../../../v2/declaration/custom/_editor.ts';
+import { CustomColorSchemeSchema } from '../../../v2/declaration/custom/_colorScheme.ts';
 
 /** Schema declaration for v4 `Custom Characteristic`. */
 export function CustomCharacteristicSchema(): v.ObjectSchema<

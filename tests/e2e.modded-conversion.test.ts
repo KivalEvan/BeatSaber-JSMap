@@ -17,7 +17,7 @@ import { compatDifficulty as compatV2 } from '../src/beatmap/schema/v2/compat/di
 import {
    trackAnimationToV2,
    trackAnimationToV3,
-} from '../src/beatmap/converter/customData/trackAnimation.ts';
+} from '../src/beatmap/converter/customData/_trackAnimation.ts';
 
 Deno.test('E2E synthetic v4 arcs retain unequal endpoint rotations through v2.6', () => {
    const source: v4.IDifficulty = {

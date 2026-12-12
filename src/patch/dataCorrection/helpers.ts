@@ -260,8 +260,8 @@ export function fixColor(value: unknown, defaultValue: ColorArray): ColorArray {
       : defaultValue;
 }
 
-const easingsByName = new Map(
-   (Object.keys(EasingsFn) as Easings[]).map((name) => [name.toLowerCase(), name]),
+const easingsByName = /* @__PURE__ */ new Map(
+   /* @__PURE__ */ (Object.keys(EasingsFn) as Easings[]).map((name) => [name.toLowerCase(), name]),
 );
 
 // Base references and operands can supply multiple components in one slot.

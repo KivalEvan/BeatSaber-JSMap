@@ -6,7 +6,7 @@ import { FxType } from '../shared/types/constants.ts';
 import { deserializeBasicEvent, serializeBasicEvent } from './basicEvent.ts';
 import { deserializeColorBoostEvent, serializeColorBoostEvent } from './colorBoostEvent.ts';
 import { deserializeFxEventBoxGroup, serializeFxEventBoxGroup } from './fxEventBoxGroup.ts';
-import { resolveIndexed } from '../shared/lookup.ts';
+import { resolveIndexed } from '../shared/_lookup.ts';
 import { serializeLightColorEventBoxGroup } from './lightColorEventBoxGroup.ts';
 import { serializeLightRotationEventBoxGroup } from './lightRotationEventBoxGroup.ts';
 import type { IDeserializationOptions } from '../shared/types/schema.ts';

@@ -1,4 +1,4 @@
-import * as info from './info.ts';
+import * as info from './_info.ts';
 
 /** Schema for v4 `Custom Characteristic`. */
 export const CustomCharacteristicSchema: ReturnType<typeof info.CustomCharacteristicSchema> =

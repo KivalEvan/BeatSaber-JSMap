@@ -1,5 +1,5 @@
 import type fsType from 'node:fs';
-import { isBun, isNode } from './utils.ts';
+import { isBun, isNode } from './_utils.ts';
 
 let fs: typeof fsType | null = null;
 

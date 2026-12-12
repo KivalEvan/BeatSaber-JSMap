@@ -70,29 +70,51 @@ const zeroOneTwoRange = [0, 1, 2] as [0, 1, 2];
 const zeroOneTwoThreeRange = [0, 1, 2, 3] as [0, 1, 2, 3];
 const minusOneZeroOneTwoRange = [-1, 0, 1, 2] as [-1, 0, 1, 2];
 
-const arcDefault = Object.freeze(createArc());
-const basicEventDefault = Object.freeze(createBasicEvent());
-const bombNoteDefault = Object.freeze(createBombNote());
-const bpmEventDefault = Object.freeze(createBPMEvent());
-const chainDefault = Object.freeze(createChain());
-const colorBoostEventDefault = Object.freeze(createColorBoostEvent());
-const colorNoteDefault = Object.freeze(createColorNote());
-const fxEventBoxDefault = Object.freeze(createFxEventBox());
-const fxEventBoxGroupDefault = Object.freeze(createFxEventBoxGroup());
-const fxEventFloatDefault = Object.freeze(createFxEventFloat());
-const indexFilterDefault = Object.freeze(createIndexFilter());
-const lightColorEventDefault = Object.freeze(createLightColorEvent());
-const lightColorEventBoxDefault = Object.freeze(createLightColorEventBox());
-const lightColorEventBoxGroupDefault = Object.freeze(createLightColorEventBoxGroup());
-const lightRotationEventDefault = Object.freeze(createLightRotationEvent());
-const lightRotationEventBoxDefault = Object.freeze(createLightRotationEventBox());
-const lightRotationEventBoxGroupDefault = Object.freeze(createLightRotationEventBoxGroup());
-const lightTranslationEventDefault = Object.freeze(createLightTranslationEvent());
-const lightTranslationEventBoxDefault = Object.freeze(createLightTranslationEventBox());
-const lightTranslationEventBoxGroupDefault = Object.freeze(createLightTranslationEventBoxGroup());
-const obstacleDefault = Object.freeze(createObstacle());
-const rotationEventDefault = Object.freeze(createRotationEvent());
-const waypointDefault = Object.freeze(createWaypoint());
+const arcDefault = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ createArc());
+const basicEventDefault = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ createBasicEvent());
+const bombNoteDefault = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ createBombNote());
+const bpmEventDefault = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ createBPMEvent());
+const chainDefault = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ createChain());
+const colorBoostEventDefault = /* @__PURE__ */ Object.freeze(
+   /* @__PURE__ */ createColorBoostEvent(),
+);
+const colorNoteDefault = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ createColorNote());
+const fxEventBoxDefault = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ createFxEventBox());
+const fxEventBoxGroupDefault = /* @__PURE__ */ Object.freeze(
+   /* @__PURE__ */ createFxEventBoxGroup(),
+);
+const fxEventFloatDefault = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ createFxEventFloat());
+const indexFilterDefault = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ createIndexFilter());
+const lightColorEventDefault = /* @__PURE__ */ Object.freeze(
+   /* @__PURE__ */ createLightColorEvent(),
+);
+const lightColorEventBoxDefault = /* @__PURE__ */ Object.freeze(
+   /* @__PURE__ */ createLightColorEventBox(),
+);
+const lightColorEventBoxGroupDefault = /* @__PURE__ */ Object.freeze(
+   /* @__PURE__ */ createLightColorEventBoxGroup(),
+);
+const lightRotationEventDefault = /* @__PURE__ */ Object.freeze(
+   /* @__PURE__ */ createLightRotationEvent(),
+);
+const lightRotationEventBoxDefault = /* @__PURE__ */ Object.freeze(
+   /* @__PURE__ */ createLightRotationEventBox(),
+);
+const lightRotationEventBoxGroupDefault = /* @__PURE__ */ Object.freeze(
+   /* @__PURE__ */ createLightRotationEventBoxGroup(),
+);
+const lightTranslationEventDefault = /* @__PURE__ */ Object.freeze(
+   /* @__PURE__ */ createLightTranslationEvent(),
+);
+const lightTranslationEventBoxDefault = /* @__PURE__ */ Object.freeze(
+   /* @__PURE__ */ createLightTranslationEventBox(),
+);
+const lightTranslationEventBoxGroupDefault = /* @__PURE__ */ Object.freeze(
+   /* @__PURE__ */ createLightTranslationEventBoxGroup(),
+);
+const obstacleDefault = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ createObstacle());
+const rotationEventDefault = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ createRotationEvent());
+const waypointDefault = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ createWaypoint());
 
 function fixBpmEvent(obj: IWrapBPMEvent): void {
    obj.time = fixFloat(obj.time, bpmEventDefault.time);

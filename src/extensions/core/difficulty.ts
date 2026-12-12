@@ -9,7 +9,7 @@ import type { IWrapObstacle } from '../../beatmap/schema/wrapper/types/obstacle.
 import type { IWrapRotationEvent } from '../../beatmap/schema/wrapper/types/rotationEvent.ts';
 import type { DeepPartial } from '../../types/utils.ts';
 import { deepCopy } from '../../utils/misc/json.ts';
-import { reconcileClassObject } from './helpers/misc.ts';
+import { reconcileClassObject } from './helpers/_misc.ts';
 import { sortNoteFn, sortObjectFn } from '../../beatmap/helpers/sort.ts';
 import { BaseItem } from './abstract/baseItem.ts';
 import type { BaseObject } from './abstract/baseObject.ts';

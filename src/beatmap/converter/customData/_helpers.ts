@@ -1,4 +1,4 @@
-import { hasOwn } from '../../../utils/misc/hasOwn.ts';
+import { hasOwn } from '../../../utils/misc/_hasOwn.ts';
 
 export function renameKey(obj: Record<string, unknown>, original: string, rename: string) {
    obj[rename] ??= obj[original];

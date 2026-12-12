@@ -1,6 +1,6 @@
 import type { IWrapFxEventInt } from './types/fxEventInt.ts';
 import type { IDeserializationOptions } from '../shared/types/schema.ts';
-import { copyCustomData } from './copyCustomData.ts';
+import { copyCustomData } from './_copyCustomData.ts';
 
 export function createFxEventInt(
    data: Partial<IWrapFxEventInt> = {},

@@ -4,7 +4,7 @@ import type { IDifficulty } from '../types/difficulty.ts';
 import { cleanCustomData, purgeZeros } from '../../../helpers/optimize.ts';
 import { isEmpty } from '../../../../utils/misc/json.ts';
 import { compactData, sharedData } from '../../../helpers/_compact.ts';
-import { referenceRows } from '../../shared/lookup.ts';
+import { referenceRows } from '../../shared/_lookup.ts';
 import { RemapPlan } from './_remap.ts';
 
 /**

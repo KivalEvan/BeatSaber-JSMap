@@ -1,7 +1,7 @@
 import type { IWrapLightshow } from './types/lightshow.ts';
 import type { DeepPartial } from '../../../types/utils.ts';
 import type { IDeserializationOptions } from '../shared/types/schema.ts';
-import { copyCustomData } from './copyCustomData.ts';
+import { copyCustomData } from './_copyCustomData.ts';
 import { createBasicEvent } from './basicEvent.ts';
 import { createBasicEventTypesForKeywords } from './basicEventTypesForKeywords.ts';
 import { createColorBoostEvent } from './colorBoostEvent.ts';

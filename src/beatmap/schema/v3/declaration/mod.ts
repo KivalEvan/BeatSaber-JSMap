@@ -1,4 +1,4 @@
-import * as difficulty from './difficulty.ts';
+import * as difficulty from './_difficulty.ts';
 
 /** Schema for v3 `Color Note`. */
 export const ColorNoteSchema: ReturnType<typeof difficulty.ColorNoteSchema> =
@@ -92,7 +92,7 @@ export const FxEventsCollectionSchema: ReturnType<typeof difficulty.FxEventsColl
 export const DifficultySchema: ReturnType<typeof difficulty.DifficultySchema> =
    /* @__PURE__ */ difficulty.DifficultySchema();
 
-import * as lightshow from './lightshow.ts';
+import * as lightshow from './_lightshow.ts';
 
 /** Schema for v3 `Lightshow`. */
 export const LightshowSchema: ReturnType<typeof lightshow.LightshowSchema> =

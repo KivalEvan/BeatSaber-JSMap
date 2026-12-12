@@ -1,7 +1,7 @@
 import type { IWrapInfo, IWrapInfoColorScheme } from './types/info.ts';
 import type { DeepPartial } from '../../../types/utils.ts';
 import type { IDeserializationOptions } from '../shared/types/schema.ts';
-import { copyCustomData } from './copyCustomData.ts';
+import { copyCustomData } from './_copyCustomData.ts';
 import { createInfoBeatmap } from './infoBeatmap.ts';
 
 export function createInfo(

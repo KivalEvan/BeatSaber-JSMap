@@ -1,7 +1,7 @@
-import eventToV2 from '../beatmap/converter/customData/eventToV2.ts';
-import eventToV3 from '../beatmap/converter/customData/eventToV3.ts';
-import objectToV2 from '../beatmap/converter/customData/objectToV2.ts';
-import objectToV3 from '../beatmap/converter/customData/objectToV3.ts';
+import eventToV2 from '../beatmap/converter/customData/_eventToV2.ts';
+import eventToV3 from '../beatmap/converter/customData/_eventToV3.ts';
+import objectToV2 from '../beatmap/converter/customData/_objectToV2.ts';
+import objectToV3 from '../beatmap/converter/customData/_objectToV3.ts';
 import type { IPointDefinition } from '../beatmap/schema/v3/types/custom/pointDefinition.ts';
 import type { IWrapBeatmap } from '../beatmap/schema/wrapper/types/beatmap.ts';
 import { getLogger } from '../logger.ts';

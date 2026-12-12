@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 import type { ILightshow } from '../types/lightshow.ts';
-import { entity, field, type InferObjectEntries } from '../../helpers.ts';
-import { CustomDataSchema } from '../../shared/declaration/common.ts';
+import { entity, field, type InferObjectEntries } from '../../_helpers.ts';
+import { CustomDataSchema } from '../../shared/declaration/_common.ts';
 import {
    BasicEventSchema,
    ColorBoostEventSchema,
@@ -10,7 +10,7 @@ import {
    LightRotationEventBoxGroupSchema,
    LightTranslationEventBoxGroupSchema,
    VfxEventBoxGroupSchema,
-} from './difficulty.ts';
+} from './_difficulty.ts';
 
 /** Schema declaration for v3 `Lightshow`. */
 export function LightshowSchema(): v.ObjectSchema<

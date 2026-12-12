@@ -19,7 +19,7 @@ import { convertBeatmap } from '../mapping/converter.ts';
 import { deserializeBeatmap } from '../mapping/deserialize.ts';
 import { validateJSON } from '../mapping/validator.ts';
 import { isRecord, jsonTypeName } from '../../utils/misc/json.ts';
-import { hasOwn } from '../../utils/misc/hasOwn.ts';
+import { hasOwn } from '../../utils/misc/_hasOwn.ts';
 
 export function tag(name: string): string[] {
    return ['loader', name];

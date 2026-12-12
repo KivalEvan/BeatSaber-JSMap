@@ -2,9 +2,12 @@ import * as v from 'valibot';
 import type { EnvironmentV2Name, EnvironmentV3Name } from '../../shared/types/environment.ts';
 import type { IInfo, IInfoDifficulty } from '../types/info.ts';
 import type { IColor } from '../../../../types/colors.ts';
-import { entity, field, type InferObjectEntries, mask } from '../../helpers.ts';
-import { CharacteristicNameSchema, DifficultyNameSchema } from '../../shared/declaration/common.ts';
-import { CustomContributorSchema } from '../../shared/declaration/custom/contributor.ts';
+import { entity, field, type InferObjectEntries, mask } from '../../_helpers.ts';
+import {
+   CharacteristicNameSchema,
+   DifficultyNameSchema,
+} from '../../shared/declaration/_common.ts';
+import { CustomContributorSchema } from '../../shared/declaration/custom/_contributor.ts';
 
 /** Schema declaration for v1 `Color`. */
 export function CustomColorObjectSchema(): v.ObjectSchema<

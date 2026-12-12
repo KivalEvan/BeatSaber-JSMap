@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
-import { entity, field, mask } from '../src/beatmap/schema/helpers.ts';
+import { entity, field, mask } from '../src/beatmap/schema/_helpers.ts';
 import * as v4 from '../src/beatmap/schema/v4/declaration/mod.ts';
 import type { ISchemaDeclaration } from '../src/beatmap/schema/shared/types/schema.ts';
 import type { Version } from '../src/beatmap/schema/shared/types/version.ts';

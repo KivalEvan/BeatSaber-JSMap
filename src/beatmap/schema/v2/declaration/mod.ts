@@ -1,4 +1,4 @@
-import * as audioData from './audioData.ts';
+import * as audioData from './_audioData.ts';
 
 /** Schema for v2 `BPMInfo Region`. */
 export const BPMInfoRegionSchema: ReturnType<typeof audioData.BPMInfoRegionSchema> =
@@ -7,7 +7,7 @@ export const BPMInfoRegionSchema: ReturnType<typeof audioData.BPMInfoRegionSchem
 export const BPMInfoSchema: ReturnType<typeof audioData.BPMInfoSchema> = /* @__PURE__ */ audioData
    .BPMInfoSchema();
 
-import * as difficulty from './difficulty.ts';
+import * as difficulty from './_difficulty.ts';
 
 /** Schema for v2 `Note`. */
 export const NoteSchema: ReturnType<typeof difficulty.NoteSchema> = /* @__PURE__ */ difficulty
@@ -36,7 +36,7 @@ export const SpecialEventsKeywordFiltersSchema: ReturnType<
 export const DifficultySchema: ReturnType<typeof difficulty.DifficultySchema> =
    /* @__PURE__ */ difficulty.DifficultySchema();
 
-import * as info from './info.ts';
+import * as info from './_info.ts';
 
 /** Schema for v2 `InfoSetDifficulty`. */
 export const InfoSetDifficultySchema: ReturnType<typeof info.InfoSetDifficultySchema> =

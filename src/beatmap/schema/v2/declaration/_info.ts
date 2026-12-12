@@ -13,14 +13,14 @@ import type {
    IInfoSet,
 } from '../../../schema/v2/types/info.ts';
 import type { IColor } from '../../../../types/colors.ts';
-import { entity, field, type InferObjectEntries, mask } from '../../helpers.ts';
+import { entity, field, type InferObjectEntries, mask } from '../../_helpers.ts';
 import {
    CharacteristicNameSchema,
    CustomDataSchema,
    DifficultyNameSchema,
    DifficultyRankSchema,
    VersionSchema,
-} from '../../shared/declaration/common.ts';
+} from '../../shared/declaration/_common.ts';
 
 /** Schema declaration for v2 `InfoSetDifficulty`. */
 export function InfoSetDifficultySchema(): v.ObjectSchema<

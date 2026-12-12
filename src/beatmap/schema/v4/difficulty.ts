@@ -7,7 +7,7 @@ import { deserializeBombNote, serializeBombNote } from './bombNote.ts';
 import { deserializeChain, serializeChain } from './chain.ts';
 import { deserializeColorNote, serializeColorNote } from './colorNote.ts';
 import { deserializeNJSEvent, serializeNJSEvent } from './njsEvent.ts';
-import { lookupIndexed } from './lookup.ts';
+import { lookupIndexed } from './_lookup.ts';
 import { deserializeObstacle, serializeObstacle } from './obstacle.ts';
 import { deserializeRotationEvent } from './rotationEvent.ts';
 import type { IDeserializationOptions } from '../shared/types/schema.ts';

@@ -8,7 +8,7 @@ import type { IWrapLightTranslationEventBoxGroup } from '../../beatmap/schema/wr
 import type { IWrapWaypoint } from '../../beatmap/schema/wrapper/types/waypoint.ts';
 import type { DeepPartial } from '../../types/utils.ts';
 import { deepCopy } from '../../utils/misc/json.ts';
-import { reconcileClassObject } from './helpers/misc.ts';
+import { reconcileClassObject } from './helpers/_misc.ts';
 import { sortObjectFn } from '../../beatmap/helpers/sort.ts';
 import { BaseItem } from './abstract/baseItem.ts';
 import type { BaseObject } from './abstract/baseObject.ts';

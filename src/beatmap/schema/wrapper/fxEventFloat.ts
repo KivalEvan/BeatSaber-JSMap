@@ -1,7 +1,7 @@
 import type { IWrapFxEventFloat } from './types/fxEventFloat.ts';
 import type { DeepPartial } from '../../../types/utils.ts';
 import type { IDeserializationOptions } from '../shared/types/schema.ts';
-import { copyCustomData } from './copyCustomData.ts';
+import { copyCustomData } from './_copyCustomData.ts';
 
 export function createFxEventFloat(
    data: DeepPartial<IWrapFxEventFloat> = {},

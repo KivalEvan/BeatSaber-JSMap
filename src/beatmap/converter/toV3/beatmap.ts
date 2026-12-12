@@ -8,10 +8,10 @@ import type { IWrapColorNote } from '../../schema/wrapper/types/colorNote.ts';
 import type { IWrapObstacle } from '../../schema/wrapper/types/obstacle.ts';
 import { clamp } from '../../../utils/math/helpers.ts';
 import { vectorMul } from '../../../utils/math/vector.ts';
-import eventToV3 from '../customData/eventToV3.ts';
-import objectToV3 from '../customData/objectToV3.ts';
+import eventToV3 from '../customData/_eventToV3.ts';
+import objectToV3 from '../customData/_objectToV3.ts';
 import { renameCustomDataKey } from '../customData/_helpers.ts';
-import { trackAnimationToV3 } from '../customData/trackAnimation.ts';
+import { trackAnimationToV3 } from '../customData/_trackAnimation.ts';
 import { convertV4Rotation } from '../../helpers/rotation.ts';
 
 function tag(name: string): string[] {

@@ -1,7 +1,10 @@
 import * as v from 'valibot';
 import type { IBookmarkElement, IBookmarkSet } from '../types/bookmarks.ts';
-import { entity, field, type InferObjectEntries } from '../../helpers.ts';
-import { CharacteristicNameSchema, DifficultyNameSchema } from '../../shared/declaration/common.ts';
+import { entity, field, type InferObjectEntries } from '../../_helpers.ts';
+import {
+   CharacteristicNameSchema,
+   DifficultyNameSchema,
+} from '../../shared/declaration/_common.ts';
 
 /** Schema declaration for official editor `Bookmark Element`  */
 export function BookmarkElementSchema(): v.ObjectSchema<

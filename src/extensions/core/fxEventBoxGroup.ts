@@ -1,7 +1,7 @@
 import type { IWrapFxEventBoxGroup } from '../../beatmap/schema/wrapper/types/fxEventBoxGroup.ts';
 import type { DeepPartial } from '../../types/utils.ts';
 import { deepCopy } from '../../utils/misc/json.ts';
-import { reconcileClassObject } from './helpers/misc.ts';
+import { reconcileClassObject } from './helpers/_misc.ts';
 import { EventBoxGroup } from './abstract/eventBoxGroup.ts';
 import { FxEventBox } from './fxEventBox.ts';
 import { createFxEventBoxGroup } from '../../beatmap/schema/wrapper/fxEventBoxGroup.ts';
