@@ -12,12 +12,25 @@ function tag(name: string): string[] {
    return ['helpers', 'timeProcessor', name];
 }
 
+function legacyChangeTime(
+   time: number,
+   previous: IBPMChangeTime | undefined,
+   bpm: number,
+   offset: number,
+): number {
+   return previous
+      ? Math.ceil(((time - previous.time) / bpm) * previous.BPM + previous.newTime - 0.01)
+      : Math.ceil(time - (offset * bpm) / 60 - 0.01);
+}
+
 /** Time processor for various utility around adjusted beat time, JSON time, reaction time, etc. */
 export class TimeProcessor {
    bpm: number;
    private _bpmChange: IBPMChangeTime[];
    private _timeScale: IBPMTimeScale[];
    private _offset: number;
+   #preparedBpm: number;
+   #derivedScales?: WeakMap<IBPMTimeScale, { scale: number; usesBaseBpm: boolean }>;
 
    constructor(
       bpm: number,
@@ -34,6 +47,7 @@ export class TimeProcessor {
       const logger = getLogger();
 
       this.bpm = bpm;
+      this.#preparedBpm = bpm;
       this._offset = offset / 1000;
       this._timeScale = this.getTimeScale(
          bpmChange.filter(
@@ -78,14 +92,17 @@ export class TimeProcessor {
    };
 
    get change(): IBPMChangeTime[] {
+      this.refreshTiming();
       return this._bpmChange;
    }
    set change(
       val: (IBPMChangeTime | IV2BPMChange | IBPMChangeOld | IV3BPMChange)[],
    ) {
+      this.refreshTiming();
       this._bpmChange = this.getBpmChangeTime(val);
    }
    get timescale(): IBPMTimeScale[] {
+      this.refreshTiming();
       return this._timeScale;
    }
    set timescale(
@@ -95,13 +112,59 @@ export class TimeProcessor {
          | Omit<IBPMEvent, 'customData'>
       )[],
    ) {
+      this.refreshTiming();
       this._timeScale = this.getTimeScale(val);
    }
    get offset(): number {
       return this._offset * 1000;
    }
    set offset(val: number) {
-      this._offset = val / 1000;
+      this.refreshTiming(val / 1000);
+   }
+
+   // Keep bpm a public field. Recalculate only when its value or the legacy offset changes.
+   private refreshTiming(offset = this._offset): void {
+      const bpm = this.bpm;
+      const bpmChanged = !Object.is(bpm, this.#preparedBpm);
+      if (!bpmChanged && Object.is(offset, this._offset)) return;
+
+      if (bpmChanged) this.refreshScales(bpm);
+      for (let i = 0; i < this._bpmChange.length; i++) {
+         const change = this._bpmChange[i];
+         const newTime = legacyChangeTime(change.time, this._bpmChange[i - 1], bpm, offset);
+         if (change.newTime === newTime) continue;
+         if (Object.isFrozen(this._bpmChange)) this._bpmChange = this._bpmChange.slice();
+         this._bpmChange[i] = { ...change, newTime };
+      }
+      this.#preparedBpm = bpm;
+      this._offset = offset;
+   }
+
+   private refreshScales(bpm: number): void {
+      if (!this.#derivedScales || !this._timeScale.length) return;
+      if (Object.isFrozen(this._timeScale)) this._timeScale = this._timeScale.slice();
+      const replacements = new Map<IBPMTimeScale, IBPMTimeScale>();
+      for (let i = 0; i < this._timeScale.length; i++) {
+         const event = this._timeScale[i];
+         const derived = this.#derivedScales.get(event);
+         if (!derived) continue;
+         if (event.scale !== undefined && !Object.is(event.scale, derived.scale)) {
+            // A caller explicitly edited this live scale.
+            this.#derivedScales.delete(event);
+            continue;
+         }
+         let next = replacements.get(event);
+         if (!next) {
+            const usesBaseBpm = derived.usesBaseBpm && event.bpm === this.#preparedBpm;
+            const eventBpm = usesBaseBpm ? bpm : event.bpm;
+            const scale = usesBaseBpm ? 1 : bpm / eventBpm;
+            // Other processors may still be using the original row.
+            next = { ...event, bpm: eventBpm, scale };
+            this.#derivedScales.set(next, { scale, usesBaseBpm });
+            replacements.set(event, next);
+         }
+         this._timeScale[i] = next;
+      }
    }
 
    /**
@@ -118,7 +181,6 @@ export class TimeProcessor {
          | IV3BPMChange
       )[] = [],
    ): IBPMChangeTime[] {
-      let temp!: IBPMChangeTime;
       const bpmChange: IBPMChangeTime[] = [];
       bpmc = [...bpmc].sort(
          (a, b) =>
@@ -146,19 +208,8 @@ export class TimeProcessor {
                (bpmc[i] as IV3BPMChange).o,
             newTime: 0,
          };
-         if (temp) {
-            curBPMC.newTime = Math.ceil(
-               ((curBPMC.time - temp.time) / this.bpm) * temp.BPM +
-                  temp.newTime -
-                  0.01,
-            );
-         } else {
-            curBPMC.newTime = Math.ceil(
-               curBPMC.time - (this._offset * this.bpm) / 60 - 0.01,
-            );
-         }
+         curBPMC.newTime = legacyChangeTime(curBPMC.time, bpmChange[i - 1], this.bpm, this._offset);
          bpmChange.push(curBPMC);
-         temp = curBPMC;
       }
       return bpmChange;
    }
@@ -183,18 +234,16 @@ export class TimeProcessor {
                ((b as IWrapBPMEvent).time ?? (b as IV3BPMChange).b),
          )
          .map((el) => {
-            if ('scale' in el) return el;
-            if ('bpm' in el) {
-               return { time: el.time, bpm: el.bpm, scale: this.bpm / el.bpm };
-            }
-            if ('m' in el) {
-               return {
-                  time: el.b || 0,
-                  bpm: el.m || this.bpm,
-                  scale: this.bpm / (el.m || this.bpm),
-               };
-            }
-            return { time: el.b || 0, bpm: this.bpm, scale: 1 };
+            if ('scale' in el && el.scale !== undefined) return el;
+            const hasBpm = 'bpm' in el;
+            const usesBaseBpm = !hasBpm && !el.m;
+            const bpm = hasBpm ? el.bpm : el.m || this.bpm;
+            const time = hasBpm ? el.time : el.b || 0;
+            const scale = usesBaseBpm ? 1 : this.bpm / bpm;
+            const event = { time, bpm, scale };
+            this.#derivedScales ??= new WeakMap();
+            this.#derivedScales.set(event, { scale, usesBaseBpm });
+            return event;
          });
    }
 
@@ -210,10 +259,12 @@ export class TimeProcessor {
    }
 
    getBpmAtTime(beat: number): number {
-      return (
-         this._timeScale.reverse().find((ts) => ts.time <= beat)?.bpm ??
-            this.bpm
-      );
+      const scales = this.timescale;
+      for (let i = scales.length - 1; i >= 0; i--) {
+         const event = scales[i];
+         if (event.time <= beat) return event.bpm ?? this.bpm;
+      }
+      return this.bpm;
    }
 
    /**
@@ -226,9 +277,10 @@ export class TimeProcessor {
       if (!timescale) {
          return (beat / this.bpm) * 60;
       }
-      for (let i = this._timeScale.length - 1; i >= 0; i--) {
-         if (offset > this._timeScale[i].time) {
-            return ((beat * this._timeScale[i].scale!) / this.bpm) * 60;
+      const scales = this.timescale;
+      for (let i = scales.length - 1; i >= 0; i--) {
+         if (offset > scales[i].time) {
+            return ((beat * scales[i].scale!) / this.bpm) * 60;
          }
       }
       return (beat / this.bpm) * 60;
@@ -246,10 +298,11 @@ export class TimeProcessor {
          return (beat / this.bpm) * 60;
       }
       let calculatedBeat = 0;
-      for (let i = this._timeScale.length - 1; i >= 0; i--) {
-         if (beat > this._timeScale[i].time) {
-            calculatedBeat += (beat - this._timeScale[i].time) * this._timeScale[i].scale!;
-            beat = this._timeScale[i].time;
+      const scales = this.timescale;
+      for (let i = scales.length - 1; i >= 0; i--) {
+         if (beat > scales[i].time) {
+            calculatedBeat += (beat - scales[i].time) * scales[i].scale!;
+            beat = scales[i].time;
          }
       }
       return ((beat + calculatedBeat) / this.bpm) * 60;
@@ -267,13 +320,14 @@ export class TimeProcessor {
          return (seconds * this.bpm) / 60;
       }
       let calculatedSecond = 0;
-      for (let i = this._timeScale.length - 1; i >= 0; i--) {
+      const scales = this.timescale;
+      for (let i = scales.length - 1; i >= 0; i--) {
          const currentSeconds = this.toRealTime(
-            this._timeScale[i].time,
+            scales[i].time,
             timescale,
          );
          if (seconds > currentSeconds) {
-            calculatedSecond += (seconds - currentSeconds) / this._timeScale[i].scale!;
+            calculatedSecond += (seconds - currentSeconds) / scales[i].scale!;
             seconds = currentSeconds;
          }
       }
@@ -289,12 +343,13 @@ export class TimeProcessor {
     * This only works with custom data BPM change.
     */
    toJsonTime(beat: number): number {
-      for (let i = this._bpmChange.length - 1; i >= 0; i--) {
-         if (beat > this._bpmChange[i].newTime) {
+      const changes = this.change;
+      for (let i = changes.length - 1; i >= 0; i--) {
+         if (beat > changes[i].newTime) {
             return (
-               ((beat - this._bpmChange[i].newTime) / this._bpmChange[i].BPM) *
+               ((beat - changes[i].newTime) / changes[i].BPM) *
                   this.bpm +
-               this._bpmChange[i].time
+               changes[i].time
             );
          }
       }
@@ -310,12 +365,13 @@ export class TimeProcessor {
     * @deprecated only use if you are using info custom data song offset, typically exist in older v2 beatmaps
     */
    adjustTime(beat: number): number {
-      for (let i = this._bpmChange.length - 1; i >= 0; i--) {
-         if (beat > this._bpmChange[i].time) {
+      const changes = this.change;
+      for (let i = changes.length - 1; i >= 0; i--) {
+         if (beat > changes[i].time) {
             return (
-               ((beat - this._bpmChange[i].time) / this.bpm) *
-                  this._bpmChange[i].BPM +
-               this._bpmChange[i].newTime
+               ((beat - changes[i].time) / this.bpm) *
+                  changes[i].BPM +
+               changes[i].newTime
             );
          }
       }

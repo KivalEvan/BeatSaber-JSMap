@@ -10,6 +10,12 @@ import { deepCopy } from '../../utils/misc/json.ts';
 import { BaseItem } from './abstract/baseItem.ts';
 import { createAudioData } from '../../beatmap/schema/wrapper/audioData.ts';
 
+function assertPositiveFrequency(frequency: number): void {
+   if (!Number.isFinite(frequency) || frequency <= 0) {
+      throw new RangeError('Audio frequency must be finite and positive');
+   }
+}
+
 /**
  * Core beatmap audio data.
  *
@@ -80,45 +86,78 @@ export class AudioData extends BaseItem implements IWrapAudioData {
       return this;
    }
 
+   /**
+    * Builds audio regions from BPM events in beat order. The first BPM also applies
+    * from beat zero to the first event's beat when calculating its start sample.
+    * Omit `sampleCount` or pass zero to reuse the stored sample count.
+    */
    fromBpmEvents(data: IWrapBPMEvent[], frequency = 44100, sampleCount?: number): this {
       if (!data.length) return this;
-      this.frequency = frequency;
-      if (sampleCount) this.sampleCount = sampleCount;
-      this.bpmData = [];
-
-      for (let i = 0; i < data.length - 1; i++) {
-         const currentBpmEvent = data[i];
-         const nextBpmEvent = data[i + 1];
-
-         this.bpmData.push({
-            startSampleIndex: Math.floor(currentBpmEvent.time * this.frequency),
-            endSampleIndex: Math.floor(nextBpmEvent.time * this.frequency),
-            startBeat: currentBpmEvent.time,
-            endBeat: nextBpmEvent.time,
-         });
+      assertPositiveFrequency(frequency);
+      if (sampleCount === undefined || sampleCount === 0) sampleCount = this.sampleCount;
+      if (!Number.isSafeInteger(sampleCount) || sampleCount < 0) {
+         throw new RangeError('Audio sample count must be a nonnegative integer');
+      }
+      if (!Number.isFinite(data[0].time) || data[0].time < 0) {
+         throw new RangeError('The first BPM event beat must be finite and nonnegative');
       }
 
-      const lastBpmEvent = data[data.length - 1];
-      const lastStartSampleIndex = Math.floor(lastBpmEvent.time * this.frequency);
-      const secondsDiff = (this.sampleCount - lastStartSampleIndex) / this.frequency;
-      const jsonBeatsDiff = secondsDiff * (lastBpmEvent.bpm / 60);
+      const bpmData: IWrapAudioDataBPM[] = [];
+      let elapsedSeconds = 0;
+      let startSampleIndex = 0;
+      for (let i = 0; i < data.length; i++) {
+         const { time: startBeat, bpm } = data[i];
+         if (!Number.isFinite(bpm) || bpm <= 0) {
+            throw new RangeError('BPM events must have a finite, positive BPM');
+         }
+         if (i === 0 && startBeat > 0) {
+            elapsedSeconds = (startBeat * 60) / bpm;
+            startSampleIndex = Math.floor(elapsedSeconds * frequency);
+         }
 
-      this.bpmData.push({
-         startSampleIndex: lastStartSampleIndex,
-         endSampleIndex: this.sampleCount,
-         startBeat: lastBpmEvent.time,
-         endBeat: lastBpmEvent.time + jsonBeatsDiff,
-      });
+         const nextEvent = data[i + 1];
+         let endSampleIndex = sampleCount;
+         let endBeat: number;
+         if (nextEvent) {
+            endBeat = nextEvent.time;
+            elapsedSeconds += ((endBeat - startBeat) * 60) / bpm;
+            endSampleIndex = Math.floor(elapsedSeconds * frequency);
+         } else {
+            endBeat = startBeat + ((endSampleIndex - startSampleIndex) / frequency) * (bpm / 60);
+         }
+         if (!Number.isFinite(endBeat) || endBeat <= startBeat) {
+            throw new RangeError('Audio BPM regions must have increasing, finite beat boundaries');
+         }
+         if (!(endSampleIndex > startSampleIndex && endSampleIndex <= sampleCount)) {
+            throw new RangeError(
+               'Audio BPM regions must occupy samples within the audio sample count',
+            );
+         }
+         bpmData.push({ startSampleIndex, endSampleIndex, startBeat, endBeat });
+         startSampleIndex = endSampleIndex;
+      }
+
+      this.frequency = frequency;
+      this.sampleCount = sampleCount;
+      this.bpmData = bpmData;
       return this;
    }
 
    getBpmEvents(): IWrapBPMEvent[] {
-      return this.bpmData.map((bd) => {
-         const sample = bd.endSampleIndex - bd.startSampleIndex;
-         const bpm = ((bd.endBeat - bd.startBeat) / (sample / this.frequency)) * 60;
+      const { bpmData } = this;
+      if (!bpmData.length) return [];
+      assertPositiveFrequency(this.frequency);
+      return bpmData.map((bd) => {
+         const seconds = (bd.endSampleIndex - bd.startSampleIndex) / this.frequency;
+         const beats = bd.endBeat - bd.startBeat;
+         if (!Number.isFinite(seconds) || seconds <= 0 || !Number.isFinite(beats) || beats <= 0) {
+            throw new RangeError(
+               'Audio BPM regions must have finite, positive sample and beat spans',
+            );
+         }
          return {
             time: bd.startBeat,
-            bpm,
+            bpm: (beats / seconds) * 60,
             customData: {},
          };
       });
