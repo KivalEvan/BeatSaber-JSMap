@@ -64,14 +64,22 @@ export function bezierQuad<T extends Vector2 | Vector3>(
 ): [T, T] {
    const n = 1 - t;
    const pos = vectorAdd(
-      vectorMul(p0, n * n),
-      vectorAdd(vectorMul(p1, 2 * n * t), vectorMul(p2, t * t)),
+      scalePoint(p0, n * n),
+      vectorAdd(scalePoint(p1, 2 * n * t), scalePoint(p2, t * t)),
    );
    const tangent = vectorAdd(
-      vectorMul(vectorSub(p1, p0), 2 * n),
-      vectorMul(vectorSub(p2, p1), 2 * t),
+      scalePoint(vectorSub(p1, p0), 2 * n),
+      scalePoint(vectorSub(p2, p1), 2 * t),
    );
    return [pos, tangent];
+}
+
+function scalePoint<T extends Vector2 | Vector3>(point: T, weight: number): T {
+   const result = new Array<number>(point.length);
+   for (let i = 0; i < point.length; i++) {
+      result[i] = point[i] * weight;
+   }
+   return result as T;
 }
 
 const enum ControlMode {

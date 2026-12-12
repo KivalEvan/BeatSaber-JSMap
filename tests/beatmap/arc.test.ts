@@ -5,9 +5,12 @@ import {
    deserializeV2Arc,
    deserializeV3Arc,
    deserializeV4Arc,
+   midAnchorCondition,
+   NoteDirection,
    serializeV2Arc,
    serializeV3Arc,
    serializeV4Arc,
+   SliderMidAnchorMode,
 } from '../deps.ts';
 
 const schemaList = [
@@ -18,6 +21,35 @@ const schemaList = [
 const BaseClass = Arc;
 const defaultValue = Arc.defaultValue;
 const nameTag = 'Arc';
+
+Deno.test('Arc mid-anchor condition checks both columns and cut directions', () => {
+   const head = {
+      midAnchor: SliderMidAnchorMode.CLOCKWISE,
+      posX: 1,
+      direction: NoteDirection.UP,
+      tailDirection: NoteDirection.DOWN,
+   };
+
+   assertEquals(midAnchorCondition(head), true);
+   assertEquals(midAnchorCondition({ ...head, tailDirection: NoteDirection.UP }), false);
+
+   const arc = { ...head, tailPosX: 1 };
+   assertEquals(midAnchorCondition(arc), true);
+   assertEquals(midAnchorCondition({ ...arc, tailDirection: NoteDirection.UP }), true);
+   assertEquals(midAnchorCondition({ ...arc, tailDirection: NoteDirection.ANY }), true);
+   assertEquals(
+      midAnchorCondition({ ...arc, midAnchor: SliderMidAnchorMode.COUNTER_CLOCKWISE }),
+      true,
+   );
+   assertEquals(midAnchorCondition({ ...arc, tailPosX: 2 }), false);
+   assertEquals(
+      midAnchorCondition({ ...arc, tailPosX: 2, tailDirection: NoteDirection.UP }),
+      false,
+   );
+   assertEquals(midAnchorCondition({ ...arc, tailDirection: NoteDirection.LEFT }), false);
+   assertEquals(midAnchorCondition({ ...arc, direction: NoteDirection.ANY }), false);
+   assertEquals(midAnchorCondition({ ...arc, midAnchor: SliderMidAnchorMode.STRAIGHT }), false);
+});
 
 Deno.test(`${nameTag} constructor & create instantiation`, () => {
    let obj = new BaseClass();

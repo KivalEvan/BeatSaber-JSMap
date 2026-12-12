@@ -1,11 +1,13 @@
 import { assertObjectMatch } from '../assert.ts';
 import {
+   assert,
    assertEquals,
    Chain,
    deserializeV3Chain,
    deserializeV4Chain,
    serializeV3Chain,
    serializeV4Chain,
+   wrapper,
 } from '../deps.ts';
 
 const schemaList = [
@@ -15,6 +17,36 @@ const schemaList = [
 const BaseClass = Chain;
 const defaultValue = Chain.defaultValue;
 const nameTag = 'Chain';
+
+Deno.test('chain links use separate head and tail position callbacks', () => {
+   const chain = wrapper.createChain({ time: 2, tailTime: 4, sliceCount: 3, squish: 1 });
+   const links = wrapper.createChainLinks(chain, {
+      getPosition: () => [1, 2],
+      getTailPosition: () => [5, 2],
+      getAngle: () => 90,
+   });
+
+   assertEquals(links.map(({ time, posX, posY, angle }) => [time, posX, posY, angle]), [
+      [3, 3, 2, 0],
+      [4, 5, 2, 0],
+   ]);
+   assert(links.every((link) => link.chain === chain));
+});
+
+Deno.test('chain links stay at coincident endpoints', () => {
+   const chain = wrapper.createChain({
+      posX: 2,
+      posY: 1,
+      tailPosX: 2,
+      tailPosY: 1,
+      sliceCount: 3,
+      squish: 1,
+   });
+   assertEquals(wrapper.createChainLinks(chain, {}).map(({ posX, posY }) => [posX, posY]), [
+      [2, 1],
+      [2, 1],
+   ]);
+});
 
 Deno.test(`${nameTag} constructor & create instantiation`, () => {
    let obj = new BaseClass();

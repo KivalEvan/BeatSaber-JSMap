@@ -2,7 +2,7 @@ import type { IWrapChain, IWrapChainLink } from './types/chain.ts';
 import type { DeepPartial } from '../../../types/utils.ts';
 import type { Vector2 } from '../../../types/vector.ts';
 import type { IDeserializationOptions } from '../shared/types/schema.ts';
-import { vectorAdd, vectorMagnitude, vectorMul, vectorSub } from '../../../utils/math/vector.ts';
+import { vectorAdd, vectorMagnitude, vectorSub } from '../../../utils/math/vector.ts';
 import { copyCustomData } from './copyCustomData.ts';
 import { lerp, mod } from '../../../utils/math/helpers.ts';
 import { degToRad, radToDeg } from '../../../utils/math/trigonometry.ts';
@@ -37,14 +37,14 @@ export function createChainLinks(
    deserializationOptions?: IDeserializationOptions,
 ): IWrapChainLink[] {
    const position = options.getPosition?.(chain) ?? resolveGridPosition(chain);
-   const tailPosition = options.getPosition?.(chain) ?? resolveGridTailPosition(chain);
+   const tailPosition = options.getTailPosition?.(chain) ?? resolveGridTailPosition(chain);
    const angle = options.getAngle?.(chain) ?? resolveNoteAngle(chain.direction);
 
    const p2: Vector2 = vectorSub(tailPosition, position);
 
-   const mag = vectorMagnitude(p2);
+   const controlDistance = vectorMagnitude(p2) * 0.5;
    const f = degToRad(angle - 90);
-   const p1: Vector2 = vectorMul([Math.cos(f), Math.sin(f)], mag * 0.5);
+   const p1: Vector2 = [Math.cos(f) * controlDistance, Math.sin(f) * controlDistance];
 
    const result: IWrapChainLink[] = [];
    for (let index = 1; index < chain.sliceCount; index++) {

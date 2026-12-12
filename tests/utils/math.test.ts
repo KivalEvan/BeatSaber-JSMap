@@ -1,6 +1,16 @@
 import * as math from '../../src/utils/math/mod.ts';
+import type { Vector3 } from '../../src/types/vector.ts';
 import { EPSILON } from '../constants.ts';
 import { assert, assertAlmostEquals, assertEquals } from '../deps.ts';
+
+Deno.test('quadratic Bézier position and tangent at the endpoints', () => {
+   const start: Vector3 = [1, 2, 3];
+   const control: Vector3 = [4, 6, 8];
+   const end: Vector3 = [2, 3, 5];
+   assertEquals(math.bezierQuad(start, control, end, 0), [start, [6, 8, 10]]);
+   assertEquals(math.bezierQuad(start, control, end, 0.5), [[2.75, 4.25, 6], [1, 1, 2]]);
+   assertEquals(math.bezierQuad(start, control, end, 1), [end, [-4, -6, -6]]);
+});
 
 Deno.test('Rounding helper', () => {
    assertAlmostEquals(math.round(1234.05), 1234, 0);
