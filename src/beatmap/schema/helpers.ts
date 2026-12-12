@@ -266,6 +266,7 @@ function createVersionCheck(
    return checkValue;
 }
 
+// The inferred declaration would reference private Valibot types in the npm build.
 /** Helper function to create an "entity" (object-like) schema, which recursively performs version checks on all nested entries. */
 // @__NO_SIDE_EFFECTS__
 export function entity<
@@ -275,7 +276,12 @@ export function entity<
       data: v.InferOutput<v.ObjectSchema<TEntries, undefined>>,
    ) => Version,
    entries: TEntries,
-) {
+): v.SchemaWithPipe<
+   readonly [
+      v.ObjectSchema<TEntries, undefined>,
+      v.RawCheckAction<v.InferOutput<v.ObjectSchema<TEntries, undefined>>>,
+   ]
+> {
    const reusableEntries = new Set<string>();
    for (const key in entries) {
       if (canReuseParsedValue(entries[key])) reusableEntries.add(key);
