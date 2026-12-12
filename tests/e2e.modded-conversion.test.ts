@@ -49,6 +49,29 @@ Deno.test('E2E synthetic v4 arcs retain unequal endpoint rotations through v2.6'
    assertEquals(JSON.stringify(source), original);
 });
 
+for (const target of [1, 2, 3] as const) {
+   Deno.test(`Mapping Extensions cannot bypass the v${target} NJS event check`, () => {
+      const source: v4.IDifficulty = {
+         version: '4.1.0',
+         colorNotes: [{ b: 2, i: 0 }],
+         colorNotesData: [{ x: 4, y: 1, c: 0, d: 1 }],
+         njsEvents: [{ b: 1, i: 0 }],
+         njsEventData: [{ d: 2 }],
+      };
+      assertThrows(
+         () => saveDifficulty(loadDifficulty(source), target),
+         Error,
+         `not compatible with v${target}`,
+      );
+      const saved = saveDifficulty(loadDifficulty(source), target, {
+         validate: { compatibility: { enabled: true, throwOn: { incompatibleObject: false } } },
+      });
+      const { difficulty } = loadDifficulty(saved);
+      assertEquals(difficulty.colorNotes[0].posX, 4);
+      assertEquals(difficulty.njsEvents, []);
+   });
+}
+
 Deno.test('v2 wall detection distinguishes full/crouch walls from Mapping Extensions', () => {
    const options = { enabled: true, throwOn: { mappingExtensions: true } };
    const cases = [[0, 0, 5], [1, 2, 3], [404201, 2000, 3000], [204001, 1000, 2000]];

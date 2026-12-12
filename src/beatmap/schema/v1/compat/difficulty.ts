@@ -45,7 +45,7 @@ export function compatDifficulty<T extends IWrapBeatmap>(
       !!bm.lightshow.fxEventBoxGroups.length ||
       !!bm.lightshow.basicEventTypesWithKeywords.list.length;
 
-   if (hasIncompat && !hasME) {
+   if (hasIncompat) {
       if (options.throwOn.incompatibleObject) {
          throw new Error('Beatmap is not compatible with v1');
       } else {

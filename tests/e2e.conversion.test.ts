@@ -199,6 +199,10 @@ function v4LightshowThroughV3(source: v4.ILightshow): v4.ILightshow {
    return expected;
 }
 
+const permitNjsLoss = {
+   validate: { compatibility: { enabled: true, throwOn: { incompatibleObject: false } } },
+} as const;
+
 function v4DifficultyThroughV3(source: v4.IDifficulty): v4.IDifficulty {
    // v3 has no NJS-event array or table. Exclude only this format-level loss;
    // every other original field, reference and custom-data value stays checked.
@@ -258,7 +262,15 @@ for (
       );
       const original = JSON.stringify([source, lightshow]);
       assertEquals(source.njsEvents?.length, njsCount);
-      const intermediate = throughJson(saveDifficulty(loadV4(source, lightshow), 3));
+      if (njsCount) {
+         assertThrows(
+            () => saveDifficulty(loadV4(source, lightshow), 3),
+            Error,
+            'not compatible with v3',
+         );
+      }
+      const options = njsCount ? permitNjsLoss : undefined;
+      const intermediate = throughJson(saveDifficulty(loadV4(source, lightshow), 3, options));
       const reloaded = loadDifficulty(intermediate, 3, { forceConvert: false });
       const returned = saveV4(loadDifficulty(intermediate, 4));
 
@@ -266,7 +278,7 @@ for (
          const converted = loadDifficulty(source, 3);
          converted.lightshow = loadLightshow(lightshow, 3).lightshow;
          assertFixtureJson(
-            throughJson(saveDifficulty(converted, 3)),
+            throughJson(saveDifficulty(converted, 3, options)),
             intermediate,
             'Load-time v3 conversion',
          );
@@ -406,7 +418,7 @@ Deno.test('E2E conversion: modified Angel Voices fixture preserves shared table 
       addCustomData(group, `group.${type}`);
    }
    const original = JSON.stringify([source, lightshow]);
-   const intermediate = throughJson(saveDifficulty(loadV4(source, lightshow), 3));
+   const intermediate = throughJson(saveDifficulty(loadV4(source, lightshow), 3, permitNjsLoss));
    const returned = saveV4(loadDifficulty(intermediate, 3));
    assertV4DifficultyFidelity(returned.difficulty, v4DifficultyThroughV3(source));
    assertV4LightshowFidelity(returned.lightshow, v4LightshowThroughV3(lightshow));
