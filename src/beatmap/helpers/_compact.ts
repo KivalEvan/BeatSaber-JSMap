@@ -1,3 +1,4 @@
+import { setJsonProperty } from '../../utils/misc/_jsonProperty.ts';
 import { isEmpty } from '../../utils/misc/json.ts';
 import type { IOptimizeOptions } from '../mapping/types/optimize.ts';
 
@@ -69,7 +70,7 @@ export function compactData<T extends object>(
          options.purgeZeros &&
          (typeof value === 'number' || typeof value === 'boolean') && !value
       ) continue;
-      result[key] = value;
+      setJsonProperty(result, key, value);
    }
    return result as T;
 }

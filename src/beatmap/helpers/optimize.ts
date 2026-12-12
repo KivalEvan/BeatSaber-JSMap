@@ -4,6 +4,14 @@ import { hasOwn } from '../../utils/misc/hasOwn.ts';
 import { round } from '../../utils/math/helpers.ts';
 import type { IOptimizeOptions } from '../mapping/types/optimize.ts';
 
+import {
+   customDataIdentifiers,
+   identifierField,
+   type IdentifierFields,
+   nullableCoordinates,
+   preservesString,
+} from './_customDataIdentifiers.ts';
+
 function tag(name: string): string[] {
    return ['helpers', name];
 }
@@ -81,6 +89,25 @@ export function deepClean(
    name: string,
    options: IOptimizeOptions,
 ) {
+   cleanJson(obj, name, options, undefined);
+}
+
+/** Schema optimizers know the field, so the diagnostic path need not be inspected. */
+export function cleanCustomData(
+   data: object | undefined,
+   name: string,
+   options: IOptimizeOptions,
+) {
+   if (data != null) cleanJson(data, name, options, customDataIdentifiers);
+}
+
+function cleanJson(
+   // deno-lint-ignore no-explicit-any
+   obj: { [key: string | number]: any } | any[],
+   name: string,
+   options: IOptimizeOptions,
+   identifiers: IdentifierFields | undefined,
+) {
    const logger = getLogger();
 
    for (const k in obj) {
@@ -91,7 +118,7 @@ export function deepClean(
       }
 
       if (typeof d === 'string' && options.stringTrim) {
-         obj[k] = d.trim();
+         if (!preservesString(identifierField(identifiers, obj, k))) obj[k] = d.trim();
          continue;
       }
 
@@ -101,6 +128,7 @@ export function deepClean(
 
       // throw or default null to 0
       if (d === null) {
+         if (identifiers === nullableCoordinates) continue;
          if (options.throwNullish) {
             throw new Error(`null value found in object key ${name}.${k}.}`);
          } else {
@@ -123,9 +151,16 @@ export function deepClean(
 
       // recursion stuff
       if (typeof d === 'object') {
+         const field = identifierField(identifiers, obj, k);
+         const isArray = Array.isArray(d);
          // includes also detects sparse holes. Allocate only when filtering is needed.
-         if (Array.isArray(d) && d.includes(undefined)) {
-            if (options.throwNullish) {
+         if (isArray && d.includes(undefined)) {
+            if (field === nullableCoordinates) {
+               // JSON uses null for a skipped axis, so later axes retain their positions.
+               for (let i = 0; i < d.length; i++) {
+                  if (d[i] === undefined) d[i] = null;
+               }
+            } else if (options.throwNullish) {
                throw new Error(
                   `undefined found in array key ${name}.${k}.}`,
                );
@@ -139,15 +174,16 @@ export function deepClean(
             }
          }
          // Preserve cleanup of the original array after replacing the parent's reference.
-         deepClean(
+         cleanJson(
             // deno-lint-ignore ban-types
             d as {},
             Array.isArray(obj) ? `${name}[${k}]` : `${name}.${k}`,
             options,
+            field === true || (!isArray && field === nullableCoordinates) ? undefined : field,
          );
 
          // remove unnecessary empty array/object property if exist and not part of schema
-         if (Array.isArray(d) ? !d.length : isEmptyJsonObject(d)) {
+         if (isArray ? !d.length : isEmptyJsonObject(d)) {
             delete obj[k];
          }
       }

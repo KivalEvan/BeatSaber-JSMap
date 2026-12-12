@@ -1,7 +1,7 @@
 import { compactData, sharedData } from '../../../helpers/_compact.ts';
 import { round } from '../../../../utils/math/helpers.ts';
 import type { IOptimizeOptions } from '../../../mapping/types/optimize.ts';
-import { deepClean, purgeZeros } from '../../../helpers/optimize.ts';
+import { cleanCustomData, purgeZeros } from '../../../helpers/optimize.ts';
 import type { ILightshow } from '../types/lightshow.ts';
 import { isEmpty } from '../../../../utils/misc/json.ts';
 
@@ -19,7 +19,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
          o1.b = round(o1.b, options.floatTrim);
          o1.f = round(o1.f, options.floatTrim);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `lightshow.basicBeatmapEvents[${i1}].customData`,
          options,
@@ -38,7 +38,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
       if (options.floatTrim) {
          o1.b = round(o1.b, options.floatTrim);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `lightshow.colorBoostBeatmapEvents[${i1}].customData`,
          options,
@@ -72,7 +72,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
                o3.s = round(o3.s, options.floatTrim);
                o3.sb = round(o3.sb, options.floatTrim);
             }
-            deepClean(
+            cleanCustomData(
                o3.customData!,
                `lightshow.lightColorEventBoxGroups[${i1}].e[${i2}].e[${i3}].customData`,
                options,
@@ -86,7 +86,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
             }
             if (options.purgeZeros) purgeZeros(o3);
          }
-         deepClean(
+         cleanCustomData(
             o2.f.customData!,
             `lightshow.lightRotationEventBoxGroups[${i2}].e[${i2}].customData`,
             options,
@@ -99,7 +99,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
             }
             if (options.purgeZeros) purgeZeros(o2.f);
          }
-         deepClean(
+         cleanCustomData(
             o2.customData!,
             `lightshow.lightColorEventBoxGroups[${i1}].e[${i2}].customData`,
             options,
@@ -113,7 +113,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
          }
          if (options.purgeZeros) purgeZeros(o2);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `lightshow.lightColorEventBoxGroups[${i1}].customData`,
          options,
@@ -145,7 +145,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
                o3.b = round(o3.b, options.floatTrim);
                o3.r = round(o3.r, options.floatTrim);
             }
-            deepClean(
+            cleanCustomData(
                o3.customData!,
                `lightshow.lightRotationEventBoxGroups[${i3}].e[${i2}].l[${i3}].customData`,
                options,
@@ -159,7 +159,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
             }
             if (options.purgeZeros) purgeZeros(o3);
          }
-         deepClean(
+         cleanCustomData(
             o2.f.customData!,
             `lightshow.lightRotationEventBoxGroups[${i2}].e[${i2}].customData`,
             options,
@@ -172,7 +172,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
             }
             if (options.purgeZeros) purgeZeros(o2.f);
          }
-         deepClean(
+         cleanCustomData(
             o2.customData!,
             `lightshow.lightRotationEventBoxGroups[${i2}].e[${i2}].customData`,
             options,
@@ -186,7 +186,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
          }
          if (options.purgeZeros) purgeZeros(o2);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `lightshow.lightRotationEventBoxGroups[${i1}].customData`,
          options,
@@ -218,7 +218,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
                o3.b = round(o3.b, options.floatTrim);
                o3.t = round(o3.t, options.floatTrim);
             }
-            deepClean(
+            cleanCustomData(
                o3.customData!,
                `lightshow.lightTranslationEventBoxGroups[${i1}].e[${i2}].l[${i3}].customData`,
                options,
@@ -232,7 +232,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
             }
             if (options.purgeZeros) purgeZeros(o3);
          }
-         deepClean(
+         cleanCustomData(
             o2.f.customData!,
             `lightshow.lightRotationEventBoxGroups[${i2}].e[${i2}].customData`,
             options,
@@ -245,7 +245,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
             }
             if (options.purgeZeros) purgeZeros(o2.f);
          }
-         deepClean(
+         cleanCustomData(
             o2.customData!,
             `lightshow.lightTranslationEventBoxGroups[${i1}].e[${i2}].customData`,
             options,
@@ -259,7 +259,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
          }
          if (options.purgeZeros) purgeZeros(o2);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `lightshow.lightTranslationEventBoxGroups[${i1}].customData`,
          options,
@@ -285,7 +285,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
             o2.w = round(o2.w, options.floatTrim);
             o2.f.l = round(o2.f.l, options.floatTrim);
          }
-         deepClean(
+         cleanCustomData(
             o2.f.customData!,
             `lightshow.lightRotationEventBoxGroups[${i2}].e[${i2}].customData`,
             options,
@@ -298,7 +298,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
             }
             if (options.purgeZeros) purgeZeros(o2.f);
          }
-         deepClean(
+         cleanCustomData(
             o2.customData!,
             `lightshow.vfxEventBoxGroups[${i1}].e[${i2}].customData`,
             options,
@@ -312,7 +312,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
          }
          if (options.purgeZeros) purgeZeros(o2);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `lightshow.vfxEventBoxGroups[${i1}].customData`,
          options,
@@ -332,7 +332,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
          o1.b = round(o1.b, options.floatTrim);
          o1.v = round(o1.v, options.floatTrim);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `lightshow._fxEventsCollection._fl[${i1}].customData`,
          options,
@@ -351,7 +351,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
       if (options.floatTrim) {
          o1.b = round(o1.b, options.floatTrim);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `lightshow._fxEventsCollection._il[${i1}].customData`,
          options,
@@ -365,7 +365,7 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
       }
       if (options.purgeZeros) purgeZeros(o1);
    }
-   deepClean(d.customData!, `lightshow.customData`, options);
+   cleanCustomData(d.customData!, `lightshow.customData`, options);
    if (isEmpty(d.customData!)) {
       delete d.customData;
    }

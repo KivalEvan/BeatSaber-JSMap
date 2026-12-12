@@ -2,8 +2,9 @@ import { compactData, sharedData } from '../../../helpers/_compact.ts';
 import { round } from '../../../../utils/math/helpers.ts';
 import type { IDifficulty } from '../types/difficulty.ts';
 import type { IOptimizeOptions } from '../../../mapping/types/optimize.ts';
-import { deepClean, purgeZeros, remapDedupe } from '../../../helpers/optimize.ts';
+import { cleanCustomData, purgeZeros, remapDedupe } from '../../../helpers/optimize.ts';
 import { isEmpty } from '../../../../utils/misc/json.ts';
+import { referenceRows, resolveIndexed } from '../../shared/lookup.ts';
 
 /**
  * Optimize v3 `Difficulty` schema data.
@@ -14,20 +15,34 @@ export function optimizeDifficulty(
 ) {
    const compact = options.fastMode ?? true;
    if (options.deduplicate) {
-      const [newFloatFxEvents, remapFloatFxEventsIdx] = remapDedupe(
-         data._fxEventsCollection!._fl!,
-      );
-
-      const vfxebg = data.vfxEventBoxGroups || [];
-      for (let i = 0; i < vfxebg.length; i++) {
-         const d = vfxebg[i].e || [];
-         for (let j = 0; j < d.length; j++) {
-            const e = d[j];
-            e.l = e.l?.map((i) => remapFloatFxEventsIdx[i] || 0) ?? [];
+      const floats = data._fxEventsCollection?._fl;
+      const tableName = '_fxEventsCollection._fl';
+      if (floats !== undefined && !Array.isArray(floats)) {
+         resolveIndexed(floats, 0, tableName);
+      }
+      const [rows, indices] = remapDedupe(floats ?? []);
+      // Shared FX lists must be remapped once, after every reference is valid.
+      const lists = new Set<number[]>();
+      const groups = referenceRows(data.vfxEventBoxGroups, 'vfxEventBoxGroups');
+      for (const group of groups) {
+         for (const box of referenceRows(group.e, 'vfxEventBoxGroups[].e')) {
+            const list = box.l;
+            if (list == null || lists.has(list)) continue;
+            const source = referenceRows(list, 'vfxEventBoxGroups[].e[].l');
+            for (let i = 0; i < source.length; i++) {
+               if (i in source) resolveIndexed(floats, source[i], tableName);
+            }
+            lists.add(list);
          }
       }
-
-      data._fxEventsCollection!._fl = newFloatFxEvents;
+      if (floats && rows.length < floats.length) {
+         for (const list of lists) {
+            for (let i = 0; i < list.length; i++) {
+               if (i in list) list[i] = indices[list[i]];
+            }
+         }
+      }
+      if (floats) data._fxEventsCollection!._fl = rows;
    }
 
    const shared = compact ? sharedData(data) : null;
@@ -36,7 +51,7 @@ export function optimizeDifficulty(
    const d = data as Record<string, any>;
    for (let i1 = 0; i1 < d.bpmEvents!.length; i1++) {
       const o1 = d.bpmEvents[i1];
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `difficulty.bpmEvents[${i1}].customData`,
          options,
@@ -56,7 +71,7 @@ export function optimizeDifficulty(
          o1.b = round(o1.b, options.floatTrim);
          o1.r = round(o1.r, options.floatTrim);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `difficulty.rotationEvents[${i1}].customData`,
          options,
@@ -75,7 +90,7 @@ export function optimizeDifficulty(
       if (options.floatTrim) {
          o1.b = round(o1.b, options.floatTrim);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `difficulty.colorNotes[${i1}].customData`,
          options,
@@ -94,7 +109,7 @@ export function optimizeDifficulty(
       if (options.floatTrim) {
          o1.b = round(o1.b, options.floatTrim);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `difficulty.bombNotes[${i1}].customData`,
          options,
@@ -114,7 +129,7 @@ export function optimizeDifficulty(
          o1.b = round(o1.b, options.floatTrim);
          o1.d = round(o1.d, options.floatTrim);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `difficulty.obstacles[${i1}].customData`,
          options,
@@ -136,7 +151,7 @@ export function optimizeDifficulty(
          o1.mu = round(o1.mu, options.floatTrim);
          o1.tmu = round(o1.tmu, options.floatTrim);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `difficulty.sliders[${i1}].customData`,
          options,
@@ -157,7 +172,7 @@ export function optimizeDifficulty(
          o1.tb = round(o1.tb, options.floatTrim);
          o1.s = round(o1.s, options.floatTrim);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `difficulty.burstSliders[${i1}].customData`,
          options,
@@ -176,7 +191,7 @@ export function optimizeDifficulty(
       if (options.floatTrim) {
          o1.b = round(o1.b, options.floatTrim);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `difficulty.waypoints[${i1}].customData`,
          options,
@@ -196,7 +211,7 @@ export function optimizeDifficulty(
          o1.b = round(o1.b, options.floatTrim);
          o1.f = round(o1.f, options.floatTrim);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `difficulty.basicBeatmapEvents[${i1}].customData`,
          options,
@@ -215,7 +230,7 @@ export function optimizeDifficulty(
       if (options.floatTrim) {
          o1.b = round(o1.b, options.floatTrim);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `difficulty.colorBoostBeatmapEvents[${i1}].customData`,
          options,
@@ -249,7 +264,7 @@ export function optimizeDifficulty(
                o3.s = round(o3.s, options.floatTrim);
                o3.sb = round(o3.sb, options.floatTrim);
             }
-            deepClean(
+            cleanCustomData(
                o3.customData!,
                `difficulty.lightColorEventBoxGroups[${i1}].e[${i2}].e[${i3}].customData`,
                options,
@@ -263,7 +278,7 @@ export function optimizeDifficulty(
             }
             if (options.purgeZeros) purgeZeros(o3);
          }
-         deepClean(
+         cleanCustomData(
             o2.f.customData!,
             `difficulty.lightRotationEventBoxGroups[${i2}].e[${i2}].customData`,
             options,
@@ -276,7 +291,7 @@ export function optimizeDifficulty(
             }
             if (options.purgeZeros) purgeZeros(o2.f);
          }
-         deepClean(
+         cleanCustomData(
             o2.customData!,
             `difficulty.lightColorEventBoxGroups[${i1}].e[${i2}].customData`,
             options,
@@ -290,7 +305,7 @@ export function optimizeDifficulty(
          }
          if (options.purgeZeros) purgeZeros(o2);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `difficulty.lightColorEventBoxGroups[${i1}].customData`,
          options,
@@ -322,7 +337,7 @@ export function optimizeDifficulty(
                o3.b = round(o3.b, options.floatTrim);
                o3.r = round(o3.r, options.floatTrim);
             }
-            deepClean(
+            cleanCustomData(
                o3.customData!,
                `difficulty.lightRotationEventBoxGroups[${i3}].e[${i2}].l[${i3}].customData`,
                options,
@@ -336,7 +351,7 @@ export function optimizeDifficulty(
             }
             if (options.purgeZeros) purgeZeros(o3);
          }
-         deepClean(
+         cleanCustomData(
             o2.f.customData!,
             `difficulty.lightRotationEventBoxGroups[${i2}].e[${i2}].customData`,
             options,
@@ -349,7 +364,7 @@ export function optimizeDifficulty(
             }
             if (options.purgeZeros) purgeZeros(o2.f);
          }
-         deepClean(
+         cleanCustomData(
             o2.customData!,
             `difficulty.lightRotationEventBoxGroups[${i2}].e[${i2}].customData`,
             options,
@@ -363,7 +378,7 @@ export function optimizeDifficulty(
          }
          if (options.purgeZeros) purgeZeros(o2);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `difficulty.lightRotationEventBoxGroups[${i1}].customData`,
          options,
@@ -395,7 +410,7 @@ export function optimizeDifficulty(
                o3.b = round(o3.b, options.floatTrim);
                o3.t = round(o3.t, options.floatTrim);
             }
-            deepClean(
+            cleanCustomData(
                o3.customData!,
                `difficulty.lightTranslationEventBoxGroups[${i1}].e[${i2}].l[${i3}].customData`,
                options,
@@ -409,7 +424,7 @@ export function optimizeDifficulty(
             }
             if (options.purgeZeros) purgeZeros(o3);
          }
-         deepClean(
+         cleanCustomData(
             o2.f.customData!,
             `difficulty.lightRotationEventBoxGroups[${i2}].e[${i2}].customData`,
             options,
@@ -422,7 +437,7 @@ export function optimizeDifficulty(
             }
             if (options.purgeZeros) purgeZeros(o2.f);
          }
-         deepClean(
+         cleanCustomData(
             o2.customData!,
             `difficulty.lightTranslationEventBoxGroups[${i1}].e[${i2}].customData`,
             options,
@@ -436,7 +451,7 @@ export function optimizeDifficulty(
          }
          if (options.purgeZeros) purgeZeros(o2);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `difficulty.lightTranslationEventBoxGroups[${i1}].customData`,
          options,
@@ -450,19 +465,19 @@ export function optimizeDifficulty(
       }
       if (options.purgeZeros) purgeZeros(o1);
    }
-   for (let i1 = 0; i1 < d.vfxEventBoxGroups!.length; i1++) {
+   for (let i1 = 0; i1 < (d.vfxEventBoxGroups?.length ?? 0); i1++) {
       const o1 = d.vfxEventBoxGroups[i1];
       if (options.floatTrim) {
          o1.b = round(o1.b, options.floatTrim);
       }
-      for (let i2 = 0; i2 < o1.e!.length; i2++) {
+      for (let i2 = 0; i2 < (o1.e?.length ?? 0); i2++) {
          const o2 = o1.e[i2];
          if (options.floatTrim) {
             o2.s = round(o2.s, options.floatTrim);
             o2.w = round(o2.w, options.floatTrim);
             o2.f.l = round(o2.f.l, options.floatTrim);
          }
-         deepClean(
+         cleanCustomData(
             o2.f.customData!,
             `difficulty.lightRotationEventBoxGroups[${i2}].e[${i2}].customData`,
             options,
@@ -475,7 +490,7 @@ export function optimizeDifficulty(
             }
             if (options.purgeZeros) purgeZeros(o2.f);
          }
-         deepClean(
+         cleanCustomData(
             o2.customData!,
             `difficulty.vfxEventBoxGroups[${i1}].e[${i2}].customData`,
             options,
@@ -489,7 +504,7 @@ export function optimizeDifficulty(
          }
          if (options.purgeZeros) purgeZeros(o2);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `difficulty.vfxEventBoxGroups[${i1}].customData`,
          options,
@@ -503,13 +518,13 @@ export function optimizeDifficulty(
       }
       if (options.purgeZeros) purgeZeros(o1);
    }
-   for (let i1 = 0; i1 < d._fxEventsCollection._fl!.length; i1++) {
+   for (let i1 = 0; i1 < (d._fxEventsCollection?._fl?.length ?? 0); i1++) {
       const o1 = d._fxEventsCollection._fl[i1];
       if (options.floatTrim) {
          o1.b = round(o1.b, options.floatTrim);
          o1.v = round(o1.v, options.floatTrim);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `difficulty._fxEventsCollection._fl[${i1}].customData`,
          options,
@@ -523,12 +538,12 @@ export function optimizeDifficulty(
       }
       if (options.purgeZeros) purgeZeros(o1);
    }
-   for (let i1 = 0; i1 < d._fxEventsCollection._il!.length; i1++) {
+   for (let i1 = 0; i1 < (d._fxEventsCollection?._il?.length ?? 0); i1++) {
       const o1 = d._fxEventsCollection._il[i1];
       if (options.floatTrim) {
          o1.b = round(o1.b, options.floatTrim);
       }
-      deepClean(
+      cleanCustomData(
          o1.customData!,
          `difficulty._fxEventsCollection._il[${i1}].customData`,
          options,
@@ -547,7 +562,7 @@ export function optimizeDifficulty(
          o1.k = o1.k.trim();
       }
    }
-   deepClean(d.customData!, `difficulty.customData`, options);
+   cleanCustomData(d.customData!, `difficulty.customData`, options);
    if (isEmpty(d.customData!)) {
       delete d.customData;
    }

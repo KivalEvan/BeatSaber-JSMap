@@ -1,7 +1,7 @@
 import { round } from '../../../../utils/math/helpers.ts';
 import type { IOptimizeOptions } from '../../../mapping/types/optimize.ts';
 import type { IInfo } from '../types/info.ts';
-import { deepClean } from '../../../helpers/optimize.ts';
+import { cleanCustomData, deepClean } from '../../../helpers/optimize.ts';
 import { isEmpty } from '../../../../utils/misc/json.ts';
 
 /**
@@ -41,7 +41,7 @@ export function optimizeInfo(
             diff._noteJumpMovementSpeed = round(diff._noteJumpMovementSpeed, options.floatTrim);
             diff._noteJumpStartBeatOffset = round(diff._noteJumpStartBeatOffset, options.floatTrim);
          }
-         deepClean(
+         cleanCustomData(
             diff._customData!,
             `info._difficultyBeatmapSets[${i1}]._difficultyBeatmaps[${i2}]._customData`,
             options,
@@ -51,14 +51,18 @@ export function optimizeInfo(
          }
       }
       if (set._customData) {
-         deepClean(set._customData!, `info._difficultyBeatmapSets[${i1}]._customData`, options);
+         cleanCustomData(
+            set._customData!,
+            `info._difficultyBeatmapSets[${i1}]._customData`,
+            options,
+         );
          if (isEmpty(set._customData!)) {
             delete set._customData;
          }
       }
    }
 
-   deepClean(data._customData!, 'info._customData', options);
+   cleanCustomData(data._customData!, 'info._customData', options);
    if (isEmpty(data._customData!)) {
       delete data._customData;
    }

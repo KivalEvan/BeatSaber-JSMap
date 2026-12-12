@@ -12,7 +12,7 @@ export interface IOptimizeOptions {
     */
    floatTrim?: number;
    /**
-    * Trim string.
+    * Trim strings except recognized identifiers such as track and point definition names.
     *
     * @default true
     */
@@ -24,7 +24,7 @@ export interface IOptimizeOptions {
     */
    purgeZeros?: boolean;
    /**
-    * Throw error when encountering null or undefined value.
+    * Throw on null or undefined values. Noodle coordinate axes may fall back to the grid.
     *
     * @default true
     */

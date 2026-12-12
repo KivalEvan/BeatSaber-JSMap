@@ -1,3 +1,4 @@
+import { setJsonProperty } from './_jsonProperty.ts';
 import type { DeepWritable, Writable } from '../../types/utils.ts';
 import { hasOwn } from './hasOwn.ts';
 
@@ -118,7 +119,7 @@ export function deepCopy<T>(object: T) {
       return newObj;
    }
    for (const k in object) {
-      newObj[k] = deepCopy(object[k]);
+      setJsonProperty(newObj, k, deepCopy(object[k]));
    }
    return newObj;
 }

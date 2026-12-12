@@ -1,7 +1,7 @@
 import { round } from '../../../../utils/math/helpers.ts';
 import type { IOptimizeOptions } from '../../../mapping/types/optimize.ts';
 import type { IDifficulty } from '../types/difficulty.ts';
-import { deepClean, purgeZeros } from '../../../helpers/optimize.ts';
+import { cleanCustomData, purgeZeros } from '../../../helpers/optimize.ts';
 import { isEmpty } from '../../../../utils/misc/json.ts';
 
 /**
@@ -17,7 +17,7 @@ export function optimizeDifficulty(
       if (options.floatTrim) {
          o1._time = round(o1._time, options.floatTrim);
       }
-      deepClean(o1._customData!, `difficulty._notes[${i1}]._customData`, options);
+      cleanCustomData(o1._customData!, `difficulty._notes[${i1}]._customData`, options);
       if (isEmpty(o1._customData!)) {
          delete o1._customData;
       }
@@ -29,7 +29,7 @@ export function optimizeDifficulty(
          o1._time = round(o1._time, options.floatTrim);
          o1._duration = round(o1._duration, options.floatTrim);
       }
-      deepClean(o1._customData!, `difficulty._obstacles[${i1}]._customData`, options);
+      cleanCustomData(o1._customData!, `difficulty._obstacles[${i1}]._customData`, options);
       if (isEmpty(o1._customData!)) {
          delete o1._customData;
       }
@@ -49,7 +49,7 @@ export function optimizeDifficulty(
             options.floatTrim,
          );
       }
-      deepClean(o1._customData!, `difficulty._sliders[${i1}]._customData`, options);
+      cleanCustomData(o1._customData!, `difficulty._sliders[${i1}]._customData`, options);
       if (isEmpty(o1._customData!)) {
          delete o1._customData;
       }
@@ -60,7 +60,7 @@ export function optimizeDifficulty(
       if (options.floatTrim) {
          o1._time = round(o1._time, options.floatTrim);
       }
-      deepClean(o1._customData!, `difficulty._waypoints[${i1}]._customData`, options);
+      cleanCustomData(o1._customData!, `difficulty._waypoints[${i1}]._customData`, options);
       if (isEmpty(o1._customData!)) {
          delete o1._customData;
       }
@@ -72,13 +72,13 @@ export function optimizeDifficulty(
          o1._time = round(o1._time, options.floatTrim);
          o1._floatValue = round(o1._floatValue, options.floatTrim);
       }
-      deepClean(o1._customData!, `difficulty._events[${i1}]._customData`, options);
+      cleanCustomData(o1._customData!, `difficulty._events[${i1}]._customData`, options);
       if (isEmpty(o1._customData!)) {
          delete o1._customData;
       }
       if (options.purgeZeros) purgeZeros(o1);
    }
-   deepClean(data._customData!, 'difficulty._customData', options);
+   cleanCustomData(data._customData!, 'difficulty._customData', options);
    if (isEmpty(data._customData!)) {
       delete data._customData;
    }

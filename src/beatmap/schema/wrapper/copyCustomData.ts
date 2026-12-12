@@ -1,3 +1,4 @@
+import { setJsonProperty } from '../../../utils/misc/_jsonProperty.ts';
 import { deepCopy } from '../../../utils/misc/json.ts';
 import { hasOwn } from '../../../utils/misc/hasOwn.ts';
 import type { IDeserializationOptions } from '../shared/types/schema.ts';
@@ -7,7 +8,7 @@ function copyCustomDataValue<T extends object>(customData: T): T {
 
    for (const key in customData) {
       if (hasOwn(customData, key)) {
-         copiedCustomData[key] = deepCopy(customData[key as keyof T]);
+         setJsonProperty(copiedCustomData, key, deepCopy(customData[key as keyof T]));
       }
    }
 

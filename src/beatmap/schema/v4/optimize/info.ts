@@ -1,7 +1,7 @@
 import { round } from '../../../../utils/math/helpers.ts';
 import type { IOptimizeOptions } from '../../../mapping/types/optimize.ts';
 import type { IInfo } from '../types/info.ts';
-import { deepClean } from '../../../helpers/optimize.ts';
+import { cleanCustomData } from '../../../helpers/optimize.ts';
 import { isEmpty } from '../../../../utils/misc/json.ts';
 
 /**
@@ -32,13 +32,13 @@ export function optimizeInfo(data: IInfo, options: IOptimizeOptions) {
          diff.beatmapAuthors.mappers = diff.beatmapAuthors.mappers.map((s) => s.trim());
       }
 
-      deepClean(diff.customData!, `info.difficultyBeatmaps[${i}].customData`, options);
+      cleanCustomData(diff.customData!, `info.difficultyBeatmaps[${i}].customData`, options);
       if (isEmpty(diff.customData!)) {
          delete diff.customData;
       }
    }
 
-   deepClean(data.customData!, `info.customData`, options);
+   cleanCustomData(data.customData!, `info.customData`, options);
    if (isEmpty(data.customData!)) {
       delete data.customData;
    }

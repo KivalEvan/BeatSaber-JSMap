@@ -41,3 +41,11 @@ export function resolveIndexed<T>(
    }
    return value;
 }
+
+/** Read an optional list of references before an indexed traversal. */
+export function referenceRows<T>(rows: T[] | undefined, name: string): readonly T[] {
+   if (rows != null && !Array.isArray(rows)) {
+      throw new TypeError(`Invalid beatmap data: "${name}" must be an array.`);
+   }
+   return rows ?? [];
+}
