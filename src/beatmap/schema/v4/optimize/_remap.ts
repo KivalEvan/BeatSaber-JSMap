@@ -1,6 +1,6 @@
 import { remapDedupe } from '../../../helpers/optimize.ts';
 import { referenceRows, resolveIndexed } from '../../shared/lookup.ts';
-import { stableJsonKey } from '../../../../utils/misc/json.ts';
+import { isRecord, stableJsonKey } from '../../../../utils/misc/json.ts';
 
 type TableKey<T> = Extract<
    {
@@ -8,37 +8,32 @@ type TableKey<T> = Extract<
    }[keyof T],
    string
 >;
-type TableRow<T> = NonNullable<T> extends (infer Row)[] ? Row : never;
 
-function stableTableKey(
-   value: unknown,
-   keys: readonly string[],
-   labels: readonly string[],
-): string {
-   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-      return stableJsonKey(value);
-   }
+/** Most serialized rows have the same fields. Use the first row's order for the whole table. */
+function createRowKey(rows: unknown[]) {
+   if (rows.length < 2 || !isRecord(rows[0]) || Array.isArray(rows[0])) return stableJsonKey;
+   const fields = Object.keys(rows[0]);
+   return (row: unknown) => {
+      if (!isRecord(row) || Array.isArray(row)) return stableJsonKey(row);
+      const keys = Object.keys(row);
+      if (keys.length !== fields.length) return stableJsonKey(row);
 
-   const itemKeys = Object.keys(value);
-   for (let i = 0; i < itemKeys.length; i++) {
-      if (!keys.includes(itemKeys[i])) return stableJsonKey(value);
-   }
+      // Reordered fields still belong to the same tuple. Different fields need the full key.
+      for (let i = 0; i < fields.length; i++) {
+         if (keys[i] !== fields[i] && !Object.prototype.propertyIsEnumerable.call(row, fields[i])) {
+            return stableJsonKey(row);
+         }
+      }
 
-   const row = value as Record<string, unknown>;
-   let result = '{';
-   let separator = '';
-   for (let i = 0; i < keys.length; i++) {
-      const key = keys[i];
-      if (!Object.prototype.propertyIsEnumerable.call(row, key)) continue;
-
-      const field = row[key];
-      result += separator + labels[i];
-      result += field !== null && typeof field === 'object'
-         ? stableJsonKey(field)
-         : JSON.stringify(field);
-      separator = ',';
-   }
-   return result + '}';
+      // No canonical JSON key starts with a colon.
+      let key = ':';
+      for (const field of fields) {
+         const value = row[field];
+         key += typeof value === 'number' && Number.isFinite(value) ? value : stableJsonKey(value);
+         key += ',';
+      }
+      return key;
+   };
 }
 
 class TableRemap {
@@ -75,20 +70,11 @@ export class RemapPlan<T extends object> {
 
    constructor(private readonly data: T) {}
 
-   table<K extends TableKey<T>>(
-      name: K,
-      options?: { knownKeys?: readonly (keyof TableRow<T[K]> & string)[]; omitEmpty?: boolean },
-   ): TableRemap {
-      const source = this.data[name] as TableRow<T[K]>[] | undefined;
-      if (source !== undefined && !Array.isArray(source)) {
-         resolveIndexed(source, 0, name);
-      }
-      const keys = options?.knownKeys && [...options.knownKeys].sort();
-      const labels = keys?.map((key) => JSON.stringify(key) + ':');
-      const [rows, indices] = remapDedupe(
-         source ?? [],
-         keys && labels ? (row) => stableTableKey(row, keys, labels) : undefined,
-      );
+   table<K extends TableKey<T>>(name: K, options?: { omitEmpty?: boolean }): TableRemap {
+      const source = this.data[name] as unknown[] | undefined;
+      if (source !== undefined && !Array.isArray(source)) resolveIndexed(source, 0, name);
+      const input = source ?? [];
+      const [rows, indices] = remapDedupe(input, createRowKey(input));
       if (source && rows.length < source.length) this.hasChanges = true;
       if (options?.omitEmpty && !rows.length) this.tables.set(name, undefined);
       else if (source !== undefined) this.tables.set(name, rows as T[K]);

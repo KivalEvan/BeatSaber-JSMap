@@ -19,30 +19,14 @@ export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
       const boosts = plan.table('colorBoostEventsData');
       const waypoints = plan.table('waypointsData');
       const filters = plan.table('indexFilters');
-      const colorBoxes = plan.table('lightColorEventBoxes', {
-         knownKeys: ['b', 'customData', 'd', 'e', 's', 't', 'w'],
-      });
-      const colorEvents = plan.table('lightColorEvents', {
-         knownKeys: ['b', 'c', 'customData', 'e', 'f', 'p', 'sb', 'sf'],
-      });
-      const rotationBoxes = plan.table('lightRotationEventBoxes', {
-         knownKeys: ['a', 'b', 'customData', 'd', 'e', 'f', 's', 't', 'w'],
-      });
-      const rotationEvents = plan.table('lightRotationEvents', {
-         knownKeys: ['customData', 'd', 'e', 'l', 'p', 'r'],
-      });
-      const translationBoxes = plan.table('lightTranslationEventBoxes', {
-         knownKeys: ['a', 'b', 'customData', 'd', 'e', 'f', 's', 't', 'w'],
-      });
-      const translationEvents = plan.table('lightTranslationEvents', {
-         knownKeys: ['customData', 'e', 'p', 't'],
-      });
-      const fxBoxes = plan.table('fxEventBoxes', {
-         knownKeys: ['b', 'customData', 'd', 'e', 's', 't', 'w'],
-      });
-      const fxEvents = plan.table('floatFxEvents', {
-         knownKeys: ['customData', 'e', 'p', 'v'],
-      });
+      const colorBoxes = plan.table('lightColorEventBoxes');
+      const colorEvents = plan.table('lightColorEvents');
+      const rotationBoxes = plan.table('lightRotationEventBoxes');
+      const rotationEvents = plan.table('lightRotationEvents');
+      const translationBoxes = plan.table('lightTranslationEventBoxes');
+      const translationEvents = plan.table('lightTranslationEvents');
+      const fxBoxes = plan.table('fxEventBoxes');
+      const fxEvents = plan.table('floatFxEvents');
 
       plan.addRows(data.basicEvents, 'basicEvents', 'i', basic);
       plan.addRows(data.colorBoostEvents, 'colorBoostEvents', 'i', boosts);
