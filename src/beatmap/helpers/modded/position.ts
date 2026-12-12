@@ -1,6 +1,35 @@
 import type { ICustomDataNote } from '../../schema/wrapper/types/custom/note.ts';
 import type { ICustomDataSlider } from '../../schema/wrapper/types/custom/slider.ts';
+import type { IWrapGridObject } from '../../schema/wrapper/types/gridObject.ts';
 import type { Vector2 } from '../../../types/vector.ts';
+import { beatwallsPosition } from './_position.ts';
+
+/**
+ * Resolve a wrapper object's position in Beatwalls coordinates for comparisons.
+ * Prefer v3 `coordinates` over v2 `_position`. Missing axes use the centered grid
+ * position, including the half-unit Y adjustment for obstacles.
+ *
+ * @example
+ * ```ts
+ * import { resolveGridDistance, resolveNoodleExtensionsPosition, wrapper } from '@kvl/bsmap';
+ *
+ * const a = wrapper.createColorNote({ posX: 1, customData: { _position: [0, 0] } });
+ * const b = wrapper.createColorNote({ posX: 2, posY: 0 });
+ * resolveGridDistance(a, b, resolveNoodleExtensionsPosition); // 0
+ * ```
+ */
+export function resolveNoodleExtensionsPosition(
+   object: Pick<IWrapGridObject, 'posX' | 'posY' | 'customData'>,
+): Vector2 {
+   const { coordinates, _position } = object.customData;
+   const position = Array.isArray(coordinates) ? coordinates : _position;
+   const result = beatwallsPosition(object);
+   if (Array.isArray(position)) {
+      if (typeof position[0] === 'number') result[0] = position[0];
+      if (typeof position[1] === 'number') result[1] = position[1];
+   }
+   return result;
+}
 
 function completePosition(position: unknown): Vector2 | null {
    return Array.isArray(position) && typeof position[0] === 'number' &&

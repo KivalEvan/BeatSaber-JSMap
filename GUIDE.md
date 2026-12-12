@@ -311,6 +311,38 @@ import * as heck from '@kvl/bsmap/extensions/heck';
 import * as selector from '@kvl/bsmap/extensions/selector';
 ```
 
+### Editing across map versions
+
+Heck helpers use v3 field names. To edit v2 and v3 maps with the same code, convert just the note,
+bomb or obstacle custom data before editing and convert it back before saving. Each conversion makes
+an independent copy.
+
+```ts
+import {
+   calculateScore,
+   convertObjectCustomData,
+   getNonFakeObjects,
+   readDifficultyFileSync,
+} from '@kvl/bsmap';
+import { removeTrack } from '@kvl/bsmap/extensions/heck';
+
+const map = readDifficultyFileSync('ExpertPlusLawless.dat');
+const objects = getNonFakeObjects(map);
+for (const note of objects.difficulty.colorNotes) {
+   const edit = { customData: convertObjectCustomData(note.customData, 3) };
+   removeTrack(edit, 'intro');
+   note.customData = convertObjectCustomData(edit.customData, map.version);
+}
+const score = calculateScore(objects);
+```
+
+`getNonFakeObjects` returns new arrays that reference the original objects. Save `map` to keep the
+fakes. `convertObjectCustomData` preserves unmapped fields and rejects competing spellings such as
+`_track` and `track`. It leaves fake placement, cut directions and events alone.
+
+Pass `resolveNoodleExtensionsPosition` to `resolveGridDistance` to compare modded and ordinary
+objects in the same coordinate system. Missing axes fall back to the grid independently.
+
 ### ChromaGLS custom data
 
 GLS color events and color event boxes accept the documented

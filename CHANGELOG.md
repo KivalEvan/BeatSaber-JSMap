@@ -6,6 +6,7 @@
 + Added the Rock Mixtape 2 environment, color scheme, and lighting tracks
 + Exported IReadOptions and IWriteOptions
 + Added burstSliderElements to Vivify prefab types and kept the legacy burstSlidersElement spelling
++ Added opt-in helpers for editing object custom data, resolving Noodle positions, and excluding fake objects from analysis
 * Kept difficulty and lightshow reads in the same directory throughout a batch
 * Fixed BPM lookups, timing after BPM and offset edits, and audio sample boundaries
 * Fixed peak NPS, swing analysis, note ordering, and initial parity detection

@@ -7,6 +7,7 @@
  * @module
  */
 
+export * from './customData/object.ts';
 export * from './lightGradient.ts';
 export * from './oldChroma.ts';
 export * from './toV1/mod.ts';

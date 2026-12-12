@@ -62,7 +62,7 @@ export abstract class GridObject extends BaseObject implements IWrapGridObject {
     * ```
     */
    getPosition(fn?: GetPositionFn<this>): Vector2 {
-      return fn?.(this) ?? beatwallsPosition(this);
+      return fn?.(this) ?? beatwallsPosition(this, false);
    }
 
    /**

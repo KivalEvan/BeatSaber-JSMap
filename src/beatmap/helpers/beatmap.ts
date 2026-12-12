@@ -1,10 +1,49 @@
 import type {
+   IWrapBeatmap,
    IWrapBeatmapSubset,
    IWrapInteractiveBeatmap,
 } from '../schema/wrapper/types/beatmap.ts';
+import type { IWrapDifficulty } from '../schema/wrapper/types/difficulty.ts';
 import { chronological } from './_chronological.ts';
 import { isInteractiveObstacle } from './core/obstacle.ts';
 import { TimeProcessor } from './timeProcessor.ts';
+
+/**
+ * Select objects for analysis without counting inline v2 Noodle fakes.
+ * Newer formats already store fakes outside these collections. This does not
+ * exclude real objects with interaction disabled. The arrays are new and the
+ * objects are shared with the source. Save the original beatmap.
+ *
+ * @example
+ * ```ts
+ * import { calculateScore, getNonFakeObjects, wrapper } from '@kvl/bsmap';
+ *
+ * const map = wrapper.createBeatmap({
+ *    version: 2,
+ *    difficulty: { colorNotes: [{ time: 1 }, { time: 2, customData: { _fake: true } }] },
+ * });
+ * calculateScore(getNonFakeObjects(map)); // 115
+ * ```
+ */
+export function getNonFakeObjects(
+   beatmap: Pick<IWrapBeatmap, 'version' | 'difficulty'>,
+): {
+   difficulty: Pick<IWrapDifficulty, 'colorNotes' | 'bombNotes' | 'obstacles' | 'arcs' | 'chains'>;
+} {
+   const { colorNotes, bombNotes, obstacles, arcs, chains } = beatmap.difficulty;
+   function select<T extends { customData: { _fake?: boolean } }>(objects: T[]): T[] {
+      return beatmap.version === 2 ? objects.filter((o) => !o.customData._fake) : objects.slice();
+   }
+   return {
+      difficulty: {
+         colorNotes: select(colorNotes),
+         bombNotes: select(bombNotes),
+         obstacles: select(obstacles),
+         arcs: arcs.slice(),
+         chains: chains.slice(),
+      },
+   };
+}
 
 /**
  * Calculate color notes per second over `duration` in seconds. Returns 0 when duration is 0.
