@@ -7,6 +7,7 @@ import { hasNoodleExtensionsNoteV2 } from '../../helpers/modded/has.ts';
 import { NoteDirectionAngle } from '../../misc/remaps.ts';
 import type { NoteDirection } from '../../schema/shared/types/constants.ts';
 import { vectorMul } from '../../../utils/math/vector.ts';
+import { MAX_ARRAY_LENGTH } from '../../../utils/misc/_arrayLength.ts';
 import eventToV2 from '../customData/eventToV2.ts';
 import objectToV2 from '../customData/objectToV2.ts';
 import { renameCustomDataKey } from '../customData/_helpers.ts';
@@ -24,8 +25,8 @@ function tag(name: string): string[] {
  * ```
  *
  * **WARNING:** Chain and other new stuff will be gone!
- * @throws If track transforms cannot be represented safely, or different lanes
- * at the same beat cannot be represented by one rotation timeline.
+ * @throws If AnimateTrack repeats cannot be expanded, track transforms cannot be represented
+ * safely, or different lanes at the same beat require conflicting rotations.
  */
 export function toV2Beatmap<T extends IWrapBeatmap>(
    data: T,
@@ -44,6 +45,7 @@ export function toV2Beatmap<T extends IWrapBeatmap>(
          data.version = 2;
          break;
       case 3:
+         checkAnimateTrackExpansion(data);
          data.version = 2;
          fromV3(data);
          break;
@@ -54,6 +56,7 @@ export function toV2Beatmap<T extends IWrapBeatmap>(
             colorNotes: fakeColorNotes?.map((obj) => obj.b ?? 0),
             obstacles: fakeObstacles?.map((obj) => obj.b ?? 0),
          });
+         checkAnimateTrackExpansion(data);
          data.version = 2;
          fromV3(data); // because they're the same anyway
          applyRotation?.();
@@ -67,6 +70,26 @@ export function toV2Beatmap<T extends IWrapBeatmap>(
    }
 
    return data;
+}
+
+function checkAnimateTrackExpansion(beatmap: IWrapBeatmap): void {
+   const events = beatmap.difficulty.customData.customEvents;
+   if (!events) return;
+   let remaining = MAX_ARRAY_LENGTH;
+   for (let i = 0; i < events.length; i++) {
+      const event = events[i];
+      if (event.t !== 'AnimateTrack') continue;
+      const repeat = event.d.repeat ?? 0;
+      if (!Number.isInteger(repeat) || repeat < 0 || repeat >= remaining) {
+         throw new RangeError(
+            'AnimateTrack repeat must be a nonnegative integer within array limits',
+         );
+      }
+      remaining -= repeat + 1;
+      if (!Number.isFinite(event.b + (event.d.duration ?? 0) * repeat)) {
+         throw new RangeError('AnimateTrack expansion must produce finite beats');
+      }
+   }
 }
 
 function fromV3<T extends IWrapBeatmap>(bm: T) {

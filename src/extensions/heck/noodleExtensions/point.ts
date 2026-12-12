@@ -1,5 +1,6 @@
 import type { Vector2 } from '../../../types/vector.ts';
 import { degToRad, radToDeg } from '../../../utils/math/trigonometry.ts';
+import { MAX_ARRAY_LENGTH } from '../../../utils/misc/_arrayLength.ts';
 
 /** Create points around circle, higher precision is more accurate. */
 export function createCircle(
@@ -7,6 +8,9 @@ export function createCircle(
    precision: number,
    angleOffset?: number,
 ): Vector2[] {
+   if (!Number.isInteger(precision) || precision < 0 || precision > MAX_ARRAY_LENGTH) {
+      throw new RangeError('Circle precision must be a nonnegative integer within array limits');
+   }
    const points: Vector2[] = [];
    angleOffset = angleOffset || 0;
    const offset = degToRad(angleOffset % 360);
@@ -35,6 +39,9 @@ export function drawPolygon(
 
    if (sides < 3) {
       throw new Error('sides cannot be less than 3');
+   }
+   if (!Number.isInteger(sides) || sides > MAX_ARRAY_LENGTH) {
+      throw new RangeError('Polygon sides must be an integer within array limits');
    }
    if (radius === 0) {
       throw new Error('radius cannot be 0');

@@ -3,6 +3,7 @@ import type { DeepPartial } from '../../../types/utils.ts';
 import type { Vector2 } from '../../../types/vector.ts';
 import type { IDeserializationOptions } from '../shared/types/schema.ts';
 import { vectorAdd, vectorMagnitude, vectorSub } from '../../../utils/math/vector.ts';
+import { MAX_ARRAY_LENGTH } from '../../../utils/misc/_arrayLength.ts';
 import { copyCustomData } from './copyCustomData.ts';
 import { lerp, mod } from '../../../utils/math/helpers.ts';
 import { degToRad, radToDeg } from '../../../utils/math/trigonometry.ts';
@@ -36,6 +37,10 @@ export function createChainLinks(
    },
    deserializationOptions?: IDeserializationOptions,
 ): IWrapChainLink[] {
+   const { sliceCount } = chain;
+   if (!Number.isInteger(sliceCount) || sliceCount < 0 || sliceCount - 1 > MAX_ARRAY_LENGTH) {
+      throw new RangeError('Chain sliceCount must be a nonnegative integer within array limits');
+   }
    const position = options.getPosition?.(chain) ?? resolveGridPosition(chain);
    const tailPosition = options.getTailPosition?.(chain) ?? resolveGridTailPosition(chain);
    const angle = options.getAngle?.(chain) ?? resolveNoteAngle(chain.direction);
@@ -47,8 +52,8 @@ export function createChainLinks(
    const p1: Vector2 = [Math.cos(f) * controlDistance, Math.sin(f) * controlDistance];
 
    const result: IWrapChainLink[] = [];
-   for (let index = 1; index < chain.sliceCount; index++) {
-      const alpha = index / (chain.sliceCount - 1);
+   for (let index = 1; index < sliceCount; index++) {
+      const alpha = index / (sliceCount - 1);
       let [pos, tangent] = bezierQuad([0, 0], p1, p2, alpha * chain.squish);
       pos = vectorAdd(position, pos);
       const linkTime = lerp(alpha, chain.time, chain.tailTime);

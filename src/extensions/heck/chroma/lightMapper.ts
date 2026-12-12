@@ -12,6 +12,7 @@ import type { ColorArray } from '../../../types/colors.ts';
 import type { DeepPartial } from '../../../types/utils.ts';
 import { colorFrom, hsvaToRgba, rgbaToHsva } from '../../../utils/colors/convertor.ts';
 import { EasingsFn } from '../../../utils/math/easings.ts';
+import { MAX_ARRAY_LENGTH } from '../../../utils/misc/_arrayLength.ts';
 import { deepCopy } from '../../../utils/misc/json.ts';
 import { LightIDList } from './lightID.ts';
 import type {
@@ -20,6 +21,36 @@ import type {
    IEventBoxType,
    IIndexFilterDivision,
 } from './types/lightMapper.ts';
+
+function appendPulses(
+   events: IWrapBasicEvent[],
+   previousEvent: IWrapBasicEvent,
+   base: IEventBase,
+   end: number,
+   offset = 0,
+): void {
+   const interval = 1 / base.frequency;
+   if (!Number.isFinite(base.time) || !Number.isFinite(end) || interval <= 0) {
+      throw new RangeError('Pulse interval must advance across finite beat bounds');
+   }
+   const first = base.time + interval;
+   // Each pulse emits two events. Even rounded steps can advance by at most two intervals.
+   // Divide before subtracting so a finite span across zero cannot overflow.
+   if (end / interval - first / interval > MAX_ARRAY_LENGTH - events.length) {
+      throw new RangeError('Pulse expansion exceeds array limits');
+   }
+   const halfInterval = 1 / (base.frequency * 2);
+   for (let time = first; time < end;) {
+      // Floating-point spacing can increase as the pulse crosses into a later beat.
+      const next = time + interval;
+      if (next === time) throw new RangeError('Pulse interval must advance');
+      events.push(
+         { ...structuredClone(previousEvent), time: time - halfInterval + offset },
+         { ...structuredClone(previousEvent), time },
+      );
+      time = next;
+   }
+}
 
 /**
  * This uses new lighting lighting syntax for v2 lighting including support for color and easing.
@@ -53,13 +84,19 @@ export class LightMapper {
          type,
          lightID: lightID ? lightID : this.lightIDMapping[type],
          eventBox: eventBox.map((eb) => {
+            const step = eb.indexFilter?.type === 'Step and Offset' ? eb.indexFilter.step ?? 1 : 1;
+            if (!Number.isSafeInteger(step) || step <= 0) {
+               throw new RangeError(
+                  'LightMapper index filter step must be a positive safe integer',
+               );
+            }
             return {
                indexFilter: eb.indexFilter
                   ? eb.indexFilter.type === 'Step and Offset'
                      ? {
                         type: 'Step and Offset',
                         id: eb.indexFilter.id ?? 0,
-                        step: eb.indexFilter.step ?? 1,
+                        step,
                         reverse: eb.indexFilter.reverse ?? false,
                      }
                      : {
@@ -180,22 +217,7 @@ export class LightMapper {
                eb.events.forEach((ev) => {
                   if (ev.transition === 2 && previousEvent) {
                      if (previousBase.frequency) {
-                        for (
-                           let t = previousBase.time + 1 / previousBase.frequency;
-                           t < ev.time;
-                           t += 1 / previousBase.frequency
-                        ) {
-                           events.push(
-                              {
-                                 ...structuredClone(previousEvent),
-                                 time: t - 1 / (previousBase.frequency * 2),
-                              },
-                              {
-                                 ...structuredClone(previousEvent),
-                                 time: t,
-                              },
-                           );
-                        }
+                        appendPulses(events, previousEvent, previousBase, ev.time);
                      }
                      events.push(previousEvent);
                      previousBase = ev;
@@ -231,22 +253,7 @@ export class LightMapper {
                ) {
                   if (ev.transition === 2 && previousEvent) {
                      if (previousBase.frequency) {
-                        for (
-                           let t = previousBase.time + 1 / previousBase.frequency;
-                           t < ev.time;
-                           t += 1 / previousBase.frequency
-                        ) {
-                           events.push(
-                              {
-                                 ...structuredClone(previousEvent),
-                                 time: t - 1 / (previousBase.frequency * 2) + x,
-                              },
-                              {
-                                 ...structuredClone(previousEvent),
-                                 time: t,
-                              },
-                           );
-                        }
+                        appendPulses(events, previousEvent, previousBase, ev.time, x);
                      } else {
                         events.push(previousEvent);
                      }
@@ -254,22 +261,7 @@ export class LightMapper {
                      return;
                   }
                   if (previousBase?.frequency) {
-                     for (
-                        let t = previousBase.time + 1 / previousBase.frequency;
-                        t < ev.time;
-                        t += 1 / previousBase.frequency
-                     ) {
-                        events.push(
-                           {
-                              ...structuredClone(previousEvent),
-                              time: t - 1 / (previousBase.frequency * 2),
-                           },
-                           {
-                              ...structuredClone(previousEvent),
-                              time: t,
-                           },
-                        );
-                     }
+                     appendPulses(events, previousEvent, previousBase, ev.time);
                   }
                   const event = {
                      time: q.time + ev.time + x,
@@ -328,8 +320,13 @@ export class LightMapper {
       }
 
       if (overwrite) {
-         mapData.lightshow.basicEvents = [];
+         mapData.lightshow.basicEvents = events;
+         return;
       }
-      mapData.lightshow.basicEvents.push(...events);
+      const basicEvents = mapData.lightshow.basicEvents;
+      if (events.length > MAX_ARRAY_LENGTH - basicEvents.length) {
+         throw new RangeError('Expanded events exceed array limits');
+      }
+      for (const event of events) basicEvents.push(event);
    }
 }
