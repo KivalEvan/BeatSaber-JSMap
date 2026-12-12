@@ -2,9 +2,9 @@ import type {
    IWrapBeatmapSubset,
    IWrapInteractiveBeatmap,
 } from '../schema/wrapper/types/beatmap.ts';
+import { chronological } from './_chronological.ts';
 import { isInteractiveObstacle } from './core/obstacle.ts';
-import { sortNoteFn } from './sort.ts';
-import type { TimeProcessor } from './timeProcessor.ts';
+import { TimeProcessor } from './timeProcessor.ts';
 
 /** Calculates the number of notes per second. */
 export function calculateNps<
@@ -14,22 +14,29 @@ export function calculateNps<
    return duration ? notes.length / duration : 0;
 }
 
-/** Calculates the peak number of notes per second given beat count. */
+/** Calculates peak notes per second over a trailing beat window ending at each note. */
 export function calculateNpsPeak<
    T extends IWrapBeatmapSubset<'colorNotes', 'time'>,
->(beatmap: T, beatCount: number, timeProcessor: TimeProcessor): number {
+>(beatmap: T, beatCount: number, timeProcessor: Pick<TimeProcessor, 'toRealTime'>): number {
+   if (!(beatCount > 0)) return 0;
    let peakNPS = 0;
    let currentSectionStart = 0;
-   const notes = beatmap.difficulty.colorNotes;
+   const notes = chronological(beatmap.difficulty.colorNotes);
+   const constantWindowSeconds = timeProcessor instanceof TimeProcessor &&
+         timeProcessor.timescale.length === 0
+      ? timeProcessor.toRealTime(beatCount)
+      : undefined;
 
    for (let i = 0; i < notes.length; i++) {
-      while (notes[i].time - notes[currentSectionStart].time > beatCount) {
+      const beat = notes[i].time;
+      while (beat - notes[currentSectionStart].time > beatCount) {
          currentSectionStart++;
       }
-      peakNPS = Math.max(
-         peakNPS,
-         (i - currentSectionStart + 1) / timeProcessor.toRealTime(beatCount),
-      );
+      const windowSeconds = constantWindowSeconds ??
+         (timeProcessor.toRealTime(beat) - timeProcessor.toRealTime(beat - beatCount));
+      if (windowSeconds > 0) {
+         peakNPS = Math.max(peakNPS, (i - currentSectionStart + 1) / windowSeconds);
+      }
    }
 
    return peakNPS;
@@ -43,17 +50,14 @@ export function calculateNpsPeak<
 export function getFirstInteractiveTime<
    T extends IWrapInteractiveBeatmap,
 >(beatmap: T): number {
-   const notes = [
-      ...beatmap.difficulty.colorNotes,
-      ...beatmap.difficulty.bombNotes,
-      ...beatmap.difficulty.chains,
-   ].sort(sortNoteFn);
-   let firstNoteTime = Number.MAX_VALUE;
-   if (notes.length > 0) {
-      firstNoteTime = notes[0].time;
+   const { colorNotes, bombNotes, chains } = beatmap.difficulty;
+   const noteGroups = [colorNotes, bombNotes, chains];
+   let first = findFirstInteractiveObstacleTime(beatmap);
+   for (let group = 0; group < noteGroups.length; group++) {
+      const notes = noteGroups[group];
+      for (let i = 0; i < notes.length; i++) first = Math.min(first, notes[i].time);
    }
-   const firstInteractiveObstacleTime = findFirstInteractiveObstacleTime(beatmap);
-   return Math.min(firstNoteTime, firstInteractiveObstacleTime);
+   return first;
 }
 
 /**
@@ -64,17 +68,14 @@ export function getFirstInteractiveTime<
 export function getLastInteractiveTime<
    T extends IWrapInteractiveBeatmap,
 >(beatmap: T): number {
-   const notes = [
-      ...beatmap.difficulty.colorNotes,
-      ...beatmap.difficulty.bombNotes,
-      ...beatmap.difficulty.chains,
-   ].sort(sortNoteFn);
-   let lastNoteTime = 0;
-   if (notes.length > 0) {
-      lastNoteTime = notes[notes.length - 1].time;
+   const { colorNotes, bombNotes, chains } = beatmap.difficulty;
+   const noteGroups = [colorNotes, bombNotes, chains];
+   let last = findLastInteractiveObstacleTime(beatmap);
+   for (let group = 0; group < noteGroups.length; group++) {
+      const notes = noteGroups[group];
+      for (let i = 0; i < notes.length; i++) last = Math.max(last, notes[i].time);
    }
-   const lastInteractiveObstacleTime = findLastInteractiveObstacleTime(beatmap);
-   return Math.max(lastNoteTime, lastInteractiveObstacleTime);
+   return last;
 }
 
 /**
@@ -83,12 +84,15 @@ export function getLastInteractiveTime<
 export function findFirstInteractiveObstacleTime<
    T extends IWrapBeatmapSubset<'obstacles', 'time' | 'posX' | 'width'>,
 >(beatmap: T): number {
-   for (let i = 0, len = beatmap.difficulty.obstacles.length; i < len; i++) {
-      if (isInteractiveObstacle(beatmap.difficulty.obstacles[i])) {
-         return beatmap.difficulty.obstacles[i].time;
+   const obstacles = beatmap.difficulty.obstacles;
+   let first = Number.MAX_VALUE;
+   for (let i = 0; i < obstacles.length; i++) {
+      const obstacle = obstacles[i];
+      if (isInteractiveObstacle(obstacle)) {
+         first = Math.min(first, obstacle.time);
       }
    }
-   return Number.MAX_VALUE;
+   return first;
 }
 
 /**

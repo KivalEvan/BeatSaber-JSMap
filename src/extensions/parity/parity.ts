@@ -294,10 +294,12 @@ export class Parity<
             }
             const startTime = note.time;
             for (let j = i; j < nc.length; j++) {
-               if (nc[j].time > note.time + 0.001 && startTime < note.time + 0.001) {
+               const candidate = nc[j];
+               if (candidate.time > note.time + 0.001 && startTime < note.time + 0.001) {
                   break;
                }
-               note = nc[j] as TColorNote;
+               if (candidate.color !== type) continue;
+               note = candidate as TColorNote;
                if (this.noteInitParity[note.color].forehand.includes(note.direction)) {
                   return 'backhand';
                }
@@ -328,10 +330,12 @@ export class Parity<
          if (note.color === color) {
             const startTime = note.time;
             for (let j = i; j < nc.length; j++) {
-               if (nc[j].time > note.time + 0.001 && startTime < note.time + 0.001) {
+               const candidate = nc[j];
+               if (candidate.time > note.time + 0.001 && startTime < note.time + 0.001) {
                   break;
                }
-               note = nc[j];
+               if (candidate.color !== color) continue;
+               note = candidate;
                if (note.direction !== NoteDirection.ANY) {
                   return this.noteInitRotation[note.color][note.direction];
                }

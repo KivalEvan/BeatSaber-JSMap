@@ -7,6 +7,7 @@ import {
    isWindow,
    resolveGridDistance,
 } from '../../beatmap/helpers/core/gridObject.ts';
+import { chronological } from '../../beatmap/helpers/_chronological.ts';
 import type { TimeProcessor } from '../../beatmap/helpers/timeProcessor.ts';
 import { NoteDirection } from '../../beatmap/schema/shared/types/constants.ts';
 import type { IWrapBaseNote } from '../../beatmap/schema/wrapper/types/baseNote.ts';
@@ -18,6 +19,13 @@ import type { ISwingAnalysisBaseNote, ISwingContainer } from './types/swing.ts';
  * Generate swings from beatmap notes.
  */
 export function generate<T extends ISwingAnalysisBaseNote>(
+   notes: T[],
+   timeProc: TimeProcessor,
+): ISwingContainer<T>[] {
+   return generateChronological(chronological(notes), timeProc);
+}
+
+export function generateChronological<T extends ISwingAnalysisBaseNote>(
    notes: T[],
    timeProc: TimeProcessor,
 ): ISwingContainer<T>[] {
@@ -33,36 +41,36 @@ export function generate<T extends ISwingAnalysisBaseNote>(
       1: [],
    };
    for (const n of notes) {
-      minSpeed = 0;
-      maxSpeed = Number.MAX_SAFE_INTEGER;
-      if (lastNote[n.color]) {
-         if (next(n, lastNote[n.color], timeProc, swingNoteArray[n.color])) {
-            minSpeed = calcMinSliderSpeed(swingNoteArray[n.color], timeProc);
-            maxSpeed = calcMaxSliderSpeed(swingNoteArray[n.color], timeProc);
-            if (!(minSpeed > 0 && maxSpeed !== Infinity)) {
-               minSpeed = 0;
-               maxSpeed = 0;
-            }
-            ebpmSwing = calcEBPMBetweenObject(n, firstNote[n.color], timeProc);
-            ebpm = calcEBPMBetweenObject(n, lastNote[n.color], timeProc);
-            sc.push({
-               time: timeProc.toRealTime(firstNote[n.color].time),
-               duration: timeProc.toRealTime(lastNote[n.color].time) -
-                  timeProc.toRealTime(firstNote[n.color].time),
-               data: swingNoteArray[n.color],
-               ebpm,
-               ebpmSwing,
-               maxSpeed,
-               minSpeed,
-            });
-            firstNote[n.color] = n;
-            swingNoteArray[n.color] = [];
+      const { color } = n;
+      const swingNotes = swingNoteArray[color];
+      if (!swingNotes) continue;
+      const previous = lastNote[color];
+      if (previous && next(n, previous, timeProc, swingNotes)) {
+         minSpeed = calcMinSliderSpeed(swingNotes, timeProc);
+         maxSpeed = calcMaxSliderSpeed(swingNotes, timeProc);
+         if (!(minSpeed > 0 && maxSpeed !== Infinity)) {
+            minSpeed = 0;
+            maxSpeed = 0;
          }
+         ebpmSwing = calcEBPMBetweenObject(n, firstNote[color], timeProc);
+         ebpm = calcEBPMBetweenObject(n, previous, timeProc);
+         sc.push({
+            time: timeProc.toRealTime(firstNote[color].time),
+            duration: timeProc.toRealTime(previous.time) -
+               timeProc.toRealTime(firstNote[color].time),
+            data: swingNotes,
+            ebpm,
+            ebpmSwing,
+            maxSpeed,
+            minSpeed,
+         });
+         firstNote[color] = n;
+         swingNoteArray[color] = [n];
       } else {
-         firstNote[n.color] = n;
+         if (!previous) firstNote[color] = n;
+         swingNotes.push(n);
       }
-      lastNote[n.color] = n;
-      swingNoteArray[n.color].push(n);
+      lastNote[color] = n;
    }
    for (let color = 0; color < 2; color++) {
       if (lastNote[color]) {

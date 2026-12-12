@@ -1,9 +1,10 @@
+import { chronological } from '../../beatmap/helpers/_chronological.ts';
 import { getFirstInteractiveTime, getLastInteractiveTime } from '../../beatmap/helpers/beatmap.ts';
 import type { TimeProcessor } from '../../beatmap/helpers/timeProcessor.ts';
 import type { CharacteristicName } from '../../beatmap/schema/shared/types/characteristic.ts';
 import type { DifficultyName } from '../../beatmap/schema/shared/types/difficulty.ts';
 import { median } from '../../utils/math/helpers.ts';
-import { generate, next } from './swing.ts';
+import { generateChronological, next } from './swing.ts';
 import type {
    ISwingAnalysis,
    ISwingAnalysisBaseNote,
@@ -23,33 +24,30 @@ export function count<T extends ISwingAnalysisBaseNote>(
    duration: number,
    timeProc: TimeProcessor,
 ): ISwingCount {
+   return countChronological(chronological(colorNotes), duration, timeProc);
+}
+
+function countChronological<T extends ISwingAnalysisBaseNote>(
+   colorNotes: T[],
+   duration: number,
+   timeProc: TimeProcessor,
+): ISwingCount {
+   const binCount = Math.floor(duration + 1);
    const swingCount: ISwingCount = {
-      left: new Array(Math.floor(duration + 1)).fill(0),
-      right: new Array(Math.floor(duration + 1)).fill(0),
+      left: new Array(binCount).fill(0),
+      right: new Array(binCount).fill(0),
    };
-   let lastRed!: T;
-   let lastBlue!: T;
-   for (const nc of colorNotes) {
-      const realTime = timeProc.toRealTime(nc.time);
-      if (nc.color === 0) {
-         if (lastRed) {
-            if (next(nc, lastRed, timeProc)) {
-               swingCount.left[Math.floor(realTime)]++;
-            }
-         } else {
-            swingCount.left[Math.floor(realTime)]++;
-         }
-         lastRed = nc;
-      }
-      if (nc.color === 1) {
-         if (lastBlue) {
-            if (next(nc, lastBlue, timeProc)) {
-               swingCount.right[Math.floor(realTime)]++;
-            }
-         } else {
-            swingCount.right[Math.floor(realTime)]++;
-         }
-         lastBlue = nc;
+   const lastNotes: (T | undefined)[] = [];
+   for (let i = 0; i < colorNotes.length; i++) {
+      const note = colorNotes[i];
+      const { color } = note;
+      if (color !== 0 && color !== 1) continue;
+      const previous = lastNotes[color];
+      lastNotes[color] = note;
+      const bin = Math.floor(timeProc.toRealTime(note.time));
+      if (bin >= 0 && bin < binCount && (!previous || next(note, previous, timeProc))) {
+         const bins = color === 0 ? swingCount.left : swingCount.right;
+         bins[bin]++;
       }
    }
    return swingCount;
@@ -101,27 +99,30 @@ export function info<T extends ISwingAnalysisBeatmap>(
    difficulty: DifficultyName,
 ): ISwingAnalysis<ISwingAnalysisBaseNote> {
    const interval = 10;
+   const notes = chronological(beatmap.difficulty.colorNotes);
    const spsInfo = {
       characteristic: characteristic,
       difficulty: difficulty,
       red: { perSecond: 0, peak: 0, median: 0, total: 0 },
       blue: { perSecond: 0, peak: 0, median: 0, total: 0 },
       total: { perSecond: 0, peak: 0, median: 0, total: 0 },
-      container: generate(beatmap.difficulty.colorNotes, timeProc),
+      container: generateChronological(notes, timeProc),
    };
-   const duration = Math.max(
-      timeProc.toRealTime(
-         getLastInteractiveTime(beatmap) - getFirstInteractiveTime(beatmap),
-      ),
-      0,
-   );
-   const mapDuration = Math.max(
-      timeProc.toRealTime(getLastInteractiveTime(beatmap)),
-      0,
-   );
-   const swing = count(beatmap.difficulty.colorNotes, mapDuration, timeProc);
-   const swingTotal = swing.left.map((num, i) => num + swing.right[i]);
-   if (swingTotal.reduce((a, b) => a + b) === 0) {
+   const firstTime = timeProc.toRealTime(getFirstInteractiveTime(beatmap));
+   const lastTime = timeProc.toRealTime(getLastInteractiveTime(beatmap));
+   const duration = lastTime - firstTime;
+   const swing = countChronological(notes, Math.max(lastTime, 0), timeProc);
+   const swingTotal = new Array<number>(swing.left.length);
+   let redTotal = 0;
+   let blueTotal = 0;
+   for (let i = 0; i < swingTotal.length; i++) {
+      const red = swing.left[i];
+      const blue = swing.right[i];
+      redTotal += red;
+      blueTotal += blue;
+      swingTotal[i] = red + blue;
+   }
+   if (redTotal + blueTotal === 0) {
       return spsInfo as ISwingAnalysis<T['difficulty']['colorNotes'][number]>;
    }
    const swingIntervalRed: number[] = [];
@@ -144,16 +145,16 @@ export function info<T extends ISwingAnalysisBeatmap>(
       swingIntervalTotal.push(sumRange(swingTotal, sliceStart, sliceEnd) / maxInterval);
    }
 
-   spsInfo.red.total = swing.left.reduce((a, b) => a + b);
-   spsInfo.red.perSecond = swing.left.reduce((a, b) => a + b) / duration;
+   spsInfo.red.total = redTotal;
+   spsInfo.red.perSecond = duration > 0 ? spsInfo.red.total / duration : 0;
    spsInfo.red.peak = calcMaxRollingSps(swing.left, interval);
    spsInfo.red.median = median(swingIntervalRed);
-   spsInfo.blue.total = swing.right.reduce((a, b) => a + b);
-   spsInfo.blue.perSecond = swing.right.reduce((a, b) => a + b) / duration;
+   spsInfo.blue.total = blueTotal;
+   spsInfo.blue.perSecond = duration > 0 ? spsInfo.blue.total / duration : 0;
    spsInfo.blue.peak = calcMaxRollingSps(swing.right, interval);
    spsInfo.blue.median = median(swingIntervalBlue);
    spsInfo.total.total = spsInfo.red.total + spsInfo.blue.total;
-   spsInfo.total.perSecond = swingTotal.reduce((a, b) => a + b) / duration;
+   spsInfo.total.perSecond = duration > 0 ? spsInfo.total.total / duration : 0;
    spsInfo.total.peak = calcMaxRollingSps(swingTotal, interval);
    spsInfo.total.median = median(swingIntervalTotal);
 
