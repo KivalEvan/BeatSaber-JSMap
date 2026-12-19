@@ -6,6 +6,7 @@ import type { IOptimizeOptions } from '../mapping/types/optimize.ts';
 
 import {
    customDataIdentifiers,
+   customDataNull,
    identifierField,
    type IdentifierFields,
    nullableCoordinates,
@@ -120,8 +121,9 @@ export function cleanCustomData(
    data: object | undefined,
    name: string,
    options: IOptimizeOptions,
+   difficultyVersion?: 2 | 3,
 ) {
-   if (data != null) cleanJson(data, name, options, customDataIdentifiers);
+   if (data != null) cleanJson(data, name, options, customDataIdentifiers, difficultyVersion);
 }
 
 function cleanJson(
@@ -130,6 +132,7 @@ function cleanJson(
    name: string,
    options: IOptimizeOptions,
    identifiers: IdentifierFields | undefined,
+   difficultyVersion?: 2 | 3,
 ) {
    const logger = getLogger();
 
@@ -149,9 +152,13 @@ function cleanJson(
          continue;
       }
 
-      // throw or default null to 0
       if (d === null) {
-         if (identifiers === nullableCoordinates) continue;
+         const action = customDataNull(identifiers, k, difficultyVersion);
+         if (action === 'preserve') continue;
+         if (action === 'omit') {
+            delete obj[k];
+            continue;
+         }
          if (options.throwNullish) {
             throw new Error(`null value found in object key ${name}.${k}.}`);
          } else {
@@ -203,6 +210,7 @@ function cleanJson(
             Array.isArray(obj) ? `${name}[${k}]` : `${name}.${k}`,
             options,
             field === true || (!isArray && field === nullableCoordinates) ? undefined : field,
+            difficultyVersion,
          );
 
          // remove unnecessary empty array/object property if exist and not part of schema

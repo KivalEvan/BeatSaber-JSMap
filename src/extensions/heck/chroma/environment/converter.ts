@@ -93,7 +93,7 @@ export function envV3ToV2(env: IChromaEnvironment[]): IV2ChromaEnvironment[] {
             _rotation: e.rotation,
             _localPosition: vectorMul(e.localPosition, 1 / 0.6),
             _localRotation: e.localRotation,
-            _lightID: e.components?.ILightWithId?.lightID,
+            _lightID: e.components?.ILightWithId?.lightID ?? undefined,
          };
       }
       if (e.geometry) {
@@ -143,7 +143,7 @@ export function envV3ToV2(env: IChromaEnvironment[]): IV2ChromaEnvironment[] {
             _rotation: e.rotation,
             _localPosition: vectorMul(e.localPosition, 1 / 0.6),
             _localRotation: e.localRotation,
-            _lightID: e.components?.ILightWithId?.lightID,
+            _lightID: e.components?.ILightWithId?.lightID ?? undefined,
          };
       }
       throw new Error('Error converting environment v3 to v2');

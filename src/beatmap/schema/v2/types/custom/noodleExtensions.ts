@@ -11,12 +11,11 @@ import type { IHeckBase } from './heck.ts';
 /** Noodle Extensions Object interface for Beatmap Object. */
 interface INEObject {
    /**
-    * Beatwalls grid coordinates. Imported maps may omit an axis or use `null`
-    * to fall back to the base grid position.
+    * Beatwalls grid coordinates. A missing or `null` axis uses the base grid position.
     *
     * **Type:** `f32` per axis
     */
-   _position?: Vector2;
+   _position?: Nullable<Vector2>;
    /**
     * World rotation in degrees, as a Y angle or an XYZ tuple.
     *

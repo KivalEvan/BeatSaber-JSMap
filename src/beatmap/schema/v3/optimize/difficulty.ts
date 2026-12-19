@@ -565,7 +565,7 @@ export function optimizeDifficulty(
          o1.k = o1.k.trim();
       }
    }
-   cleanCustomData(d.customData!, `difficulty.customData`, options);
+   cleanCustomData(d.customData!, `difficulty.customData`, options, 3);
    if (isEmpty(d.customData!)) {
       delete d.customData;
    }

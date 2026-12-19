@@ -1,6 +1,5 @@
 import type { ColorArray } from '../../../../../types/colors.ts';
 import type { Easings } from '../../../../../types/easings.ts';
-import type { Nullable } from '../../../../../types/utils.ts';
 import type { Vector3 } from '../../../../../types/vector.ts';
 import type {
    AmbientMode,
@@ -36,18 +35,19 @@ export interface IVivifyAnimatorProperty {
    value: number | boolean | FloatPointDefinition;
 }
 
+/** Omit a setting to leave it unchanged. Set it to null to reset it. */
 export interface IVivifyCameraProperty {
    id?: string;
    properties: {
-      depthTextureMode?: string[];
-      clearFlags?: 'Skybox' | 'SolidColor' | 'Depth' | 'Nothing';
-      backgroundColor: ColorArray[];
+      depthTextureMode?: string[] | null;
+      clearFlags?: 'Skybox' | 'SolidColor' | 'Depth' | 'Nothing' | null;
+      backgroundColor?: ColorArray | null;
       culling?: {
          track: string | string[];
          whitelist?: boolean;
-      };
-      bloomPrePass?: boolean;
-      mainEffect?: boolean;
+      } | null;
+      bloomPrePass?: boolean | null;
+      mainEffect?: boolean | null;
    };
 }
 
@@ -105,10 +105,11 @@ export interface IVivifyCustomEventBlit {
    properties?: IVivifyMaterialProperty[];
 }
 
-export interface IVivifyCustomEventCreateCamera extends Nullable<IVivifyCameraProperty> {
+export interface IVivifyCustomEventCreateCamera {
    id: string;
    texture?: string;
    depthTexture?: string;
+   properties?: IVivifyCameraProperty['properties'];
 }
 
 /** Create a named render texture for use by Vivify events and shaders. */
@@ -206,7 +207,7 @@ export interface IVivifyCustomEventSetAnimatorProperty {
 
 export interface IVivifyCustomEventSetCameraProperty {
    id?: string;
-   properties: IVivifyCameraProperty;
+   properties: IVivifyCameraProperty['properties'];
 }
 
 /** Assign prefabs to objects on specified tracks or to a saber. */

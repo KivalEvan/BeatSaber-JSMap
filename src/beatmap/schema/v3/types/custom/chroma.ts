@@ -56,11 +56,11 @@ export interface IChromaComponentLightWithID {
     */
    type?: number;
    /**
-    * Assign lightID value.
+    * Request a light ID. A null ID leaves the choice to Chroma.
     *
     * **Type:** `i32`
     */
-   lightID?: number;
+   lightID?: number | null;
 }
 
 export interface IChromaComponentBloomFogEnvironment {

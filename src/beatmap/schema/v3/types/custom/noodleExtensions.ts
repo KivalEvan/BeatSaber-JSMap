@@ -10,12 +10,11 @@ import type { IHeckBase } from './heck.ts';
 /** Noodle Extensions Object interface for Beatmap Object. */
 interface INEObject {
    /**
-    * Beatwalls grid coordinates. Imported maps may omit an axis or use `null`
-    * to fall back to the base grid position.
+    * Beatwalls grid coordinates. A missing or `null` axis uses the base grid position.
     *
     * **Type:** `f32` per axis
     */
-   coordinates?: Vector2;
+   coordinates?: Nullable<Vector2>;
    /**
     * World rotation in degrees, as a Y angle or an XYZ tuple.
     *
@@ -60,12 +59,11 @@ export interface INENote extends INEObject {
 /** Noodle Extensions data for arcs and chains. */
 export interface INESlider extends INENote {
    /**
-    * Tail coordinates. Imported maps may omit an axis or use `null`
-    * to fall back to the base tail position.
+    * Tail coordinates. A missing or `null` axis uses the base tail position.
     *
     * **Type:** `f32` per axis
     */
-   tailCoordinates?: Vector2;
+   tailCoordinates?: Nullable<Vector2>;
 }
 
 /**

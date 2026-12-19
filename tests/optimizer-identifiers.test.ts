@@ -150,12 +150,65 @@ Deno.test('Vivify chain element prefab assignments preserve authored track names
    assertEquals(saved.customData?.customEvents, [event, legacy]);
 });
 
+Deno.test('Vivify camera resets survive strict and relaxed cleanup', () => {
+   const customEvents: v3.ICustomEvent[] = [
+      { b: 0, t: 'CreateCamera', d: { id: 'cam', properties: { backgroundColor: [0, 0, 1] } } },
+      { b: 48, t: 'SetCameraProperty', d: { properties: { culling: { track: ' Notes ' } } } },
+      { b: 112, t: 'SetCameraProperty', d: { properties: { culling: null } } },
+      {
+         b: 144,
+         t: 'SetCameraProperty',
+         d: {
+            properties: {
+               depthTextureMode: null,
+               clearFlags: null,
+               backgroundColor: null,
+               bloomPrePass: null,
+               mainEffect: null,
+            },
+         },
+      },
+   ];
+   const map = loadDifficulty({ version: '3.3.0', customData: { customEvents } }, 3);
+   for (const throwNullish of [true, false]) {
+      const saved = saveDifficulty(map, 3, { optimize: { throwNullish } });
+      assertEquals(saved.customData?.customEvents, customEvents);
+   }
+
+   const misplaced = { b: 112, t: 'SetCameraProperty', d: { depthTextureMode: null } };
+   const invalid = loadDifficulty({ version: '3.3.0', customData: { customEvents: [misplaced] } });
+   assertThrows(() => saveDifficulty(invalid), Error, 'depthTextureMode');
+});
+
+Deno.test('Old ChroMapper nulls leave BPM markers and Chroma light assignments intact', () => {
+   const marker = { _time: 8, _BPM: 150, _beatsPerBar: 4, _metronomeOffset: 4 };
+   const legacy = loadDifficulty({
+      _version: '2.0.0',
+      _customData: { _BPMChanges: [{ ...marker, _customData: null }] },
+   });
+   assertEquals(saveDifficulty(legacy, 2)._customData?._BPMChanges, [marker]);
+
+   const ring = { id: 'Ring', lookupMethod: 'Contains' as const, active: false };
+   const environment = [
+      { ...ring, components: { ILightWithId: { lightID: null } } },
+      { ...ring, components: { ILightWithId: { type: 2, lightID: null } } },
+      { ...ring, components: { ILightWithId: { lightID: 0 } } },
+   ];
+   const map = loadDifficulty({ version: '3.3.0', customData: { environment } });
+   assertEquals(saveDifficulty(map, 3).customData?.environment, [
+      ring,
+      { ...ring, components: { ILightWithId: { type: 2 } } },
+      environment[2],
+   ]);
+   assertEquals(map.difficulty.customData.environment, environment);
+});
+
 Deno.test('Optimized saves preserve Noodle coordinate axes that fall back to the grid', () => {
-   const legacy = {
+   const legacy: v2.IDifficulty = {
       _version: '2.6.0',
       _notes: [{ _lineIndex: 3, _customData: { _position: [null, 1.5] } }],
    };
-   const modern = {
+   const modern: v3.IDifficulty = {
       version: '3.3.0',
       sliders: [{
          y: 2,
@@ -171,9 +224,9 @@ Deno.test('Optimized saves preserve Noodle coordinate axes that fall back to the
    });
 
    assertEquals(savedV2._notes?.[0]._customData?._position, [null, 1.5]);
-   assertEquals<Record<string, unknown> | undefined>(
+   assertEquals(
       savedV3.sliders?.[0].customData,
-      modern.sliders[0].customData,
+      modern.sliders?.[0].customData,
    );
    assertEquals(savedV3.customData?.fakeColorNotes?.[0].customData?.coordinates, [null, 1]);
 });

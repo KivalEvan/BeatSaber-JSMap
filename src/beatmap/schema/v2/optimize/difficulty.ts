@@ -78,7 +78,7 @@ export function optimizeDifficulty(
       }
       if (options.purgeZeros) purgeZeros(o1);
    }
-   cleanCustomData(data._customData!, 'difficulty._customData', options);
+   cleanCustomData(data._customData!, 'difficulty._customData', options, 2);
    if (isEmpty(data._customData!)) {
       delete data._customData;
    }

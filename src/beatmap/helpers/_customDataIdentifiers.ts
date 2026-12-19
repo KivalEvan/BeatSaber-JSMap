@@ -41,7 +41,16 @@ const animationFields: IdentifierFields = {
 };
 
 const trackAnimation = { ...tracks, ...animationFields };
-const cameraTracks = { properties: { culling: tracks } };
+const cameraProperties: IdentifierFields = { culling: tracks };
+const camera = { properties: cameraProperties };
+const cameraResets = [
+   'depthTextureMode',
+   'clearFlags',
+   'backgroundColor',
+   'culling',
+   'bloomPrePass',
+   'mainEffect',
+];
 const eventDataFields: IdentifierFields = {
    AnimateTrack: {
       ...trackAnimation,
@@ -65,8 +74,8 @@ const eventDataFields: IdentifierFields = {
       TubeBloomPrePassLight: { colorAlphaMultiplier: true, bloomFogIntensityMultiplier: true },
    },
    InstantiatePrefab: tracks,
-   CreateCamera: cameraTracks,
-   SetCameraProperty: cameraTracks,
+   CreateCamera: camera,
+   SetCameraProperty: camera,
    AssignObjectPrefab: {
       colorNotes: tracks,
       burstSliders: tracks,
@@ -93,6 +102,8 @@ const objectFields: IdentifierFields = {
 const fakeObjects: IdentifierFields = { [entries]: { customData: objectFields } };
 const material: IdentifierFields = { [exactString]: true, ...tracks };
 const materials: IdentifierFields = { [entries]: material };
+const bpmChange: IdentifierFields = {};
+const lightWithId: IdentifierFields = {};
 const environment: IdentifierFields = {
    [entries]: {
       ...tracks,
@@ -100,6 +111,7 @@ const environment: IdentifierFields = {
       _id: true,
       geometry: { material },
       _geometry: { _material: material },
+      components: { ILightWithId: lightWithId },
    },
 };
 
@@ -107,6 +119,7 @@ export const customDataIdentifiers: IdentifierFields = {
    ...objectFields,
    customEvents,
    _customEvents: customEvents,
+   _BPMChanges: { [entries]: bpmChange },
    _pointDefinitions: { [entries]: { _name: true } },
    environment,
    _environment: environment,
@@ -117,6 +130,20 @@ export const customDataIdentifiers: IdentifierFields = {
    fakeObstacles: fakeObjects,
    fakeBurstSliders: fakeObjects,
 };
+
+/** Vivify resets require a present key. Old ChroMapper exports also contain unused nulls. */
+export function customDataNull(
+   fields: IdentifierFields | undefined,
+   key: string,
+   difficultyVersion: 2 | 3 | undefined,
+) {
+   if (fields === nullableCoordinates) return 'preserve';
+   if (difficultyVersion === 2 && fields === bpmChange && key === '_customData') return 'omit';
+   if (difficultyVersion === 3) {
+      if (fields === lightWithId && key === 'lightID') return 'omit';
+      if (fields === cameraProperties && cameraResets.includes(key)) return 'preserve';
+   }
+}
 
 export function identifierField(
    fields: IdentifierFields | undefined,
