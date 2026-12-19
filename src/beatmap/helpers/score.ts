@@ -87,7 +87,7 @@ export function calculateScore<T extends IScoreBeatmapSubset>(
          const index = tailTime < time ? links - i : i + 1;
          elements.push({
             type: ScoreType.CHAIN_ELEMENT,
-            time: lerp(index / links, time, tailTime),
+            time: index === links ? tailTime : lerp(index / links, time, tailTime),
          });
       }
    }

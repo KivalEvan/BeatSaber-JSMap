@@ -32,6 +32,24 @@ Deno.test('long chains keep scoring at 8x after the multiplier caps', () => {
    assertThrows(() => calculateScore(beatmap), RangeError);
 });
 
+Deno.test('the final chain link stays tied with notes at the authored tail beat', () => {
+   for (
+      const { time, tailTime, noteTimes, score } of [
+         { time: 0.8, tailTime: 3.36, noteTimes: [1.28, 1.92, 2.56, 3.36], score: 1085 },
+         { time: 3.36, tailTime: 0.7, noteTimes: [0.1, 0.2, 0.3, 0.4, 0.7], score: 1455 },
+      ]
+   ) {
+      const beatmap = wrapper.createBeatmap({
+         difficulty: {
+            colorNotes: [{ time }, ...noteTimes.map((time) => ({ time, color: 1 as const }))],
+            chains: [{ time, tailTime, sliceCount: 2 }],
+         },
+      });
+      assertEquals(wrapper.createChainLinks(beatmap.difficulty.chains[0], {})[0].time, tailTime);
+      assertEquals(calculateScore(beatmap), score);
+   }
+});
+
 Deno.test('only matching arc endpoints take scoring priority over a chain head', () => {
    const arc = {
       time: 1,

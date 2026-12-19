@@ -59,11 +59,14 @@ export function createChainLinks(
    const p1: Vector2 = [Math.cos(f) * controlDistance, Math.sin(f) * controlDistance];
 
    const result: IWrapChainLink[] = [];
-   for (let index = 1; index < sliceCount; index++) {
-      const alpha = index / (sliceCount - 1);
+   const linkCount = sliceCount - 1;
+   for (let index = 1; index <= linkCount; index++) {
+      const alpha = index / linkCount;
       let [pos, tangent] = bezierQuad([0, 0], p1, p2, alpha * chain.squish);
       pos = vectorAdd(position, pos);
-      const linkTime = lerp(alpha, chain.time, chain.tailTime);
+      const linkTime = index === linkCount
+         ? chain.tailTime
+         : lerp(alpha, chain.time, chain.tailTime);
       result.push({
          time: linkTime,
          color: chain.color,
