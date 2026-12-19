@@ -1,5 +1,19 @@
 import type { IWrapBeatmap } from '../schema/wrapper/types/beatmap.ts';
+import { hasDefaultArrayConstructor } from '../../utils/misc/_arrayConstructor.ts';
 import { setJsonProperty } from '../../utils/misc/_jsonProperty.ts';
+
+function captureColumn<T, K extends keyof T>(items: T[], key: K): T[K][] {
+   const map = items.map;
+   if (map !== Array.prototype.map || !hasDefaultArrayConstructor(items)) {
+      return Reflect.apply(map, items, [(item: T) => item[key]]);
+   }
+   const values = new Array<T[K]>(items.length);
+   for (let i = 0; i < values.length; i++) {
+      // Match map's initial length and skip holes even if a getter changes the source.
+      if (i in items) values[i] = items[i][key];
+   }
+   return values;
+}
 
 // Save only the columns replaced by the built-in converters. Nested custom
 // data and lighting payloads stay shared, including transfer-mode aliases.
@@ -10,10 +24,10 @@ export function captureConversion(data: IWrapBeatmap, target: number, sort: bool
    const restore: (() => void)[] = [];
 
    function column<T, K extends keyof T>(items: T[], key: K) {
-      const values = items.map((item) => item[key]);
+      const values = captureColumn(items, key);
       restore.push(() => {
          values.forEach((value, i) => items[i][key] = value);
-         items.length = values.length;
+         if (items.length !== values.length) items.length = values.length;
       });
    }
 
@@ -61,8 +75,11 @@ export function captureConversion(data: IWrapBeatmap, target: number, sort: bool
       if (!items.length) return;
       const original = items.slice();
       restore.push(() => {
-         items.length = original.length;
-         original.forEach((item, i) => items[i] = item);
+         // Unchanged slots and lengths may be read-only even when the elements are mutable.
+         if (items.length !== original.length) items.length = original.length;
+         original.forEach((item, i) => {
+            if (items[i] !== item) items[i] = item;
+         });
       });
    }
    if (sort && 'sort' in data && typeof data.sort === 'function') {

@@ -3,6 +3,7 @@ import {
    assertEquals,
    assertExists,
    assertThrows,
+   Beatmap,
    convertBeatmap,
    loadDifficulty,
    loadLightshow,
@@ -19,6 +20,51 @@ import {
 } from './fixtureAssertions.ts';
 
 const directory = './tests/resources/examples';
+
+Deno.test('Rejected v2 saves restore frozen basic event arrays and their entries', () => {
+   for (const basicBeatmapEvents of [[], [{ b: 1, et: 0, i: 1, customData: { lightID: 3 } }]]) {
+      const map = loadDifficulty({
+         version: '3.3.0',
+         colorNotes: [{ b: 2, d: 1, a: 15 }],
+         burstSliders: [{ b: 2, tb: 3, sc: 3 }],
+         basicBeatmapEvents,
+      });
+      const { basicEvents } = map.lightshow;
+      const [event] = basicEvents;
+      const customData = event?.customData;
+      const before = structuredClone(map);
+      Object.freeze(basicEvents);
+
+      assertThrows(() => saveDifficulty(map, 2), Error, 'not compatible with v2');
+      assertEquals(map, before);
+      assert(map.lightshow.basicEvents === basicEvents && basicEvents[0] === event);
+      assert(event?.customData === customData);
+   }
+});
+
+Deno.test('A frozen basic event array preserves the sort error and restores earlier sorts', () => {
+   const map = new Beatmap({
+      version: 3,
+      difficulty: { colorNotes: [{ time: 2, direction: 1, angleOffset: 15 }, { time: 1 }] },
+      lightshow: {
+         basicEvents: [{ time: 2, customData: { lightID: 3 } }, { time: 1 }],
+      },
+   });
+   const { basicEvents, colorNotes } = map;
+   const [event] = basicEvents;
+   const [note] = colorNotes;
+   const { customData } = event;
+   const before = JSON.stringify(map);
+   Object.freeze(basicEvents);
+   const sortError = assertThrows(() => map.lightshow.sort(), TypeError);
+
+   const saveError = assertThrows(() => saveDifficulty(map, 2), TypeError);
+   assertEquals(saveError.message, sortError.message);
+   assertEquals(JSON.stringify(map), before);
+   assert(map.basicEvents === basicEvents && basicEvents[0] === event);
+   assert(map.colorNotes === colorNotes && colorNotes[0] === note);
+   assert(event.customData === customData);
+});
 
 function throughJson<T>(value: T): T {
    return JSON.parse(JSON.stringify(value));
