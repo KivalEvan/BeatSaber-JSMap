@@ -22,8 +22,9 @@ import { saveBeatmap, tag } from './_main.ts';
  * const json = saveAudioData(audio, 4);
  * ```
  *
- * @throws If the source or target version is invalid, conversion fails, or
- * enabled validation rejects the result.
+ * @throws {TypeError} If the wrapper or a hook result is not a JSON object.
+ * @throws {Error} If a version is missing or unsupported, a mismatch is disallowed, or conversion,
+ * validation or serialization fails.
  */
 export function saveAudioData<
    TVersion extends InferBeatmapVersion<'audioData'>,
@@ -34,6 +35,10 @@ export function saveAudioData<
    version?: TVersion | null,
    options?: ISaveOptions<'audioData', TVersion, TWrapper, TSerial>,
 ): TSerial;
+/**
+ * @throws If the input, version or a hook result is invalid, or conversion, validation or
+ * serialization fails.
+ */
 export function saveAudioData<
    TVersion extends InferBeatmapVersion<'audioData'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'audioData'>,

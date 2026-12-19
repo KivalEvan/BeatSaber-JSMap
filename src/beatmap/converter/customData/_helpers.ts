@@ -95,6 +95,7 @@ export const animationV2Names = {
    time: '_time',
 };
 
+/** @throws {Error} If both `_customEvents` and `customEvents` contain entries. */
 export function checkCustomEventLists(data: ICustomDataDifficulty): void {
    if (data.customEvents?.length && data._customEvents?.length) {
       throw new Error('Resolve both _customEvents and customEvents before converting custom data.');
@@ -103,6 +104,10 @@ export function checkCustomEventLists(data: ICustomDataDifficulty): void {
 
 // Transform events and environments before changing objects. The converter only
 // replaces top-level entries, so keep both the payloads and the caller's root.
+/**
+ * @throws {Error} If both custom event lists contain entries or the supplied converter rejects the
+ * draft.
+ */
 export function convertDifficultyCustomData(
    data: ICustomDataDifficulty,
    convert: (draft: ICustomDataDifficulty) => void,

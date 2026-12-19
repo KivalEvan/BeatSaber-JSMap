@@ -57,6 +57,7 @@ function deserializeIndexFilterDirect(
    };
 }
 
+/** @throws {Error} If an event reference cannot be resolved in `lightColorEvents`. */
 function deserializeLightColorEventsDirect(
    references: IObject[] | undefined,
    source: ILightColorEvent[] | undefined,
@@ -78,6 +79,7 @@ function deserializeLightColorEventsDirect(
    }) ?? [];
 }
 
+/** @throws {Error} If an event reference cannot be resolved in `lightRotationEvents`. */
 function deserializeLightRotationEventsDirect(
    references: IObject[] | undefined,
    source: ILightRotationEvent[] | undefined,
@@ -97,6 +99,7 @@ function deserializeLightRotationEventsDirect(
    }) ?? [];
 }
 
+/** @throws {Error} If an event reference cannot be resolved in `lightTranslationEvents`. */
 function deserializeLightTranslationEventsDirect(
    references: IObject[] | undefined,
    source: ILightTranslationEvent[] | undefined,
@@ -114,6 +117,7 @@ function deserializeLightTranslationEventsDirect(
    }) ?? [];
 }
 
+/** @throws {Error} If an event reference cannot be resolved in `floatFxEvents`. */
 function deserializeFxEventsDirect(
    references: IObject[] | undefined,
    source: IFxEventFloat[] | undefined,
@@ -131,6 +135,7 @@ function deserializeFxEventsDirect(
    }) ?? [];
 }
 
+/** @throws {Error} If a color box, filter, or event reference cannot be resolved. */
 function deserializeLightColorEventBoxDirect(
    reference: IEventBox,
    data: ILightshow,
@@ -151,6 +156,7 @@ function deserializeLightColorEventBoxDirect(
    };
 }
 
+/** @throws {Error} If a rotation box, filter, or event reference cannot be resolved. */
 function deserializeLightRotationEventBoxDirect(
    reference: IEventBox,
    data: ILightshow,
@@ -173,6 +179,7 @@ function deserializeLightRotationEventBoxDirect(
    };
 }
 
+/** @throws {Error} If a translation box, filter, or event reference cannot be resolved. */
 function deserializeLightTranslationEventBoxDirect(
    reference: IEventBox,
    data: ILightshow,
@@ -203,6 +210,7 @@ function deserializeLightTranslationEventBoxDirect(
    };
 }
 
+/** @throws {Error} If an FX box, filter, or event reference cannot be resolved. */
 function deserializeFxEventBoxDirect(
    reference: IEventBox,
    data: ILightshow,
@@ -223,6 +231,7 @@ function deserializeFxEventBoxDirect(
    };
 }
 
+/** @throws {Error} If any color box, filter, or event reference cannot be resolved. */
 function deserializeLightColorEventBoxGroupDirect(
    source: IEventBoxGroup,
    data: ILightshow,
@@ -240,6 +249,7 @@ function deserializeLightColorEventBoxGroupDirect(
    };
 }
 
+/** @throws {Error} If any rotation box, filter, or event reference cannot be resolved. */
 function deserializeLightRotationEventBoxGroupDirect(
    source: IEventBoxGroup,
    data: ILightshow,
@@ -257,6 +267,7 @@ function deserializeLightRotationEventBoxGroupDirect(
    };
 }
 
+/** @throws {Error} If any translation box, filter, or event reference cannot be resolved. */
 function deserializeLightTranslationEventBoxGroupDirect(
    source: IEventBoxGroup,
    data: ILightshow,
@@ -274,6 +285,7 @@ function deserializeLightTranslationEventBoxGroupDirect(
    };
 }
 
+/** @throws {Error} If any FX box, filter, or event reference cannot be resolved. */
 function deserializeFxEventBoxGroupDirect(
    source: IEventBoxGroup,
    data: ILightshow,
@@ -538,7 +550,8 @@ function appendFxEventBoxGroups(
  * @param data The unwrapped beatmap object.
  * @returns New schema data. Unsupported legacy event-only data is converted
  * to waypoint lanes for cleanup without mutating the wrapper or its custom data.
- * @throws If legacy rotation events coexist with nonzero native lanes.
+ * @throws {Error} If a v4 wrapper contains legacy rotation events and nonzero native
+ * lane rotations on difficulty objects or waypoints.
  */
 export function serializeLightshow(data: IWrapBeatmap): ILightshow {
    const json: Required<ILightshow> = {
@@ -609,6 +622,7 @@ export function serializeLightshow(data: IWrapBeatmap): ILightshow {
  * @param data The serialized schema object.
  * @param options Deserialization polyfills and custom data ownership options.
  * @returns The unwrapped beatmap object.
+ * @throws {Error} If an indexed lightshow record cannot resolve its data row.
  */
 export function deserializeLightshow(
    data: ILightshow,

@@ -24,6 +24,10 @@ export class EnvironmentGroup {
    }
 
    place(options: IChromaEnvironmentPlacement): IChromaEnvironment[];
+   /**
+    * @throws {RangeError} If appending the group exceeds the runtime's function
+    * argument limit or the destination's maximum array length.
+    */
    place(
       options: IChromaEnvironmentPlacement,
       insertTo: IChromaEnvironment[],

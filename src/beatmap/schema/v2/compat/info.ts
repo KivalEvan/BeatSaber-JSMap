@@ -5,6 +5,9 @@ import { tag } from './_common.ts';
 
 /**
  * Check if beatmap info is compatible with v2 `Info` schema.
+ *
+ * @throws {Error} If `options.throwOn.incompatibleObject` is enabled and the info has
+ * nonzero LUFS or a separate preview file.
  */
 export function compatInfo<T extends IWrapInfo>(
    info: T,

@@ -1,15 +1,22 @@
 import { createRotationLaneLookup } from '../../helpers/rotation.ts';
 import type { IWrapBeatmap } from '../wrapper/types/beatmap.ts';
 
-// Internal to legacy-v4 migration. Keep the schema path independent of the
-// version converters; serialization only changes its new output records.
+/**
+ * Build a lane lookup for legacy v4 migration. Keep the schema path independent
+ * of the version converters so serialization only changes its new output records.
+ *
+ * @throws {Error} If a difficulty object or waypoint has a nonzero native lane rotation.
+ */
 export function legacyRotationLaneAt(data: IWrapBeatmap): (beat: number) => number {
    assertLegacyRotationOnly(data);
    return createRotationLaneLookup(data.difficulty.rotationEvents);
 }
 
-// Unsupported legacy tables have no defined precedence over native lanes.
-// Reject mixed data during optional cleanup rather than choose an orientation.
+/**
+ * Check native lanes before cleanup because legacy tables have no defined precedence.
+ *
+ * @throws {Error} If a difficulty object or waypoint has a nonzero native lane rotation.
+ */
 export function assertLegacyRotationOnly(data: IWrapBeatmap): void {
    assertNoNativeLanes(data.difficulty.colorNotes);
    assertNoNativeLanes(data.difficulty.bombNotes);
@@ -19,6 +26,7 @@ export function assertLegacyRotationOnly(data: IWrapBeatmap): void {
    assertNoNativeLanes(data.lightshow.waypoints);
 }
 
+/** @throws {Error} If any object has a nonzero head or tail lane rotation. */
 function assertNoNativeLanes(
    objects: readonly { laneRotation: number; tailLaneRotation?: number }[],
 ): void {

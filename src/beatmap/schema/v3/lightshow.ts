@@ -67,6 +67,7 @@ export function serializeLightshow(data: IWrapBeatmap): ILightshow {
  * @param data The serialized schema object.
  * @param options Deserialization polyfills and custom data ownership options.
  * @returns The unwrapped beatmap object.
+ * @throws {Error} If an FX event index does not resolve to a row in `_fxEventsCollection._fl`.
  */
 export function deserializeLightshow(
    data: ILightshow,

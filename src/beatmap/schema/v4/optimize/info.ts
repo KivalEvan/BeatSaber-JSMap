@@ -6,6 +6,9 @@ import { isEmpty } from '../../../../utils/misc/json.ts';
 
 /**
  * Optimize v4 `Info` schema data.
+ *
+ * @throws {Error} If `options.throwNullish` is enabled and custom data cleanup finds
+ * an unexpected `null` value, `undefined` array element, or hole in an array.
  */
 export function optimizeInfo(data: IInfo, options: IOptimizeOptions) {
    if (options.floatTrim) {

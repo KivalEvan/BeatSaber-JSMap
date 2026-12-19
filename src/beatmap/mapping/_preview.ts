@@ -22,6 +22,12 @@ export function copyForConverter(data: IWrapBeatmap): IWrapBeatmap {
 
 // A repeat can emit thousands of identical payloads. Check each transform once
 // without expanding the track, and leave unrelated lighting data alone.
+/**
+ * @throws {RangeError} If an AnimateTrack repeat is invalid, the expanded events exceed the
+ * array length limit, or the final beat is nonfinite.
+ * @throws {Error} If a transform, environment entry or rotation cannot be converted to the target
+ * format.
+ */
 export function previewDifficulty(
    data: IWrapBeatmap,
    target: Version,

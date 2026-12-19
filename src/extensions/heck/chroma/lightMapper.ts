@@ -22,6 +22,11 @@ import type {
    IIndexFilterDivision,
 } from './types/lightMapper.ts';
 
+/**
+ * @throws {RangeError} If the pulse beat bounds are nonfinite, the pulse interval
+ * cannot advance, or expansion exceeds the maximum array length.
+ * @throws {DOMException} With the name `DataCloneError` if the pulse event cannot be cloned.
+ */
 function appendPulses(
    events: IWrapBasicEvent[],
    previousEvent: IWrapBasicEvent,
@@ -73,6 +78,11 @@ export class LightMapper {
       this.environment = environment;
    }
 
+   /**
+    * Queue a light event box.
+    *
+    * @throws {RangeError} If a Step and Offset index filter's step is not a positive safe integer.
+    */
    light(
       time: number,
       type: 0 | 1 | 2 | 3 | 4 | 6 | 7 | 10 | 11,
@@ -177,6 +187,17 @@ export class LightMapper {
       return 1 + color * 4 + transitionValue[transition];
    }
 
+   /**
+    * Expand the queued light event boxes into basic events.
+    *
+    * @throws {RangeError} If the pulse beat bounds are nonfinite, the pulse interval
+    * cannot advance, or expanding or appending events exceeds the maximum array length.
+    * @throws {TypeError} If a queued event box has no light IDs for its event type
+    * and environment and no explicit IDs were supplied, or an easing used for
+    * distribution does not resolve to a function.
+    * @throws {DOMException} With the name `DataCloneError` if `structuredClone` cannot copy
+    * a pulse event's custom data.
+    */
    process(mapData: IWrapBeatmapSubset<'basicEvents'>, overwrite = true): void {
       const events = [...this.events];
       this.queue.sort((a, b) => a.time - b.time);

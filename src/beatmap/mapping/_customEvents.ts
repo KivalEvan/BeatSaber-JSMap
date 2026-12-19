@@ -21,6 +21,10 @@ function isTrackEvent(type: string): boolean {
       type === 'AssignTrackParent' || type === 'AssignPlayerToTrack';
 }
 
+/**
+ * @throws {Error} If conversion finds competing event lists or ambiguous v2 fog, or if
+ * `throwOn.incompatibleObject` rejects an unsupported event.
+ */
 export function checkCustomEvents(
    data: IWrapBeatmap,
    target: Version,

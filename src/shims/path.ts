@@ -1,6 +1,7 @@
 import pathMod from './_path.ts';
 import type { IShimsPath } from './types.ts';
 
+/** @throws {Error} Always, for an unavailable path operation. */
 function noPathFunctionProvided(): never {
    throw new Error(
       '`path` function not provided; please supply `path` function inside the `path` object from the module',

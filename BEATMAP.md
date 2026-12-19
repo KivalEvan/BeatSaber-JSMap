@@ -10,12 +10,13 @@ For the game formats, see the
 ## Version and Conversion
 
 Loading without a target version uses the detected source version. Saving without a target version
-uses the wrapper version. A different target version converts the wrapper by default. Saving also
-optimizes the serialized output by default. Conversion can change data that the target format cannot
-represent directly.
+uses the wrapper version. Saving optimizes the serialized output by default. A different target
+version also converts the wrapper in place.
+[Check compatibility](./GUIDE.md#checking-a-difficulty-export) before converting a difficulty if the
+target format cannot represent all of its data.
 
 ```ts
-import { loadDifficulty, saveDifficulty, type v3 } from '@kvl/bsmap';
+import { loadDifficulty, saveDifficulty, type v3 } from 'bsmap';
 
 const source: v3.IDifficulty = {
    version: '3.3.0',
@@ -26,27 +27,53 @@ beatmap.difficulty.colorNotes[0].time = 8;
 const output = saveDifficulty(beatmap, 3);
 ```
 
-## Notables
+## Game compatibility
 
-### General
+Beat Saber 1.47.0 uses `Info.dat` to find the files. Each difficulty's version determines how the
+game reads it. These rules apply regardless of your JSMap version.
 
-- Environment does not require any version and can be loaded in any info and beatmap version
-  - Only beatmap version has to be compatible in order to fully light in said environment
-- Missing environment (old game version or mistyped name) will always default to
-  `DefaultEnvironment`
-- v3 environment can be lit with v2 beatmap so long the environment has available basic event
+| Difficulty | Info to use | Where the game reads lighting                |
+| ---------- | ----------- | -------------------------------------------- |
+| v1 or v2   | v2 or v4    | Events in the difficulty                     |
+| v3         | v2 or v4    | Events and event boxes in the difficulty     |
+| v4         | v4          | The v4 file named by `lightshowDataFilename` |
 
-### v2 Info
+A v4 difficulty needs the AudioData file named by `audio.audioDataFilename`. A v2 `BPMInfo.dat`
+cannot replace it. Without a separate lightshow, the game can use fallback lighting. For v3 and
+earlier difficulties, the game ignores a separate lightshow even with v4 Info.
 
-- Able to load v2 and v3 beatmap
-- Unable to load v4 beatmap as it rely on v4 audio data which is present in v4 info.
-  - `BPMInfo.dat` is not read for this case.
+### Legacy Info
 
-### v4 Info
+JSMap's v1 Info format uses `songName` and `difficultyLevels` without a version field. The game
+expects a different v1 layout with `_difficultyBeatmaps`. Adding `_version` alone will not work.
 
-- Able to load v2 and v3 beatmap, alongside with the lightshow content without the need to provide
-  `BeatmapLightshowFile`
-  - v4 beatmap may also load without lightshow file but will show empty/static light
+- **Exporting JSMap's legacy Info.** Use `saveInfo(info, 2)` and check that the song and difficulty
+  filenames match the files on disk.
+- **Importing the game's v1 Info.** Convert the Info file to v2 before loading it in JSMap. Group
+  the difficulties under `_difficultyBeatmapSets`. Loading the original file directly can leave the
+  difficulty list empty.
+
+### SongCore
+
+Two differences matter when editing older maps for SongCore 3.17.0.
+
+- **Event type 10.** In v2 difficulties older than 2.5.0, JSMap and the base game read `_type: 10`
+  as a BPM change.
+  [SongCore keeps it as lighting](https://github.com/Kylemc1413/SongCore/blob/6033363ea10ca5eec705a1d1ab93d966e74db235/source/SongCore/Hooks/YeetLegacyBpmEventsHook.cs#L10-L31).
+  Check these events before loading an old map. If they control lights, preserve them as basic
+  events when migrating to v2.6. A normal v2 round trip through JSMap writes them as BPM events
+  (`_type: 100`), which can change note timing.
+- **Version keys.** Use only `_version` for v2 difficulties and `version` for v3 and v4. With both
+  keys present, JSMap and the game prefer `_version`.
+  [SongCore scans the JSON in order](https://github.com/Kylemc1413/SongCore/blob/6033363ea10ca5eec705a1d1ab93d966e74db235/source/SongCore/Hooks/BeatmapVersionDetectionHook.cs#L28-L50)
+  and can choose a different version.
+
+### Environments
+
+- The Info version does not restrict the environment. The difficulty needs lighting that the
+  environment supports.
+- Missing or unrecognized environments fall back to `DefaultEnvironment`.
+- A v2 difficulty can light a v3 environment that supports basic events.
 
 ## Differences
 
@@ -60,7 +87,7 @@ Legend:
 
 ### Info
 
-|                            | v4 (4.0.1)              | v2 (2.1.0)                                                   | v1 (1.0.0)            |
+|                            | v4 (4.0.1)              | v2 (2.1.0)                                                   | v1 (legacy)           |
 | -------------------------- | ----------------------- | ------------------------------------------------------------ | --------------------- |
 | Audio Data File            | ✅                      | ⚠️ Exist as BPMInfo.dat; not required                        | ❌                    |
 | Audio LUFS                 | ✅                      | ❌                                                           | ❌                    |
@@ -109,6 +136,9 @@ Legend:
 
 ### Lightshow
 
+Beat Saber loads standalone lightshows in v4 format. The v3 column describes lighting embedded in
+the difficulty file.
+
 |                                        | v4 (4.0.0) | v3 (3.x.x) |
 | -------------------------------------- | ---------- | ---------- |
 | Waypoint                               | ✅         | ❌         |
@@ -127,7 +157,7 @@ Legend:
 
 ### Info
 
-|                            | v4 (4.0.1)                            | v2 (2.1.0)                                               | v1 (1.0.0)            |
+|                            | v4 (4.0.1)                            | v2 (2.1.0)                                               | v1 (legacy)           |
 | -------------------------- | ------------------------------------- | -------------------------------------------------------- | --------------------- |
 | Audio Data File            |                                       | ⚠️ Exist as BPMInfo.dat; not required                    | ❌                    |
 | Audio LUFS                 |                                       | ❌                                                       | ❌                    |
@@ -208,14 +238,18 @@ For this legacy cleanup, execution time comes from `spawnRotationsData.t`, not t
 precedence is defined. The game ignores the legacy tables. Current-v4 conversion preserves existing
 endpoint lanes and NJS events.
 
-v4 → v2/v3 conversion builds one global rotation timeline from native object lanes. Slider heads and
-tails use their own beats, and lanes that differ by a full turn are equivalent. If objects or slider
-endpoints need different rotations at the same beat, conversion rejects them before changing the
-wrapper. It does not generate mod overrides to resolve the conflict.
+Only v4 can store NJS events. Saving a difficulty with NJS events as v1, v2 or v3 fails by default,
+even when the map uses Mapping Extensions. Allowing incompatible object loss drops those events from
+the output.
+
+Converting v4 to v1, v2 or v3 builds one global rotation timeline from native object lanes. Slider
+heads and tails use their own beats, and lanes that differ by a full turn are equivalent. If objects
+or slider endpoints need different rotations at the same beat, conversion rejects them before
+changing the wrapper. It does not generate mod overrides to resolve the conflict.
 
 Authored mod overrides stay in custom data and do not set the vanilla lane or rotation event value.
-The v2 event serializer still uses extended \`_value\` encodings for angles outside the fixed event
-table. These encodings are not vanilla v2 rotation values.
+The v1 and v2 serializers encode -60° as the vanilla event value `0`. Angles outside the fixed event
+table use Mapping Extensions `_value` encodings.
 
 Downgrading arbitrary note angles uses Noodle Extensions or Mapping Extensions syntax. The caller
 must add the required mod to Info metadata. Difficulty conversion does not receive the Info file.
@@ -225,20 +259,7 @@ modifiers, mixed note/transform track arrays, and independent transform/offset p
 require manual conversion and produce explicit errors. Shared actor tracks and parent/player
 composition remain unverified in the game.
 
-Versionless v1 Info uses its legacy field names for format detection. Its `oneSaber` flag supplies
-the characteristic only when a difficulty does not specify one. Legacy audio filenames and editor
-BPM markers survive supported conversions. Difficulty BPM and NJS defaults still require explicit
-serializer polyfills when saving v1. v1 support does not imply current game support.
-
-## Unused
-
-The followings are removed or not used in the game:
-
-- v1
-  - Info
-    - No longer supported since the introduction of v2
-  - Difficulty
-    - No longer supported since the introduction of v2
-- v3
-  - Lightshow
-    - Exist in game binary; unused
+In [legacy v1 Info](#legacy-info), the `oneSaber` flag supplies the characteristic only when a
+difficulty does not specify one. Legacy audio filenames and editor BPM markers survive supported
+conversions. Difficulty BPM and NJS defaults still require explicit serializer polyfills when saving
+v1.

@@ -27,6 +27,8 @@ function filterTime<T extends TimeObject>(
 
 /**
  * Removes outside playable objects from beatmap given duration (seconds).
+ *
+ * @throws {TypeError} If a required beatmap object collection is missing or contains a null entry.
  */
 export function removeOutsidePlayable<T extends IWrapBeatmap>(
    data: T,

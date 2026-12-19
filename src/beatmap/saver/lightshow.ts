@@ -28,8 +28,10 @@ import { saveBeatmap, tag } from './_main.ts';
  * const json = saveLightshow(beatmap, 4);
  * ```
  *
- * @throws If the source or target version is invalid, conversion fails, or
- * enabled validation rejects the result.
+ * @throws {TypeError} If a wrapper or hook result is not a JSON object or a checked reference list
+ * is not an array.
+ * @throws {Error} If the target is not v4, conversion is disallowed or fails, or validation,
+ * serialization or optimization rejects the shared wrapper or its output.
  */
 export function saveLightshow<
    TVersion extends InferBeatmapVersion<'lightshow'>,
@@ -40,6 +42,10 @@ export function saveLightshow<
    version?: TVersion | null,
    options?: ISaveOptions<'lightshow', TVersion, TWrapper, TSerial>,
 ): TSerial;
+/**
+ * @throws If the input, version or a hook result is invalid, or conversion, validation,
+ * serialization or optimization fails.
+ */
 export function saveLightshow<
    TVersion extends InferBeatmapVersion<'lightshow'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'lightshow'>,

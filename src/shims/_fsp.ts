@@ -1,3 +1,10 @@
+/**
+ * Optional runtime promise-based filesystem module.
+ *
+ * @module
+ * @throws If a non-`TypeError` import failure prevents module initialization.
+ */
+
 import type fsType from 'node:fs/promises';
 import { isBun, isNode } from './_utils.ts';
 

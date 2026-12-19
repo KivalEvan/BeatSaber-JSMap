@@ -48,6 +48,9 @@ function needsAnimationRepair(value: unknown): boolean {
 
 /**
  * Fix custom data for beatmap object.
+ *
+ * @throws {TypeError} If a flag cannot be interpreted as a boolean, a jump setting
+ * cannot be read as a finite number or an animation field cannot be corrected.
  */
 export function fixCustomDataObject(
    cd?:

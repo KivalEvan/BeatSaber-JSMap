@@ -7,7 +7,11 @@ function tag(name: string): string[] {
    return ['fs', name];
 }
 
-/** Reject non-finite numbers during `JSON.stringify`, including `toJSON` output. */
+/**
+ * Check numbers visited by `JSON.stringify`, including `toJSON` output.
+ *
+ * @throws {Error} If a number is non-finite.
+ */
 function assertFiniteNumberInTraversal(key: string, value: any): any {
    if (typeof value === 'number' && !Number.isFinite(value)) {
       throw new Error(
@@ -34,6 +38,9 @@ const activeTemporaryPaths = new Set<string>();
  *
  * Active names are unique within this module instance. Other module instances
  * or execution contexts can collide.
+ *
+ * @throws {Error} If all temporary paths for the destination directory are reserved.
+ * @throws If the path shim cannot derive a temporary path.
  */
 function reserveTemporaryPath(destination: string): string {
    const dir = path.dirname(destination);
@@ -51,18 +58,39 @@ function reserveTemporaryPath(destination: string): string {
    );
 }
 
+/**
+ * Read and parse a JSON file asynchronously.
+ *
+ * @throws Synchronously if the filesystem shim cannot start the read.
+ * @throws Rejects if reading the file fails.
+ * @throws {SyntaxError} Rejects if the file contains invalid JSON.
+ */
 export function readJSONFile(path: string): Promise<Record<string, any>> {
    const logger = getLogger();
    logger?.tInfo(tag('readJSONFile'), `Async reading JSON file from ${path}`);
    return fs.readTextFile(path).then(JSON.parse);
 }
 
+/**
+ * Read and parse a JSON file synchronously.
+ *
+ * @throws If the filesystem shim cannot read the file.
+ * @throws {SyntaxError} If the file contains invalid JSON.
+ */
 export function readJSONFileSync(path: string): Record<string, any> {
    const logger = getLogger();
    logger?.tInfo(tag('readJSONFileSync'), `Sync reading JSON file from ${path}`);
    return JSON.parse(fs.readTextFileSync(path));
 }
 
+/**
+ * Serialize JSON and replace the destination using a temporary file.
+ *
+ * @throws {Error} Synchronously if the JSON contains a non-finite number.
+ * @throws {TypeError} Synchronously if JSON serialization encounters a cycle or a BigInt.
+ * @throws Synchronously if a `toJSON` method throws or temporary path reservation fails.
+ * @throws Rejects if writing or renaming the temporary file fails.
+ */
 export function writeJSONFile(
    path: string,
    json: Record<string, any>,
@@ -90,6 +118,14 @@ export function writeJSONFile(
    })();
 }
 
+/**
+ * Serialize JSON and replace the destination using a temporary file synchronously.
+ *
+ * @throws {Error} If the JSON contains a non-finite number.
+ * @throws {TypeError} If JSON serialization encounters a cycle or a BigInt.
+ * @throws If a `toJSON` method throws, temporary path reservation fails, or writing
+ * or renaming the temporary file fails.
+ */
 export function writeJSONFileSync(
    path: string,
    json: Record<string, any>,

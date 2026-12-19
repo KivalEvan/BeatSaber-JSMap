@@ -5,6 +5,9 @@ import type { ICustomEventDataAnimateTrack as V3TrackData } from '../../schema/v
 import { animationV2Names, animationV3Names, renameKeys } from './_helpers.ts';
 
 // V2 has one global fog track. Separate component targets cannot be combined.
+/**
+ * @throws {Error} If the event does not target one nonempty track or changes the global fog track.
+ */
 export function resolveFogTrack(track: string | string[], previous?: string | string[]): string {
    if (Array.isArray(track) && track.length === 1) track = track[0];
    if (typeof track !== 'string' || !track || (previous !== undefined && previous !== track)) {
@@ -16,6 +19,10 @@ export function resolveFogTrack(track: string | string[], previous?: string | st
 // TransformController positions changed from lane units to meters in v3.
 // Noodle's offsetPosition did not. Resolve only this property's reference and
 // create new points: the definition may also be used by an unscaled property.
+/**
+ * @throws {Error} If the position refers to a missing definition or contains points that cannot be
+ * scaled between lane units and meters.
+ */
 function scalePosition(
    value: unknown,
    factor: number | null,
@@ -29,6 +36,10 @@ function scalePosition(
       value = definitions[value];
    }
    if (!Array.isArray(value)) throw new Error('Cannot convert non-array track position');
+   /**
+    * @throws {Error} If the point lacks three numeric coordinates or contains unsupported
+    * modifiers.
+    */
    const scalePoint = (point: unknown): unknown[] => {
       if (
          !Array.isArray(point) || point.length < 3 ||
@@ -46,6 +57,7 @@ function scalePosition(
    return value.map(scalePoint);
 }
 
+/** @throws {Error} If a position or rotation targets both Noodle and transform tracks. */
 function usesTransformTrack(data: V2TrackData, transformTracks: ReadonlySet<string>): boolean {
    const tracks = Array.isArray(data._track) ? data._track : [data._track];
    const transform = tracks.some((track) => transformTracks.has(track));
@@ -58,6 +70,10 @@ function usesTransformTrack(data: V2TrackData, transformTracks: ReadonlySet<stri
    return transform;
 }
 
+/**
+ * @throws {Error} If an AnimateTrack transform mixes track types or its position cannot be scaled
+ * to meters.
+ */
 export function trackAnimationToV3(
    data: V2TrackData,
    transformTracks: ReadonlySet<string>,
@@ -99,6 +115,10 @@ export function trackAnimationToV3(
 }
 
 // Preflight runs the same checks without allocating a converted payload.
+/**
+ * @throws {Error} If a position or rotation is set together with its offset, or a position
+ * cannot be converted to lane units.
+ */
 function convertTrackTransforms(
    data: V3TrackData & { _position?: unknown },
    definitions: Record<string, unknown>,
@@ -126,6 +146,10 @@ function convertTrackTransforms(
    }
 }
 
+/**
+ * @throws {Error} If an AnimateTrack transform conflicts with its offset or its position cannot be
+ * scaled to lane units.
+ */
 export function trackAnimationToV2(
    data: V3TrackData,
    definitions: Record<string, unknown>,
@@ -160,6 +184,11 @@ export function trackAnimationToV2(
    };
 }
 
+/**
+ * @throws {RangeError} If an AnimateTrack repeat is not a nonnegative integer, the expanded
+ * events exceed the array length limit, or the final beat is nonfinite.
+ * @throws {Error} If a preview encounters a transform that v2 cannot represent.
+ */
 export function checkAnimateTrackExpansion(cd: ICustomDataDifficulty, preview = false): void {
    const events = cd.customEvents;
    if (!events) return;
@@ -208,6 +237,10 @@ export function getTrackContext(cd: ICustomDataDifficulty) {
    return { transformTracks, pointDefinitions };
 }
 
+/**
+ * @throws {Error} If an AnimateTrack transform mixes track types or its position cannot be scaled
+ * to meters.
+ */
 export function checkLegacyTrackTransforms(cd: ICustomDataDifficulty): void {
    if (!cd._customEvents?.length) return;
    const { transformTracks, pointDefinitions } = getTrackContext(cd);

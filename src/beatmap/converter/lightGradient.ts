@@ -39,6 +39,9 @@ function isLightGradient(obj: unknown): obj is IChromaLightGradient {
  * chromaLightGradientToVanillaGradient(beatmap);
  * console.log(beatmap.lightshow.basicEvents.length); // 2
  * ```
+ *
+ * @throws {Error} If interpolation cannot parse a gradient color.
+ * @throws {TypeError} If interpolation calls an unknown easing function.
  */
 export function chromaLightGradientToVanillaGradient<
    T extends IWrapBeatmapSubset<'basicEvents'>,

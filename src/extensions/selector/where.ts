@@ -30,6 +30,10 @@ function compareValue(origin: any, compare: any): boolean {
 
 /**
  * Query function on class object array.
+ *
+ * @throws {RangeError} If recursive comparison exceeds the call stack, as when a
+ * circular reference in a filter is matched against a circular object property.
+ *
  * ```ts
  * const notesFilter = where(notes, { include: { x: 2, y: [1, 0] }, exclude: { customData: ['color'] } });
  * console.log(...notesFilter);

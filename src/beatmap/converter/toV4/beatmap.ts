@@ -26,8 +26,9 @@ function tag(name: string): string[] {
  *
  * Current v4 data is left intact. Legacy event-only v4 rotations are replaced
  * with native object lanes in place.
- * @throws If legacy v4 events coexist with nonzero native lanes. Resolve these
- * representations explicitly before conversion.
+ *
+ * @throws {Error} If legacy v4 rotation events coexist with nonzero native lanes, or v2 custom
+ * events, track transforms or environment entries cannot be converted to v3.
  */
 export function toV4Beatmap<T extends IWrapBeatmap>(
    data: T,

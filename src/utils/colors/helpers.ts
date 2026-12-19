@@ -7,6 +7,9 @@ import { convertColorType, hsvaToRgba, labToHue, rgbaToLabA } from './convertor.
 /**
  * Interpolate between colors and returns RGBA array.
  *
+ * @throws {Error} If either color is an invalid hexadecimal string or a tagged color
+ * that lacks three numeric channels.
+ *
  * @example
  * ```ts
  * import { lerpColor } from '@kvl/bsmap/utils/colors';

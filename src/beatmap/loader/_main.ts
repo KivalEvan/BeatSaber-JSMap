@@ -24,7 +24,7 @@ export function tag(name: string): string[] {
    return ['loader', name];
 }
 
-/** Throws unless the value is a non-null, non-array object usable as beatmap JSON. */
+/** @throws {TypeError} If the value is null, an array or a primitive. */
 function assertJSONObject(type: BeatmapFileType, stage: string, data: unknown): void {
    if (!isRecord(data) || Array.isArray(data)) {
       throw new TypeError(
@@ -42,6 +42,13 @@ const defaultOptions = {
    postprocess: [],
 } as const;
 
+/**
+ * @throws {TypeError} If the input or a hook result is not a JSON object, or a version field is
+ * present but is not a string.
+ * @throws {Error} If a version is malformed or unsupported, a mismatch is disallowed, or
+ * validation, deserialization or conversion fails.
+ * @throws {RangeError} If conversion to v2 cannot expand AnimateTrack repeats safely.
+ */
 export function loadBeatmap<
    TFileType extends BeatmapFileType,
    TVersion extends InferBeatmapVersion<TFileType>,

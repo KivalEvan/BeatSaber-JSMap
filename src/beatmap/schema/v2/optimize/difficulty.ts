@@ -6,6 +6,9 @@ import { isEmpty } from '../../../../utils/misc/json.ts';
 
 /**
  * Optimize v2 `Difficulty` schema data.
+ *
+ * @throws {Error} If `options.throwNullish` is enabled and custom data cleanup finds
+ * an unexpected `null` value, `undefined` array element, or hole in an array.
  */
 export function optimizeDifficulty(
    // deno-lint-ignore no-explicit-any

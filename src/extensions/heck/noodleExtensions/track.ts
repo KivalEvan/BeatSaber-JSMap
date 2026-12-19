@@ -48,11 +48,18 @@ function _removeTrack(
 
 /**
  * Add track(s) to object(s).
+ *
+ * @throws {RangeError} If appending to an existing track array exceeds the runtime's
+ * function argument limit or the maximum array length.
  */
 export function addTrack<T extends { customData?: INEObject['customData'] }>(
    objects: T[],
    track: string | string[] | undefined,
 ): T[];
+/**
+ * @throws {RangeError} If appending to an existing track array exceeds the runtime's
+ * function argument limit or the maximum array length.
+ */
 export function addTrack<T extends { customData?: INEObject['customData'] }>(
    object: T,
    track: string | string[] | undefined,

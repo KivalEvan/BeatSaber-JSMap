@@ -16,6 +16,11 @@ import { handleRead, handleReadSync, tag } from './_main.ts';
  * A target version converts mismatched input by default. Without one, the detected version is used.
  * If the file has no version, the reader identifies or assumes its format.
  *
+ * @throws Synchronously if resolving the path or starting the file read fails.
+ * @throws {SyntaxError} Rejects if the file contains invalid JSON.
+ * @throws Rejects if reading fails, the beatmap data or version is invalid, or conversion,
+ * enabled validation or a load hook fails.
+ *
  * @example
  * ```ts
  * import { readAudioDataFile } from '@kvl/bsmap';
@@ -32,6 +37,14 @@ export function readAudioDataFile<
    version?: TVersion | null,
    options?: IReadOptions<'audioData', TVersion, TWrapper, TSerial>,
 ): Promise<TWrapper>;
+/**
+ * Reads an audio data file with automatic version detection.
+ *
+ * @throws Synchronously if resolving the path or starting the file read fails.
+ * @throws {SyntaxError} Rejects if the file contains invalid JSON.
+ * @throws Rejects if reading fails, the beatmap data or version is invalid, or conversion,
+ * enabled validation or a load hook fails.
+ */
 export function readAudioDataFile<
    TVersion extends InferBeatmapVersion<'audioData'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'audioData'>,
@@ -40,6 +53,10 @@ export function readAudioDataFile<
    path: LooseAutocomplete<GenericAudioDataFilename>,
    options?: IReadOptions<'audioData', TVersion, TWrapper, TSerial>,
 ): Promise<TWrapper>;
+/**
+ * @throws Synchronous read setup failures propagate.
+ * The promise rejects if reading, parsing or loading fails.
+ */
 export function readAudioDataFile<
    TVersion extends InferBeatmapVersion<'audioData'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'audioData'>,
@@ -57,6 +74,11 @@ export function readAudioDataFile<
 /**
  * Reads an audio data file synchronously. See {@linkcode readAudioDataFile} for defaults.
  *
+ * @throws If the path cannot be resolved or the file cannot be read.
+ * @throws {SyntaxError} If the file contains invalid JSON.
+ * @throws If the beatmap data or version is invalid, or conversion, enabled validation
+ * or a load hook fails.
+ *
  * @example
  * ```ts
  * import { readAudioDataFileSync } from '@kvl/bsmap';
@@ -73,6 +95,14 @@ export function readAudioDataFileSync<
    version?: TVersion | null,
    options?: IReadOptions<'audioData', TVersion, TWrapper, TSerial>,
 ): TWrapper;
+/**
+ * Reads an audio data file synchronously with automatic version detection.
+ *
+ * @throws If the path cannot be resolved or the file cannot be read.
+ * @throws {SyntaxError} If the file contains invalid JSON.
+ * @throws If the beatmap data or version is invalid, or conversion, enabled validation
+ * or a load hook fails.
+ */
 export function readAudioDataFileSync<
    TVersion extends InferBeatmapVersion<'audioData'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'audioData'>,
@@ -81,6 +111,9 @@ export function readAudioDataFileSync<
    path: LooseAutocomplete<GenericAudioDataFilename>,
    options?: IReadOptions<'audioData', TVersion, TWrapper, TSerial>,
 ): TWrapper;
+/**
+ * @throws Propagates path, filesystem, JSON parsing and beatmap loading errors.
+ */
 export function readAudioDataFileSync<
    TVersion extends InferBeatmapVersion<'audioData'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'audioData'>,

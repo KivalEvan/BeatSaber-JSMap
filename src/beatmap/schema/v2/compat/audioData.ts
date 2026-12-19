@@ -5,6 +5,9 @@ import { tag } from './_common.ts';
 
 /**
  * Checks if beatmap audio data is compatible with v2 `AudioData` schema.
+ *
+ * @throws {Error} If `options.throwOn.incompatibleObject` is enabled and the audio data
+ * contains LUFS samples.
  */
 export function compatAudioData<T extends IWrapAudioData>(
    data: T,

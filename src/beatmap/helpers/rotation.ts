@@ -53,7 +53,12 @@ export function assignTimelineRotations<T extends IWrapGridObject | IWrapBaseSli
    }
 }
 
-/** Backports lane rotation object properties to a global timeline of rotation events. */
+/**
+ * Backports lane rotation object properties to a global timeline of rotation events.
+ *
+ * @throws {Error} If legacy rotation events coexist with nonzero object lanes or objects at the
+ * same beat require different rotations modulo 360°.
+ */
 export function convertV4Rotation<T extends IWrapBeatmap>(
    bm: T,
 ): void {

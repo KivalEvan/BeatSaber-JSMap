@@ -16,6 +16,11 @@ import { handleRead, handleReadSync, tag } from './_main.ts';
  * If the file has no version, the reader identifies or assumes its format.
  * The default path is `Info.dat`.
  *
+ * @throws Synchronously if resolving the path or starting the file read fails.
+ * @throws {SyntaxError} Rejects if the file contains invalid JSON.
+ * @throws Rejects if reading fails, the beatmap data or version is invalid, or conversion,
+ * enabled validation or a load hook fails.
+ *
  * @example
  * ```ts
  * import { readInfoFile } from '@kvl/bsmap';
@@ -32,6 +37,14 @@ export function readInfoFile<
    version?: TVersion | null,
    options?: IReadOptions<'info', TVersion, TWrapper, TSerial>,
 ): Promise<TWrapper>;
+/**
+ * Reads an Info file with automatic version detection.
+ *
+ * @throws Synchronously if resolving the path or starting the file read fails.
+ * @throws {SyntaxError} Rejects if the file contains invalid JSON.
+ * @throws Rejects if reading fails, the beatmap data or version is invalid, or conversion,
+ * enabled validation or a load hook fails.
+ */
 export function readInfoFile<
    TVersion extends InferBeatmapVersion<'info'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'info'>,
@@ -40,6 +53,10 @@ export function readInfoFile<
    path?: LooseAutocomplete<'Info.dat' | 'info.dat'>,
    options?: IReadOptions<'info', TVersion, TWrapper, TSerial>,
 ): Promise<TWrapper>;
+/**
+ * @throws Synchronous read setup failures propagate.
+ * The promise rejects if reading, parsing or loading fails.
+ */
 export function readInfoFile<
    TVersion extends InferBeatmapVersion<'info'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'info'>,
@@ -57,6 +74,11 @@ export function readInfoFile<
 /**
  * Reads an Info file synchronously. See {@linkcode readInfoFile} for defaults.
  *
+ * @throws If the path cannot be resolved or the file cannot be read.
+ * @throws {SyntaxError} If the file contains invalid JSON.
+ * @throws If the beatmap data or version is invalid, or conversion, enabled validation
+ * or a load hook fails.
+ *
  * @example
  * ```ts
  * import { readInfoFileSync } from '@kvl/bsmap';
@@ -73,6 +95,14 @@ export function readInfoFileSync<
    version?: TVersion | null,
    options?: IReadOptions<'info', TVersion, TWrapper, TSerial>,
 ): TWrapper;
+/**
+ * Reads an Info file synchronously with automatic version detection.
+ *
+ * @throws If the path cannot be resolved or the file cannot be read.
+ * @throws {SyntaxError} If the file contains invalid JSON.
+ * @throws If the beatmap data or version is invalid, or conversion, enabled validation
+ * or a load hook fails.
+ */
 export function readInfoFileSync<
    TVersion extends InferBeatmapVersion<'info'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'info'>,
@@ -81,6 +111,9 @@ export function readInfoFileSync<
    path?: LooseAutocomplete<'Info.dat' | 'info.dat'>,
    options?: IReadOptions<'info', TVersion, TWrapper, TSerial>,
 ): TWrapper;
+/**
+ * @throws Propagates path, filesystem, JSON parsing and beatmap loading errors.
+ */
 export function readInfoFileSync<
    TVersion extends InferBeatmapVersion<'info'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'info'>,

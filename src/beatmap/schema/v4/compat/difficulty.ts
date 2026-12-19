@@ -12,6 +12,9 @@ import { tag } from './_common.ts';
 
 /**
  * Checks if beatmap data is compatible with v4 `Difficulty` schema.
+ *
+ * @throws {Error} If `options.throwOn.mappingExtensions` is enabled and the beatmap uses
+ * Mapping Extensions values.
  */
 export function compatDifficulty<T extends IWrapBeatmap>(
    bm: T,

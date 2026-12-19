@@ -39,9 +39,8 @@ function assignLaneSliderRotations(
  * @param data The unwrapped beatmap object.
  * @returns New v4.1.0 schema data. Unsupported legacy event-only data is converted
  * to native lanes for cleanup without mutating the wrapper or its custom data.
- * @throws If legacy rotation events coexist with nonzero native lanes. These
- * migrations need an explicit rotation representation rather than an assumed
- * precedence.
+ * @throws {Error} If a v4 wrapper contains legacy rotation events and nonzero native
+ * lane rotations on difficulty objects or waypoints.
  */
 export function serializeDifficulty(data: IWrapBeatmap): IDifficulty {
    const json: Required<
@@ -131,6 +130,7 @@ export function serializeDifficulty(data: IWrapBeatmap): IDifficulty {
  * @param data The serialized schema object.
  * @param options Deserialization polyfills and custom data ownership options.
  * @returns The unwrapped beatmap object.
+ * @throws {Error} If an indexed difficulty record cannot resolve its data row.
  */
 export function deserializeDifficulty(
    data: IDifficulty,

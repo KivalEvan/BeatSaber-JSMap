@@ -9,6 +9,13 @@ import { RemapPlan } from './_remap.ts';
 
 /**
  * Optimize v4 `Difficulty` schema data.
+ *
+ * @throws {Error} If `options.deduplicate` is enabled and a deduplicated table is invalid,
+ * a checked index cannot be resolved, or a remap conflicts with a shared row.
+ * @throws {TypeError} If `options.deduplicate` is enabled and a non-nullish reference
+ * collection checked during deduplication is not an array.
+ * @throws {Error} If `options.throwNullish` is enabled and custom data cleanup finds
+ * an unexpected `null` value, `undefined` array element, or hole in an array.
  */
 export function optimizeDifficulty(
    data: IDifficulty,

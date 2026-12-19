@@ -60,22 +60,30 @@ export function colorFrom(
 export function colorFrom(value: number): ColorArray;
 export function colorFrom(value: number, normalise255?: boolean): ColorArray;
 export function colorFrom(value: number, alpha: number): Required<ColorArray>;
+/** @throws {Error} If `hex` is not a valid hexadecimal color. */
 export function colorFrom(hex: string): ColorArray;
+/** @throws {Error} If any of the first three channels is missing or nonnumeric. */
 export function colorFrom(color: (number | undefined)[]): ColorArray;
+/** @throws {Error} If any of the first three channels is missing or nonnumeric. */
 export function colorFrom(
    color: (number | undefined)[],
    type: 'rgba',
 ): ColorArray;
+/** @throws {Error} If any of the first three channels is missing or nonnumeric. */
 export function colorFrom(
    color: (number | undefined)[],
    type: 'rgba255',
 ): ColorArray;
+/** @throws {Error} If any of the first three channels is missing or nonnumeric. */
 export function colorFrom(
    color: (number | undefined)[],
    type: 'hsva',
 ): ColorArray;
+/** @throws {Error} If the tagged color lacks a supported type or three numeric channels. */
 export function colorFrom(color: ColorObject): ColorArray;
+/** @throws {Error} If any RGB channel is missing or nonnumeric. */
 export function colorFrom(color: IColor): ColorArray;
+/** @throws {Error} If the input is unsupported, has invalid hex digits or lacks numeric channels. */
 export function colorFrom(): ColorArray {
    const args = arguments;
    if (
@@ -174,6 +182,8 @@ export function colorFrom(): ColorArray {
 /**
  * Convert color input to color object.
  *
+ * @throws {Error} If a hexadecimal string is invalid or a tagged color lacks three numeric channels.
+ *
  * @example
  * ```ts
  * import { toColorObject } from '@kvl/bsmap/utils/colors';
@@ -186,6 +196,7 @@ export function toColorObject(
    color: ColorInput | IColor,
    ensureAlpha?: boolean,
 ): IColor;
+/** @throws {Error} If a hexadecimal string is invalid or a tagged color lacks three numeric channels. */
 export function toColorObject(
    color: ColorInput | IColor,
    ensureAlpha: true,
@@ -219,6 +230,8 @@ export function toColorObject(
 /**
  * Convert color input to standard hex string.
  *
+ * @throws {Error} If a hexadecimal string is invalid or a tagged color lacks three numeric channels.
+ *
  * @example
  * ```ts
  * import { colorToHex } from '@kvl/bsmap/utils/colors';
@@ -242,6 +255,9 @@ export function colorToHex(color: ColorInput | IColor): string {
 
 /**
  * Convert hex string to RGBA array.
+ *
+ * @throws {Error} If `hex` contains a nonhexadecimal character or has a length other than 3, 4, 6
+ * or 8 after trimming whitespace and removing an optional leading `#`.
  *
  * @example
  * ```ts
@@ -286,6 +302,8 @@ export function hexToRgba(hex: string): ColorArray {
 
 /**
  * Convert color input to standard RGBA array.
+ *
+ * @throws {Error} If a hexadecimal string is invalid or a tagged color lacks three numeric channels.
  *
  * @example
  * ```ts

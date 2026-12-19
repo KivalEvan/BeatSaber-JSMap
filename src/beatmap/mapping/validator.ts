@@ -62,6 +62,7 @@ const defaultOptions: ISchemaCheckOptions = {
    },
 };
 
+/** @throws {Error} If no schema is registered for the file type and version. */
 function getSchema(
    type: BeatmapFileType,
    version: number,
@@ -81,6 +82,9 @@ function getSchema(
  * @param data The serial contents of the beatmap file.
  * @param version The implied map format of the beatmap file.
  * @param options The options supplied to the validator.
+ * @throws {Error} If validation is enabled and the schema is missing or an issue triggers
+ * `throwOn`.
+ * @throws {TypeError} If the schema returns a promise or an issue path starts with a symbol.
  */
 export function validateJSON<
    TFileType extends BeatmapFileType,

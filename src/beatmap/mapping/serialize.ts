@@ -63,6 +63,7 @@ export const lightshowSerializerMap: SerializerMap<'lightshow'> = {
    4: { serialize: serializeV4Lightshow },
 };
 
+/** @throws {Error} If no serializer is registered for the file type and version. */
 function resolveSerializer(
    map: Partial<Record<number, ISerializerEntry>>,
    type: BeatmapFileType,
@@ -84,7 +85,10 @@ function resolveSerializer(
  * @param data The wrapper contents of the beatmap file.
  * @returns The serialized contents of the beatmap file.
  * Custom serializers can retain or share their output.
- * @throws If the file type or version has no serializer, or the selected serializer throws.
+ *
+ * @throws {Error} If no serializer is registered or serialization fails, including when v4 mixes
+ * legacy rotation events with nonzero native lanes.
+ * @throws {TypeError} If a v4 color scheme lacks a required color.
  */
 export function serializeBeatmap<
    TFileType extends BeatmapFileType,
@@ -100,7 +104,11 @@ export function serializeBeatmap<
    return serializer.serialize(data) as TSerial;
 }
 
-/** @internal Resolve once so saving can establish ownership from the invoked serializer. */
+/**
+ * @internal Resolve once so saving can establish ownership from the invoked serializer.
+ *
+ * @throws {Error} If the file type is unknown or the version has no registered serializer.
+ */
 export function resolveBeatmapSerializer(
    type: BeatmapFileType,
    version: number,

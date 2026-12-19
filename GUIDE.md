@@ -1,46 +1,104 @@
 # Guide
 
-The following is a guide on how to use Beat Saber JS Map, referred as `bsmap` for simpler term. If
-you are familiar with basic JavaScript or new to TypeScript, this should be very familiar as it is
-about what you expect it to do like a regular scripting. This does not cover everything but enough
-to get good grasp at what it does.
-
-For this guide, I will be using `Deno` as my main workflow. Generally, it should be the same across
-any other runtime, only differences is the import.
+Start with the [quickstart](./README.md#getting-started) to read a difficulty and save a copy. This
+guide covers editing maps, converting formats and using extensions.
 
 ## Examples
 
-You may refer to example script if you need more glimpse on how to use them. Alternatively, check
-out [my mapping scripts](https://github.com/KivalEvan/BeatSaber-MappingScript) to see how I would
-use them.
+See [my mapping scripts](https://github.com/KivalEvan/BeatSaber-MappingScript) for complete
+examples.
 
 ## Importing
 
-Create a `.ts` script file anywhere, be it desktop, map folder, or any dedicated place, and simply
-add the following on top of the script. No additional file or setup needed, it just works.
+The [npm package](https://www.npmjs.com/package/bsmap) uses the same ES module imports on Node.js,
+Bun and Deno. It also includes TypeScript declarations.
+
+| Setup                               | Import                                                    |
+| ----------------------------------- | --------------------------------------------------------- |
+| Node.js, Bun or Deno (ES modules)   | `import * as bsmap from 'bsmap';`                         |
+| Node.js (CommonJS)                  | `const bsmap = require('bsmap');`                         |
+| Browser with a bundler such as Vite | `import { loadDifficulty, saveDifficulty } from 'bsmap';` |
+
+In the browser, use `loadDifficulty` and `saveDifficulty` with JSON objects in memory. The npm
+package includes browser mappings so you can skip Node.js filesystem polyfills.
+
+### JSR
+
+We also publish [`@kvl/bsmap` on JSR](https://jsr.io/@kvl/bsmap). If you're already using that
+package, you can keep your imports. Replace `bsmap` in the examples with `@kvl/bsmap` for an
+installed JSR package or `jsr:@kvl/bsmap@3` for a direct Deno import. Keep the same subpaths.
 
 ```ts
-// be sure to check for latest version on 'bsmap@version'
-// for Deno:
-import * as bsmap from 'jsr:@kvl/bsmap'; // remove `jsr:` prefix if using `deno add` command
-
-// for anything else:
-import * as bsmap from 'bsmap'; // via NPM or import map
-
-// for CJS:
-const bsmap = require('bsmap');
+import * as bsmap from 'jsr:@kvl/bsmap@3';
+import { lerp } from 'jsr:@kvl/bsmap@3/utils/math';
 ```
 
-> [!NOTE]
->
-> Removing `jsr:` and using `deno add` or similar introduces import map file, which you may or may
-> not want to have if you are working on same directory as beatmap.
+For a standalone Deno script, run `deno run --allow-read=. --allow-write=. script.ts` in the map
+folder. You can also use `deno add jsr:@kvl/bsmap@3` to configure the package locally.
+
+### Individual modules
+
+Import only the modules you use to keep bundles small. This is especially useful with CommonJS,
+which loads all exports of a module when you call `require`.
+
+```ts
+import { wrapper } from 'bsmap/schema';
+import { lerp } from 'bsmap/utils/math';
+
+const note = wrapper.createColorNote({ time: lerp(0.5, 0, 4) }); // Beat 2
+```
+
+- Use `/utils` for all utilities or choose `/utils/math`, `/utils/colors` or `/utils/misc`. These
+  imports skip the file helpers.
+- Use `/schema/v3` for v3 schemas such as `ColorNoteSchema` and `/types` for types such as
+  `Vector3`.
+- For class methods, see [optional class adapters](#optional-class-adapters).
 
 ## Migration
 
-Read this section before you migrate to version 3.0.0.
+### Upgrading to 3.2.0
 
-### Schema serialization
+#### Changes to existing scripts
+
+- **Noodle coordinates.** Each axis of `_position`, `coordinates` and `tailCoordinates` can be
+  missing or `null`. Use `coordinates?.[0] ?? fallbackX` to preserve a valid zero. The position
+  getters return `null` for incomplete pairs. Use `resolveNoodleExtensionsPosition(note)` for a
+  complete start position with grid defaults.
+- **Vivify cameras.** Put settings directly in `d.properties` for `SetCameraProperty` and
+  `CreateCamera`. Remove any extra `properties` layer. Use one RGB or RGBA array for
+  `backgroundColor`. To reset a setting, pass `null`. Omit it to leave it unchanged.
+- **Chroma light IDs.** A component's `lightID` can be `null`. Use `lightID ?? fallback` to keep an
+  explicit ID of `0`.
+- **Cached timing.** After changing `TimeProcessor.bpm` or `offset`, read `change` and `timescale`
+  again. Previously saved rows can be stale.
+
+#### If a call now throws
+
+- **Exporting to another version.** [Check the source difficulty](#checking-a-difficulty-export)
+  before saving either file. Convert or remove unsupported custom events. Keep v4 if you need NJS
+  events or different lane rotations at the same beat.
+- **Custom events.** If both lists contain events, reconcile them before converting between v2 and
+  v3/v4. Use `_customEvents` for v2 and `customEvents` for v3/v4.
+- **Audio timing.** `AudioData.fromBpmEvents` and `getBpmEvents` throw `RangeError` for invalid
+  timing. Use a positive, finite sample rate and BPM. Order events by increasing beat and make sure
+  each region spans at least one sample.
+- **Validation.** Pass a synchronous validator to `schemaCheck`. Fix fatal issues even if they fall
+  beyond the first 100 reported issues.
+- **Generated objects.** Use nonnegative integers for repeats, slices and point counts. Give
+  `LightMapper` a positive integer step and a pulse interval large enough to advance the beat.
+- **Deduplication.** Fix invalid indices before saving. If a shared object needs two different
+  indices, give each use its own copy.
+
+### Upgrading to 3.0.0
+
+#### Imports and custom shims
+
+- Import environment tables such as `EnvironmentRename` from `bsmap/environment`.
+- Import classes such as `ColorNote` from `bsmap/extensions/core`.
+- If you supply [custom filesystem and path shims](#custom-filesystem-and-path-shims), add `rename`,
+  `renameSync`, `unlink`, `unlinkSync`, `dirname` and `join`.
+
+#### Schema serialization
 
 Schema modules no longer export schema-container objects. The public API no longer exports
 `ISchemaContainer` or the version-prefixed `V1...Container`, `V2...Container`, `V3...Container`, and
@@ -49,12 +107,12 @@ Schema modules no longer export schema-container objects. The public API no long
 The v4 data-container types, such as `IV4ColorNoteContainer`, remain available.
 
 Replace container method calls with standalone functions. Import functions from a versioned schema
-subpath, or use the version-prefixed aliases from `@kvl/bsmap/schema`.
+subpath, or use the version-prefixed aliases from `bsmap/schema`.
 
 Before:
 
 ```ts
-import { V4ColorNoteContainer } from '@kvl/bsmap/schema';
+import { V4ColorNoteContainer } from 'bsmap/schema';
 
 const serial = V4ColorNoteContainer.serialize(note);
 const wrapper = V4ColorNoteContainer.deserialize(serial);
@@ -63,7 +121,7 @@ const wrapper = V4ColorNoteContainer.deserialize(serial);
 After:
 
 ```ts
-import { deserializeV4ColorNote, serializeV4ColorNote } from '@kvl/bsmap/schema';
+import { deserializeV4ColorNote, serializeV4ColorNote } from 'bsmap/schema';
 
 const serial = serializeV4ColorNote(note);
 const wrapper = deserializeV4ColorNote(serial);
@@ -83,7 +141,7 @@ These maps are exported from the root package.
 cleanup configuration. Eligible v3/v4 data objects are replaced by default. The normal save
 functions handle serialization and optimization automatically.
 
-### Number formatting
+#### Number formatting
 
 `formatNumber` is removed. The old helper grouped the integer part of `number.toString()` and kept
 the fractional text unchanged.
@@ -101,7 +159,7 @@ formatNumber(12345678); // '12,345,678'
 The default formatter rounds to three fractional digits. Set `maximumFractionDigits` when you need
 more fractional digits. Select another locale when you need different separators.
 
-### Version lookup
+#### Version lookup
 
 `retrieveVersion` returns the raw version value as `unknown`. It returns the own `_version` value
 first, then the own `version` value, and returns `undefined` when neither key exists.
@@ -131,66 +189,77 @@ if (majorVersion === undefined) {
 
 ## Namespaces
 
-Due to expansive library, namespace is used to separate functionality on their own area. Object
-destructuring can be used to obtain certain variables and functions. Helpful tip, use `CTRL+Space`
-to show list of available variables and functions.
+Use `import * as bsmap from 'bsmap'` to explore the library. Type `bsmap.` and press `Ctrl+Space` in
+your editor to see suggestions. Try `bsmap.wrapper` for object factories or `bsmap.v3` for v3
+schemas. You can also import individual helpers by name.
 
 ```ts
-import { deepCopy, pRandom } from '@kvl/bsmap';
+import { deepCopy, pRandom } from 'bsmap';
 ```
-
-List of available namespaces from root are `globals`, `logger`, and `types`. Nested namespace is to
-be expected on an obscure area.
 
 ## Loading & Saving
 
-To load & save the beatmap, a function is used to parse, validate, and optimise the respective info
-and difficulty file.
+Read and write options are available as `IReadOptions` and `IWriteOptions` from the root package.
+The first two type arguments specify the file type and target version.
 
 ```ts
-const info = readInfoFileSync(); // not required
+import {
+   globals,
+   type IReadOptions,
+   type IWriteOptions,
+   readDifficultyFile,
+   readDifficultyFileSync,
+   readInfoFileSync,
+   writeDifficultyFile,
+   writeDifficultyFileSync,
+   writeInfoFileSync,
+} from 'bsmap';
 
-// undefined version, return base wrapper attribute
-// can be either version 1, 2, 3 or 4
-// pass it to isV4 or similar function for type predicate
+const info = readInfoFileSync();
+
+// Without a target version, the wrapper keeps the source version.
 const data = readDifficultyFileSync('HardStandard.dat');
 
-// explicit version, return (and convert to) difficulty version
-await readDifficultyFile('ExpertStandard.dat', 2, {
-   directory: '/somewhere/else',
-}).then(() => {
-   /* do something */
-}); // advanced use
+// Request v2 when reading a known v2 map from another directory.
+const input: IReadOptions<'difficulty', 2> = { directory: './other-map' };
+const data2 = await readDifficultyFile('ExpertStandard.dat', 2, input);
 ```
 
 ```ts
-writeInfoFileSync(info);
+writeInfoFileSync(info, { filename: 'Info.copy.dat' });
+writeDifficultyFileSync(data, { filename: 'HardStandard.copy.dat' });
 
-writeDifficultyFileSync(data);
-await writeDifficultyFile(data2, {
-   directory: '/somewhere/else',
-   filePath: 'overrideName.dat',
-}); // advanced use
+const output: IWriteOptions<'difficulty', 2> = {
+   directory: './other-map',
+   filename: 'ExpertStandard.copy.dat',
+};
+await writeDifficultyFile(data2, 2, output);
 ```
 
-Difficulty filename is saved directly in beatmap attribute, as with info, lightshow, and any other
-writable object, and can be changed.
+Without a `filename` override, the writer uses the filename stored on the wrapper. You can change it
+before writing.
 
 ```ts
 data.filename = 'ExpertPlusStandard.dat';
 ```
 
-If you happen to use the script outside of map folder, you can do the following before loading the
-source folder and saving to target the folder. You may change this anytime whenever necessary.
+Paths are relative to the directory where you run the script. If you keep your scripts outside the
+map folder, set the default directory before reading or writing files.
 
-```ts
-globals.directory = './YOUR/MAP/FOLDER/PATH/';
+```js
+import * as bsmap from 'bsmap';
+
+bsmap.globals.directory = './maps/MySong';
 ```
+
+V3 difficulties include lighting in `data.lightshow`. For a v4 lightshow, read and write the file
+named by `lightshowDataFilename` in Info with `readLightshowFileSync` and `writeLightshowFileSync`.
 
 > [!IMPORTANT]
 >
-> Directory and file path will be overridden if explicitly provided in one of the following load and
-> save functions.
+> An explicit `directory` overrides `globals.directory`. `readFromInfo` and `readFromInfoSync`
+> resolve the directory once per batch, including any paired v4 lightshows. Changing
+> `globals.directory` during a batch affects subsequent calls.
 
 > [!TIP]
 >
@@ -200,25 +269,36 @@ globals.directory = './YOUR/MAP/FOLDER/PATH/';
 
 ### Checking a difficulty export
 
-Use `compatibilityCheck` before exporting to another version. It checks how the target format will
-represent the difficulty, including note angles, without changing the wrapper. It does not run the
-serializer, optimizer or JSON schema validation.
+Call `compatibilityCheck` on the original difficulty before changing versions. It previews the
+conversion without changing the wrapper. Serialization, optimization and JSON validation happen
+during the save.
 
 ```ts
+import { compatibilityCheck, saveDifficulty } from 'bsmap';
+
 const compatibility = { enabled: true, throwOn: { mappingExtensions: true } };
 compatibilityCheck('difficulty', data, 2, compatibility);
 const legacy = saveDifficulty(data, 2, { validate: { compatibility } });
 ```
 
-A successful cross-version save still converts the wrapper in place. If the save throws, the
-built-in converter and sorter restore the wrapper so you can retry. This does not undo your own
-callbacks or a later file write.
+The example also rejects values that require Mapping Extensions. By default those values are
+allowed, but other checks still apply. For example, saving a v4 difficulty with NJS events as v3
+still fails.
 
-Saving rejects custom events the converter would omit, such as Vivify events when targeting v2. Set
-`validate.compatibility.throwOn.incompatibleObject` to `false` only if you accept losing
-incompatible objects and events. A converted event can still lose individual fields. Explicit
-conversions during loading or with `toV2Beatmap` can discard data before saving, so check the
-original wrapper first.
+**Saving a lightshow to another version also converts the shared difficulty.** Both saves reject
+custom events the converter would drop. For example, a v2 difficulty cannot keep Vivify's
+`DestroyObject`. Even supported events can lose individual fields.
+
+V2 fog is global. When exporting to v2, JSMap converts one Chroma fog track to `AssignFogTrack` and
+`AnimateTrack` events. Keep v3 if you need separate fog targets.
+
+Set `validate.compatibility.throwOn.incompatibleObject` to `false` only if you accept losing
+incompatible data. This also allows other losses, such as NJS events. It cannot resolve
+[conflicting rotations](./BEATMAP.md#conversion-limits).
+
+A successful cross-version save changes the wrapper in place. If the save fails, JSMap undoes its
+built-in conversion and sorting. This does not undo your callbacks or a later file write. Converting
+on load or calling `toV2Beatmap` directly can still discard data before a save.
 
 ### Fast optimization mode
 
@@ -253,7 +333,7 @@ Import the `wrapper` namespace to create primitive objects. Then assign properti
 to the relevant array.
 
 ```ts
-import { wrapper } from 'jsr:@kvl/bsmap/schema';
+import { wrapper } from 'bsmap/schema';
 
 const note: wrapper.IWrapColorNote = wrapper.createColorNote({
    time: 2,
@@ -291,7 +371,7 @@ Class adapters remain available when you need their methods. Import them from `e
 from the root package or `beatmap/core`.
 
 ```ts
-import { ColorNote } from 'jsr:@kvl/bsmap/extensions/core';
+import { ColorNote } from 'bsmap/extensions/core';
 
 const note = ColorNote.createOne({ time: 2 });
 note.setAngleOffset(15);
@@ -329,8 +409,8 @@ Extensions provide helpers for modcharting and other tasks through individual pa
 `heck` subpath includes Chroma, Noodle Extensions, and Vivify helpers.
 
 ```ts
-import * as heck from '@kvl/bsmap/extensions/heck';
-import * as selector from '@kvl/bsmap/extensions/selector';
+import * as heck from 'bsmap/extensions/heck';
+import * as selector from 'bsmap/extensions/selector';
 ```
 
 ### Editing across map versions
@@ -345,8 +425,8 @@ import {
    convertObjectCustomData,
    getNonFakeObjects,
    readDifficultyFileSync,
-} from '@kvl/bsmap';
-import { removeTrack } from '@kvl/bsmap/extensions/heck';
+} from 'bsmap';
+import { removeTrack } from 'bsmap/extensions/heck';
 
 const map = readDifficultyFileSync('ExpertPlusLawless.dat');
 const objects = getNonFakeObjects(map);
@@ -358,12 +438,13 @@ for (const note of objects.difficulty.colorNotes) {
 const score = calculateScore(objects);
 ```
 
-`getNonFakeObjects` returns new arrays that reference the original objects. Save `map` to keep the
-fakes. `convertObjectCustomData` preserves unmapped fields and rejects competing spellings such as
-`_track` and `track`. It leaves fake placement, cut directions and events alone.
+`getNonFakeObjects` filters v2 notes, bombs and obstacles marked `_fake`. It keeps non-interactable
+objects unless they are also fake. The new arrays reference the original objects, so save `map` to
+keep the fakes. `convertObjectCustomData` preserves unmapped fields and rejects competing spellings
+such as `_track` and `track`. It leaves fake placement, cut directions and events alone.
 
-Pass `resolveNoodleExtensionsPosition` to `resolveGridDistance` to compare modded and ordinary
-objects in the same coordinate system. Missing axes fall back to the grid independently.
+The Noodle position getters return `null` if either axis is missing. Pass
+`resolveNoodleExtensionsPosition` to `resolveGridDistance` to use the grid for each missing axis.
 
 ### ChromaGLS custom data
 
@@ -374,7 +455,7 @@ Use event custom data for RGB/RGBA colors, numeric easing, and strobe controls. 
 instructions run first. These fields do not apply to the group itself.
 
 ```ts
-import { EaseType, wrapper } from '@kvl/bsmap';
+import { EaseType, wrapper } from 'bsmap';
 
 const box = wrapper.createLightColorEventBox({
    customData: { colorDistributions: ['h,-0.7,L,l'] },
@@ -420,79 +501,111 @@ This module is not included as it is very rarely used and unstable. It contains 
 fix and alter beatmap objects that were potentially broken or contain incompatible data.
 
 ```ts
-import * as patch from '@kvl/bsmap/patch';
+import * as patch from 'bsmap/patch';
 ```
 
 ## Addendum
 
-### Dependency/Modular File
+### Custom filesystem and path shims
 
-If you happen to work on multiple script files or has centralised folder for map scripting, a
-dependency file can be used. Similarly, you can break your script into multiple file for modularity
-purpose.
+Deno, Node.js and Bun provide the file operations JSMap needs. Browser scripts that work with JSON
+in memory can skip this section.
+
+For another runtime, import the shims from `bsmap/shims`.
 
 ```ts
-// deps.ts
-export * from '@kvl/bsmap';
-export * as heck from '@kvl/bsmap/extensions/heck';
-export * as selector from '@kvl/bsmap/extensions/selector';
+import { fs, type IShimsFileSystem, type IShimsPath, path } from 'bsmap/shims';
 ```
 
-```ts
-// map.ts
-import * as bsmap from './deps.ts';
-import { readDifficultyFileSync, types } from './deps.ts';
+Implement `IShimsFileSystem` and `IShimsPath`, then use `Object.assign` to copy their methods onto
+`fs` and `path` before calling file helpers.
+
+| Asynchronous                   | Synchronous                        | Behaviour                                            |
+| ------------------------------ | ---------------------------------- | ---------------------------------------------------- |
+| `readTextFile(path)`           | `readTextFileSync(path)`           | Read text. Fail if the file is missing.              |
+| `writeTextFile(path, content)` | `writeTextFileSync(path, content)` | Create or truncate a file and write text.            |
+| `rename(oldPath, newPath)`     | `renameSync(oldPath, newPath)`     | Replace the destination atomically where supported.  |
+| `unlink(path)`                 | `unlinkSync(path)`                 | Remove a file. Fail for a missing path or directory. |
+
+Asynchronous methods return promises and reject on failure. Synchronous methods throw on failure.
+The path methods follow `node:path` semantics for `resolve(...segments)`, `basename(path, suffix?)`,
+`dirname(path)` and `join(...segments)`.
+
+### How file writes work
+
+JSMap writes a temporary file beside the destination, then renames it over the destination. Grant
+Deno read and write access to the directory so it can create and clean up temporary files.
+
+- Where rename is atomic, readers see either the previous file or the complete replacement. A crash
+  can still lose data. The replacement gets the temporary file's permissions and inode. Renaming
+  over a symlink replaces the link itself.
+- Temporary names use `bsmap.<4 base36 digits>.<8 base36 digits>.tmp` (23 characters). Active names
+  are unique within one module instance. Separate instances writing to the same directory can
+  collide, causing a failed write or incorrect file contents.
+- The Deno adapter checks for directories with `lstat` before calling `remove`. Another process can
+  replace the path between those calls.
+
+### Dependency/Modular File
+
+If you work on several maps, you can keep shared imports in one file.
+
+```js
+// deps.js
+export * from 'bsmap';
+export * as heck from 'bsmap/extensions/heck';
+export * as selector from 'bsmap/extensions/selector';
+```
+
+```js
+// map.js
+import { readDifficultyFileSync, wrapper } from './deps.js';
+
+const data = readDifficultyFileSync('ExpertStandard.dat');
+data.difficulty.colorNotes.push(wrapper.createColorNote({ time: 8 }));
 ```
 
 ### Typing
 
-Static type is an incredibly powerful tool that can ensure type correctness of an object. This is
-used extensively in the library and is encouraged to explore further into it by utilising type
-casting. This is an intermediate knowledge of TypeScript but should be relatively easy to grasp.
+Use TypeScript to check the fields you supply while letting the factory fill in the defaults.
 
 ```ts
-const events = [
+import { wrapper } from 'bsmap';
+
+const events: Partial<wrapper.IWrapLightColorEvent>[] = [
    { color: 2 },
    { time: 0.25, brightness: 0, easing: 1 },
-] as Partial<types.wrapper.ILightColorEvent>[];
-data.lightshow.lightColorEventBoxGroups.push(
-   wrapper.createLightColorEventBoxGroup({ boxes: [{ events }] }),
-);
+];
+const group = wrapper.createLightColorEventBoxGroup({ boxes: [{ events }] });
 ```
 
 ### Logger
 
-Contrary to popular belief, this is simply an output logging that can be controlled by level. This
-can show and hide logging based on level.
+Logging is optional. Set the level to `TRACE` to follow a file read, `INFO` for normal output or
+`NONE` to silence it.
 
-```ts
-bsmap.setupLogger(new bsmap.Logger());
-const logger = getLogger();
+```js
+import { Logger, readDifficultyFileSync, setupLogger } from 'bsmap';
 
-logger.setLevel(0); // completely hidden logging
-bsmap.readDifficultyFileSync('Test.dat');
-
-logger.setLevel(5); // trace mode logging
-bsmap.readDifficultyFileSync('Test.dat');
-
-logger.setLevel(3); // default info logging
+const logger = new Logger();
+setupLogger(logger);
+logger.setLevel(Logger.LogLevels.TRACE);
+readDifficultyFileSync('ExpertStandard.dat');
+logger.setLevel(Logger.LogLevels.INFO);
 ```
 
 ### Classic Scripting
 
-If you prefer to script the old-fashioned way but would like to keep strong-typed schema, it is
-possible but you may lose the ability to use certain utilities built around it.
+You can still work with the raw JSON in Node.js. The first example uses the library to load and
+serialise a difficulty. The second assumes a v3 file and skips validation. The TypeScript cast alone
+cannot check its contents.
 
 ```ts
-// safe way - processed data
-const difficultyJSON1 = saveDifficulty<types.v3.IDifficulty>(
-   readDifficultyFileSync('ExpertPlusStandard.dat', 3),
-   3,
-);
-// unsafe way - raw data
-const difficultyJSON2 = JSON.parse(
-   readTextFileSync('ExpertPlusStandard.dat'),
-) as types.v3.IDifficulty;
+import { readFileSync } from 'node:fs';
+import { readDifficultyFileSync, saveDifficulty, type v3 } from 'bsmap';
+
+const data = readDifficultyFileSync('ExpertPlusStandard.dat', 3);
+const processed = saveDifficulty(data, 3);
+const raw = JSON.parse(readFileSync('ExpertPlusStandard.dat', 'utf8')) as v3.IDifficulty;
 ```
 
 ### Practices
@@ -522,18 +635,18 @@ behaviour (such as performance), but overall it is very easy to make this mistak
 understood what you are doing, you can ignore this.
 
 ```ts
-const lightshow = readDifficultyFileSync('Lightshow.dat', 3);
+const source = readDifficultyFileSync('HardStandard.dat', 3);
 const map = readDifficultyFileSync('ExpertStandard.dat', 3);
 
 // DON'T - 1
-map.lightshow.basicEvents = lightshow.lightshow.basicEvents;
-map.lightshow.basicEvents.push(wrapper.createBasicEvent({})); // this affects lightshow
+map.lightshow.basicEvents = source.lightshow.basicEvents;
+map.lightshow.basicEvents.push(wrapper.createBasicEvent({})); // also changes the source array
 
 // DON'T - 2
-map.lightshow.basicEvents = [...lightshow.lightshow.basicEvents];
-map.lightshow.basicEvents[0].value = 1; // this also affects lightshow
-map.lightshow.basicEvents.push(wrapper.createBasicEvent({})); // lightshow array is unaffected
+map.lightshow.basicEvents = [...source.lightshow.basicEvents];
+map.lightshow.basicEvents[0].value = 1; // also changes the source event
+map.lightshow.basicEvents.push(wrapper.createBasicEvent({})); // source array is unaffected
 
 // DO - 1
-map.lightshow.basicEvents = deepCopy(lightshow.lightshow.basicEvents);
+map.lightshow.basicEvents = deepCopy(source.lightshow.basicEvents);
 ```

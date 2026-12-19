@@ -10,6 +10,11 @@ function tag(name: string): string[] {
    return ['chroma', 'environment', name];
 }
 
+/**
+ * Convert v2 Chroma environment entries to v3.
+ *
+ * @throws {Error} If an entry lacks both geometry and a nonempty ID with a lookup method.
+ */
 export function envV2ToV3(env: IV2ChromaEnvironment[]): IChromaEnvironment[] {
    return env.map((e) => {
       let components: IChromaComponent = {};
@@ -77,6 +82,11 @@ export function envV2ToV3(env: IV2ChromaEnvironment[]): IChromaEnvironment[] {
    });
 }
 
+/**
+ * Convert v3 Chroma environment entries to v2.
+ *
+ * @throws {Error} If an entry lacks both geometry and a nonempty ID with a lookup method.
+ */
 export function envV3ToV2(env: IChromaEnvironment[]): IV2ChromaEnvironment[] {
    const logger = getLogger();
 

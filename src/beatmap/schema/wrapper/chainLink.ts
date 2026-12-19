@@ -34,6 +34,7 @@ export function createChainLink(
  *
  * @throws {RangeError} If `sliceCount` is not a nonnegative integer or the resulting
  * link count exceeds the maximum array length.
+ * @throws If a supplied position or angle callback throws. The error propagates to the caller.
  */
 export function createChainLinks(
    chain: IWrapChain,

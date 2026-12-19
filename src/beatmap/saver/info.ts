@@ -22,8 +22,10 @@ import { saveBeatmap, tag } from './_main.ts';
  * const json = saveInfo(info, 4);
  * ```
  *
- * @throws If the source or target version is invalid, conversion fails, or
- * enabled validation rejects the result.
+ * @throws {TypeError} If the wrapper or a hook result is not a JSON object, or a v4 color scheme
+ * lacks a required color.
+ * @throws {Error} If a version is missing or unsupported, a mismatch is disallowed, or conversion,
+ * validation, serialization or optimization fails.
  */
 export function saveInfo<
    TVersion extends InferBeatmapVersion<'info'>,
@@ -34,6 +36,10 @@ export function saveInfo<
    version?: TVersion | null,
    options?: ISaveOptions<'info', TVersion, TWrapper, TSerial>,
 ): TSerial;
+/**
+ * @throws If the input, version or a hook result is invalid, or conversion, validation,
+ * serialization or optimization fails.
+ */
 export function saveInfo<
    TVersion extends InferBeatmapVersion<'info'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'info'>,

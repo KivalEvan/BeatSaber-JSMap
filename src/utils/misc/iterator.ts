@@ -2,6 +2,8 @@
  * Return an array of numbers. With a boolean second argument, the first
  * argument is the starting value and the end is zero.
  *
+ * @throws {RangeError} If the resulting length is nonfinite or exceeds the maximum array length.
+ *
  * @example
  * ```ts
  * import { range } from '@kvl/bsmap/utils/misc';
@@ -14,11 +16,13 @@
  * ```
  */
 export function range(n: number, inclusive?: boolean): number[];
+/** @throws {RangeError} If the resulting length is nonfinite or exceeds the maximum array length. */
 export function range(
    start: number,
    end: number,
    inclusive?: boolean,
 ): number[];
+/** @throws {RangeError} If the resulting length is nonfinite or exceeds the maximum array length. */
 export function range(
    start: number,
    end: number,

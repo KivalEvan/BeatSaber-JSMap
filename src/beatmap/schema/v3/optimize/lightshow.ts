@@ -7,6 +7,9 @@ import { isEmpty } from '../../../../utils/misc/json.ts';
 
 /**
  * Optimize v3 `Lightshow` schema data.
+ *
+ * @throws {Error} If `options.throwNullish` is enabled and custom data cleanup finds
+ * an unexpected `null` value, `undefined` array element, or hole in an array.
  */
 export function optimizeLightshow(data: ILightshow, options: IOptimizeOptions) {
    const compact = options.fastMode ?? true;

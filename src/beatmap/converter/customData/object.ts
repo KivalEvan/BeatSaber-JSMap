@@ -15,7 +15,8 @@ const animationKeys = /* @__PURE__ */ Object.entries(animationV3Names);
  * `_cutDirection` stay in custom data. This never moves objects or changes
  * their vanilla fields, the wrapper version, or events.
  *
- * @throws If both spellings of a mapped field have values or the requested version is unsupported.
+ * @throws {RangeError} If `version` is neither 2 nor 3.
+ * @throws {Error} If both spellings of a mapped field have values.
  *
  * @example
  * ```ts
@@ -33,6 +34,7 @@ export function convertObjectCustomData(
    if (version !== 2 && version !== 3) {
       throw new RangeError('Expected difficulty version 2 or 3.');
    }
+   /** @throws {Error} If both the source and destination fields have values. */
    function move(object: object, v2: string, v3: string, invert = false) {
       const fields = object as Record<string, unknown>;
       const from = version === 2 ? v3 : v2;

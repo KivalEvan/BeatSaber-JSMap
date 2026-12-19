@@ -89,6 +89,10 @@ function classifyIssue(
    if (vendor.kind === 'schema') return 'wrongType';
    return undefined;
 }
+/**
+ * @throws {TypeError} If the issue path starts with a symbol.
+ * @throws {Error} If `doThrow` is enabled for this issue.
+ */
 function handleError(
    issue: StandardSchemaV1.Issue,
    options: Partial<IErrorOptions>,
@@ -140,6 +144,7 @@ function isStandardSchema<T extends StandardSchemaV1>(
    return '~standard' in schema;
 }
 
+/** @throws {Error} If the number violates a rule enabled in `throwOn`. */
 function checkLegacyNumber(
    value: number,
    declaration: Extract<ISchemaDeclaration, { type: 'number' }>,
@@ -174,7 +179,11 @@ function checkLegacyNumber(
  *
  * Standard Schema validation must return synchronously.
  *
- * @example schemaCheck(data, schema, 'difficulty', 3, { missing: true });
+ * @example schemaCheck(data, schema, 'difficulty', '3.0.0', { missing: true });
+ *
+ * @throws {TypeError} If the validator returns a promise or an issue path starts with a symbol.
+ * @throws {Error} If an issue matches an enabled `throwOn` category. An unclassified Standard
+ * Schema issue also throws when any issue category is enabled.
  */
 export function schemaCheck<
    Schema extends { [key: string]: ISchemaDeclaration } | StandardSchemaV1,

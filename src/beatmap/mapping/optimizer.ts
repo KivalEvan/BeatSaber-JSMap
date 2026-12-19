@@ -51,6 +51,10 @@ export const lightshowOptimizeMap: OptimizeMap<'lightshow'> = {
  * @param options The options supplied to the optimizer.
  * v3/v4 data objects are replaced by default, so external references become stale.
  * Set `fastMode: false` to retain references to those data objects.
+ *
+ * @throws {Error} If deduplication finds invalid or conflicting references, or `throwNullish`
+ * rejects a value during cleanup.
+ * @throws {TypeError} If a non-nullish reference list checked by deduplication is not an array.
  */
 export function optimizeBeatmap<
    TFileType extends BeatmapFileType,

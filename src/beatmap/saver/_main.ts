@@ -23,6 +23,7 @@ export function tag(name: string): string[] {
    return ['saver', name];
 }
 
+/** @throws {TypeError} If the value is null, an array or a primitive. */
 function assertObject(
    type: BeatmapFileType,
    stage: string,
@@ -56,6 +57,13 @@ const defaultOptions = {
    postprocess: [],
 } as const;
 
+/**
+ * @throws {TypeError} If a wrapper or hook result is not a JSON object or a checked reference list
+ * is not an array.
+ * @throws {Error} If the version is missing or unsupported, a mismatch is disallowed, or
+ * conversion, validation, serialization or optimization fails.
+ * @throws {RangeError} If conversion to v2 cannot expand AnimateTrack repeats safely.
+ */
 export function saveBeatmap<
    TFileType extends BeatmapFileType,
    TVersion extends InferBeatmapVersion<TFileType>,

@@ -18,6 +18,8 @@ import type {
 // this is special function SPS used by ScoreSaber
 /**
  * Count the number of swings in period.
+ *
+ * @throws {RangeError} If `Math.floor(duration + 1)` is not a valid array length.
  */
 export function count<T extends ISwingAnalysisBaseNote>(
    colorNotes: T[],
@@ -27,6 +29,7 @@ export function count<T extends ISwingAnalysisBaseNote>(
    return countChronological(chronological(colorNotes), duration, timeProc);
 }
 
+/** @throws {RangeError} If `Math.floor(duration + 1)` is not a valid array length. */
 function countChronological<T extends ISwingAnalysisBaseNote>(
    colorNotes: T[],
    duration: number,
@@ -69,6 +72,7 @@ function calcMaxRollingSps(swingArray: number[], x: number): number {
    return maxSPS / x;
 }
 
+/** @throws {TypeError} If the range contains no array elements. */
 function sumRange(array: number[], start: number, end: number): number {
    let sum = 0;
    let hasValue = false;
@@ -91,6 +95,9 @@ function sumRange(array: number[], start: number, end: number): number {
  * Generate swing analysis from beatmap.
  *
  * Port from Uninstaller's Swings Per Second tool
+ *
+ * @throws {RangeError} If the last interactive time in seconds would produce
+ * a nonfinite swing bin count or one above the maximum array length.
  */
 export function info<T extends ISwingAnalysisBeatmap>(
    beatmap: T,

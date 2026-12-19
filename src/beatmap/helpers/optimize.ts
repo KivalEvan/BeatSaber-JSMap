@@ -30,6 +30,9 @@ function tag(name: string): string[] {
  * const [values, indices] = remapDedupe(['red', 'blue', 'red']);
  * // values: ['red', 'blue']; indices: [0, 1, 0]
  * ```
+ *
+ * @throws {TypeError} If the default key selector encounters a bigint while serializing a value.
+ * @throws {RangeError} If a cycle or deeply nested value exhausts the default selector's call stack.
  */
 export function remapDedupe<T>(
    data: T[],
@@ -106,6 +109,9 @@ function isEmptyJsonObject(obj: Record<string, unknown>): boolean {
  * const data = { label: ' example ' };
  * deepClean(data, 'data', { stringTrim: true }); // data.label is now 'example'
  * ```
+ *
+ * @throws {Error} If `throwNullish` is enabled and a value is null or a nested array contains an
+ * undefined entry or a hole.
  */
 export function deepClean(
    // deno-lint-ignore no-explicit-any
@@ -116,7 +122,12 @@ export function deepClean(
    cleanJson(obj, name, options, undefined);
 }
 
-/** Schema optimizers know the field, so the diagnostic path need not be inspected. */
+/**
+ * Schema optimizers know the field, so the diagnostic path need not be inspected.
+ *
+ * @throws {Error} If `throwNullish` is enabled and an unsupported null, undefined array entry or
+ * array hole is encountered.
+ */
 export function cleanCustomData(
    data: object | undefined,
    name: string,
@@ -126,6 +137,10 @@ export function cleanCustomData(
    if (data != null) cleanJson(data, name, options, customDataIdentifiers, difficultyVersion);
 }
 
+/**
+ * @throws {Error} If `throwNullish` is enabled and an unsupported null, undefined array entry or
+ * array hole is encountered.
+ */
 function cleanJson(
    // deno-lint-ignore no-explicit-any
    obj: { [key: string | number]: any } | any[],

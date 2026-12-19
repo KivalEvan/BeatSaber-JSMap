@@ -31,6 +31,14 @@ function getFileName(type: BeatmapFileType, data: Record<string, any>): string {
    }
 }
 
+/**
+ * Save a beatmap as JSON and write it to the resolved output path.
+ *
+ * @throws Synchronously if {@linkcode saveBeatmap} fails or the path cannot be resolved.
+ * @throws Synchronously if serialization or temporary path reservation fails in
+ * {@linkcode writeJSONFile}.
+ * @throws Rejects if writing or renaming the temporary file fails.
+ */
 export function handleWrite<
    TFileType extends BeatmapFileType,
    TVersion extends InferBeatmapVersion<TFileType>,
@@ -58,6 +66,12 @@ export function handleWrite<
    ).then(() => json);
 }
 
+/**
+ * Save a beatmap as JSON and write it to the resolved output path synchronously.
+ *
+ * @throws If {@linkcode saveBeatmap} fails or the path cannot be resolved.
+ * @throws If {@linkcode writeJSONFileSync} fails to serialize or write the JSON.
+ */
 export function handleWriteSync<
    TFileType extends BeatmapFileType,
    TVersion extends InferBeatmapVersion<TFileType>,

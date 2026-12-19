@@ -21,7 +21,9 @@ function tag(name: string): string[] {
  * ```
  *
  * Serialization to v1 omits data that the format cannot represent.
- * @throws If lanes at the same beat conflict or native lanes are mixed with legacy v4 events.
+ *
+ * @throws {Error} If legacy rotation events coexist with nonzero object lanes or objects at the
+ * same beat require different rotations modulo 360°.
  */
 export function toV1Beatmap<T extends IWrapBeatmap>(
    data: T,

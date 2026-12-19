@@ -245,6 +245,7 @@ export function deserializeDirectLightTranslationEventBoxGroup(
    };
 }
 
+/** @throws {Error} If an FX event index does not resolve to a row in the float FX table. */
 export function deserializeDirectFxEventBoxGroup(
    data: IFxEventBoxGroup,
    fxEvents: IFxEventFloat[] | undefined,

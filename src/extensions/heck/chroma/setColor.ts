@@ -14,6 +14,7 @@ function tag(name: string): string[] {
    return ['ext', 'chroma', 'color', name];
 }
 
+/** @throws {Error} If a hexadecimal string is invalid or a tagged color lacks three numeric channels. */
 export function setColor<T extends Pick<IChromaObject, 'customData'>>(
    objects: T[],
    options: ISetColorOptions,
@@ -28,6 +29,10 @@ export function setColor<T extends Pick<IChromaObject, 'customData'>>(
    });
 }
 
+/**
+ * @throws {Error} If there are objects to color and either endpoint is an invalid
+ * hexadecimal string or a tagged color that lacks three numeric channels.
+ */
 export function setColorGradient<
    T extends Pick<IChromaObject, 'time' | 'customData'>,
 >(objects: T[], options: ISetColorGradientOptions) {
@@ -72,6 +77,10 @@ export function setColorGradient<
    }
 }
 
+/**
+ * @throws {Error} If there are objects to color and either endpoint is an invalid
+ * hexadecimal string or a tagged color that lacks three numeric channels.
+ */
 export function setColorRandom<
    T extends Pick<IChromaObject, 'time' | 'customData'>,
 >(objects: T[], options: ISetColorRangeOptions) {

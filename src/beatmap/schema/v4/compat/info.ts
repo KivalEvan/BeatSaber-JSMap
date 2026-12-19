@@ -5,6 +5,9 @@ import { tag } from './_common.ts';
 
 /**
  * Check if beatmap info is compatible with v4 `Info` schema.
+ *
+ * @throws {Error} If `options.throwOn.incompatibleObject` is enabled and the info has
+ * a shuffle period other than 0.5, nonzero shuffle, or a nonzero audio offset.
  */
 export function compatInfo<T extends IWrapInfo>(info: T, options: ICompatibilityOptions) {
    const logger = getLogger();

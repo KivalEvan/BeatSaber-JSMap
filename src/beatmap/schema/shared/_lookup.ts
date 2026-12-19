@@ -2,7 +2,8 @@
  * Resolve a non-nullish element from an indexed array.
  *
  * @example resolveIndexed([{ id: 1 }], 0, 'events');
- * @throws If the array, index, or element is invalid.
+ * @throws {Error} If the array is missing or invalid, or the index does not identify a
+ * non-nullish element.
  */
 export function resolveIndexed<T>(
    array: T[] | undefined,
@@ -42,7 +43,11 @@ export function resolveIndexed<T>(
    return value;
 }
 
-/** Read an optional list of references before an indexed traversal. */
+/**
+ * Read an optional list of references before an indexed traversal.
+ *
+ * @throws {TypeError} If a non-nullish value is not an array.
+ */
 export function referenceRows<T>(rows: T[] | undefined, name: string): readonly T[] {
    if (rows != null && !Array.isArray(rows)) {
       throw new TypeError(`Invalid beatmap data: "${name}" must be an array.`);

@@ -17,6 +17,11 @@ import { handleRead, handleReadSync, tag } from './_main.ts';
  * If the file has no version, the reader identifies or assumes its format.
  * A v4 lightshow file is read separately.
  *
+ * @throws Synchronously if resolving the path or starting the file read fails.
+ * @throws {SyntaxError} Rejects if the file contains invalid JSON.
+ * @throws Rejects if reading fails, the beatmap data or version is invalid, or conversion,
+ * enabled validation or a load hook fails.
+ *
  * @example
  * ```ts
  * import { readDifficultyFile } from '@kvl/bsmap';
@@ -33,6 +38,14 @@ export function readDifficultyFile<
    version?: TVersion | null,
    options?: IReadOptions<'difficulty', TVersion, TWrapper, TSerial>,
 ): Promise<TWrapper>;
+/**
+ * Reads a difficulty file with automatic version detection.
+ *
+ * @throws Synchronously if resolving the path or starting the file read fails.
+ * @throws {SyntaxError} Rejects if the file contains invalid JSON.
+ * @throws Rejects if reading fails, the beatmap data or version is invalid, or conversion,
+ * enabled validation or a load hook fails.
+ */
 export function readDifficultyFile<
    TVersion extends InferBeatmapVersion<'difficulty'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'difficulty'>,
@@ -41,6 +54,10 @@ export function readDifficultyFile<
    path: LooseAutocomplete<GenericBeatmapFilename>,
    options?: IReadOptions<'difficulty', TVersion, TWrapper, TSerial>,
 ): Promise<TWrapper>;
+/**
+ * @throws Synchronous read setup failures propagate.
+ * The promise rejects if reading, parsing or loading fails.
+ */
 export function readDifficultyFile<
    TVersion extends InferBeatmapVersion<'difficulty'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'difficulty'>,
@@ -63,6 +80,11 @@ export function readDifficultyFile<
 /**
  * Reads a difficulty file synchronously. See {@linkcode readDifficultyFile} for defaults.
  *
+ * @throws If the path cannot be resolved or the file cannot be read.
+ * @throws {SyntaxError} If the file contains invalid JSON.
+ * @throws If the beatmap data or version is invalid, or conversion, enabled validation
+ * or a load hook fails.
+ *
  * @example
  * ```ts
  * import { readDifficultyFileSync } from '@kvl/bsmap';
@@ -79,6 +101,14 @@ export function readDifficultyFileSync<
    version?: TVersion | null,
    options?: IReadOptions<'difficulty', TVersion, TWrapper, TSerial>,
 ): TWrapper;
+/**
+ * Reads a difficulty file synchronously with automatic version detection.
+ *
+ * @throws If the path cannot be resolved or the file cannot be read.
+ * @throws {SyntaxError} If the file contains invalid JSON.
+ * @throws If the beatmap data or version is invalid, or conversion, enabled validation
+ * or a load hook fails.
+ */
 export function readDifficultyFileSync<
    TVersion extends InferBeatmapVersion<'difficulty'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'difficulty'>,
@@ -87,6 +117,9 @@ export function readDifficultyFileSync<
    path: LooseAutocomplete<GenericBeatmapFilename>,
    options?: IReadOptions<'difficulty', TVersion, TWrapper, TSerial>,
 ): TWrapper;
+/**
+ * @throws Propagates path, filesystem, JSON parsing and beatmap loading errors.
+ */
 export function readDifficultyFileSync<
    TVersion extends InferBeatmapVersion<'difficulty'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'difficulty'>,

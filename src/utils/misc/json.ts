@@ -3,6 +3,9 @@ import { setJsonProperty } from './_jsonProperty.ts';
 import { hasOwn } from './_hasOwn.ts';
 
 /**
+ * @throws {TypeError} If a traversed value is a bigint.
+ * @throws {RangeError} If serialization exceeds the call stack, as with circular input.
+ *
  * @example
  * ```ts
  * import { stableJsonKey } from '@kvl/bsmap/utils/misc';
@@ -39,6 +42,9 @@ export function stableJsonKey(value: any): string {
 }
 
 /**
+ * @throws {RangeError} If recursive comparison exceeds the call stack, as with
+ * distinct cyclic objects that require comparison of their circular references.
+ *
  * @example
  * ```ts
  * import { deepEqual } from '@kvl/bsmap/utils/misc';
@@ -128,6 +134,8 @@ export function shallowCopy<T>(object: T) {
  *
  * Works best with only primitive object. Use `structuredClone()` for more complicated objects, or `clone()` or similar object method if available.
  *
+ * @throws {RangeError} If copying exceeds the call stack, as with circular input.
+ *
  * @example
  * ```ts
  * import { deepCopy } from '@kvl/bsmap/utils/misc';
@@ -138,7 +146,9 @@ export function shallowCopy<T>(object: T) {
  * ```
  */
 export function deepCopy<T>(object: T): T;
+/** @throws {RangeError} If copying exceeds the call stack, as with circular input. */
 export function deepCopy<T>(object: T, omitReadonly: true): DeepWritable<T>;
+/** @throws {RangeError} If copying exceeds the call stack, as with circular input. */
 export function deepCopy<T>(object: T, omitReadonly: boolean): T;
 export function deepCopy<T>(object: T) {
    if (object === null || object === undefined || typeof object !== 'object') {
@@ -165,6 +175,9 @@ export function deepCopy<T>(object: T) {
  *
  * **WARNING:** Memory intensive operation especially for very large object.
  *
+ * @throws {TypeError} If JSON serialization encounters a bigint or circular reference.
+ * @throws {SyntaxError} If JSON serialization returns `undefined`, as with a top-level function.
+ *
  * @example
  * ```ts
  * import { jsonCopy } from '@kvl/bsmap/utils/misc';
@@ -173,7 +186,15 @@ export function deepCopy<T>(object: T) {
  * ```
  */
 export function jsonCopy<T>(object: T): T;
+/**
+ * @throws {TypeError} If JSON serialization encounters a bigint or circular reference.
+ * @throws {SyntaxError} If JSON serialization returns `undefined`, as with a top-level function.
+ */
 export function jsonCopy<T>(object: T, omitReadonly: true): DeepWritable<T>;
+/**
+ * @throws {TypeError} If JSON serialization encounters a bigint or circular reference.
+ * @throws {SyntaxError} If JSON serialization returns `undefined`, as with a top-level function.
+ */
 export function jsonCopy<T>(object: T, omitReadonly: boolean): T;
 export function jsonCopy<T>(object: T): DeepWritable<T> {
    return JSON.parse(JSON.stringify(object));

@@ -40,8 +40,13 @@ function tag(name: string): string[] {
  * ```
  *
  * Serialization to v2 omits data that the format cannot represent.
- * @throws If AnimateTrack repeats cannot be expanded, track transforms cannot be represented
- * safely, fog targets multiple tracks, both custom event lists have entries, or lanes conflict.
+ *
+ * @throws {RangeError} If an AnimateTrack repeat is not a nonnegative integer, the expanded
+ * events exceed the array length limit, or the final beat is nonfinite.
+ * @throws {Error} If both custom event lists contain entries, a track transform or environment
+ * entry cannot be converted, or fog does not target a single global track.
+ * @throws {Error} If legacy rotation events coexist with nonzero object lanes or objects at the
+ * same beat require different rotations modulo 360°.
  */
 export function toV2Beatmap<T extends IWrapBeatmap>(
    data: T,
@@ -87,6 +92,10 @@ export function toV2Beatmap<T extends IWrapBeatmap>(
    return data;
 }
 
+/**
+ * @throws {Error} If both custom event lists contain entries, a track transform or environment
+ * entry cannot be converted, or fog does not target a single global track.
+ */
 function fromV3<T extends IWrapBeatmap>(bm: T) {
    convertDifficultyCustomData(bm.difficulty.customData, convertCustomData);
 
@@ -185,6 +194,10 @@ function fogPoints(
    return typeof value === 'number' ? [value] : value;
 }
 
+/**
+ * @throws {Error} If a track transform or environment entry cannot be converted or fog does not
+ * target a single global track.
+ */
 function convertCustomData(cd: ICustomDataDifficulty) {
    const logger = getLogger();
    const pointDefinitions = cd.pointDefinitions ?? {};

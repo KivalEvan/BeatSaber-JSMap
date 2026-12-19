@@ -29,8 +29,10 @@ import { loadBeatmap, tag } from './_main.ts';
  * }, 4);
  * ```
  *
- * @throws If the input or version is invalid, conversion fails, or enabled
- * schema validation rejects the JSON.
+ * @throws {TypeError} If the input or a hook result is not a JSON object, or a version field is
+ * not a string.
+ * @throws {Error} If a version is malformed or unsupported, conversion is disallowed or fails, or
+ * enabled schema validation rejects the data.
  */
 export function loadAudioData<
    TVersion extends InferBeatmapVersion<'audioData'>,
@@ -41,6 +43,10 @@ export function loadAudioData<
    version?: TVersion | null,
    options?: ILoadOptions<'audioData', TVersion, TWrapper, TSerial>,
 ): TWrapper;
+/**
+ * @throws If the input, version or a hook result is invalid, or validation, deserialization or
+ * conversion fails.
+ */
 export function loadAudioData<
    TVersion extends InferBeatmapVersion<'audioData'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'audioData'>,

@@ -27,8 +27,12 @@ import { saveBeatmap, tag } from './_main.ts';
  * const json = saveDifficulty(beatmap, 4);
  * ```
  *
- * @throws If the source or target version is invalid, conversion fails, or
- * enabled validation rejects the result.
+ * @throws {TypeError} If a wrapper or hook result is not a JSON object or a checked reference list
+ * is not an array.
+ * @throws {Error} If versions are invalid, a conversion would lose unsupported custom events under
+ * the default checks, or conversion, validation, serialization or optimization fails.
+ * @throws {RangeError} If v2 conversion would expand invalid AnimateTrack repeats or produce
+ * nonfinite beats.
  */
 export function saveDifficulty<
    TVersion extends InferBeatmapVersion<'difficulty'>,
@@ -39,6 +43,10 @@ export function saveDifficulty<
    version?: TVersion | null,
    options?: ISaveOptions<'difficulty', TVersion, TWrapper, TSerial>,
 ): TSerial;
+/**
+ * @throws If the input, version or a hook result is invalid, or conversion, validation,
+ * serialization or optimization fails.
+ */
 export function saveDifficulty<
    TVersion extends InferBeatmapVersion<'difficulty'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'difficulty'>,

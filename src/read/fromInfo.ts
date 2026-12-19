@@ -12,6 +12,7 @@ import type { IReadOptions } from './types.ts';
 import { readDifficultyFile, readDifficultyFileSync } from './difficulty.ts';
 import { readLightshowFileSync } from './lightshow.ts';
 
+/** @throws If the directory for a nonempty batch cannot be resolved. */
 function prepareBatch<
    TVersion extends InferBeatmapVersion<'difficulty'>,
    TWrapper extends Record<string, any>,
@@ -24,6 +25,7 @@ function prepareBatch<
    if (difficulties.length === 0) return;
    const directory = path.resolve(options.directory ?? globals.directory);
 
+   /** @throws If the reader fails to load the difficulty or its paired v4 lightshow. */
    function readEntry<TResult>(
       difficulty: IBeatmapInfoData['info'],
       read: (
@@ -73,6 +75,10 @@ function prepareBatch<
  * For a loaded v4 beatmap, this also reads its lightshow using synchronous file I/O.
  * The directory is resolved once before reading the entries.
  *
+ * @throws {SyntaxError} Rejects if a difficulty or lightshow file contains invalid JSON.
+ * @throws Rejects if a path cannot be resolved, a file cannot be read or loading fails
+ * for any difficulty or paired lightshow. Errors from load hooks also reject the promise.
+ *
  * @example
  * ```ts
  * import { readInfoFile, readFromInfo } from '@kvl/bsmap';
@@ -108,6 +114,10 @@ export async function readFromInfo<
 /**
  * Reads the difficulties and v4 lightshows in Info synchronously.
  * See {@linkcode readFromInfo} for pairing and directory behavior.
+ *
+ * @throws {SyntaxError} If a difficulty or lightshow file contains invalid JSON.
+ * @throws If a path cannot be resolved, a file cannot be read or loading fails
+ * for any difficulty or paired lightshow. Errors from load hooks also propagate.
  *
  * @example
  * ```ts

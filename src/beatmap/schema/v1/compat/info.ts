@@ -5,6 +5,10 @@ import { tag } from './_common.ts';
 
 /**
  * Check if beatmap info is compatible with v1 `Info` schema.
+ *
+ * @throws {Error} If `options.throwOn.incompatibleObject` is enabled and the info has
+ * unsupported audio settings, a separate preview file, alternate environments, color
+ * schemes, or per-difficulty mapper or lighter names.
  */
 export function compatInfo<T extends IWrapInfo>(info: T, options: ICompatibilityOptions) {
    const logger = getLogger();

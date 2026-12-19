@@ -2,6 +2,7 @@ import type { IEvent } from '../../beatmap/schema/v2/types/event.ts';
 import type { IBasicEvent } from '../../beatmap/schema/v3/types/basicEvent.ts';
 import { fixBoolean, fixColor, fixFloat, fixInt, fixString } from './helpers.ts';
 
+/** @throws {TypeError} If a light ID has an unsupported type or is nonfinite without a fallback. */
 function fixLightIDs(
    values: unknown[],
    numbersOnly: boolean,
@@ -19,6 +20,9 @@ function fixLightIDs(
 
 /**
  * Fix custom data for beatmap basic event.
+ *
+ * @throws {TypeError} If a non-null ring name filter is neither a string nor a number,
+ * a boolean or integer field has an unsupported type, or a numeric v2 light ID is non-finite.
  */
 export function fixCustomDataEvent(
    cd?: IEvent['_customData'] & IBasicEvent['customData'],

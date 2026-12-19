@@ -14,7 +14,13 @@ import { handleWrite, handleWriteSync, tag } from './_main.ts';
  * Relative filenames use `options.directory`, then `globals.directory`.
  * The wrapper version is used unless a target version is supplied.
  * By default, saving sorts supported wrappers and converts mismatched versions in place.
- * File and serialization errors propagate to the caller.
+ *
+ * @throws Synchronously if the wrapper or version is invalid, or conversion, serialization,
+ * optimization, enabled validation or a save hook fails.
+ * @throws Synchronously if path resolution or temporary path reservation fails,
+ * the JSON contains a non-finite number or a `toJSON` method throws.
+ * @throws {TypeError} Synchronously if JSON serialization encounters a cycle or a BigInt.
+ * @throws Rejects if writing or renaming the temporary file fails.
  *
  * @example
  * ```ts
@@ -33,6 +39,16 @@ export function writeDifficultyFile<
    version?: TVersion | null,
    options?: IWriteOptions<'difficulty', TVersion, TWrapper, TSerial>,
 ): Promise<TSerial>;
+/**
+ * Writes a difficulty file using the wrapper version.
+ *
+ * @throws Synchronously if the wrapper or version is invalid, or conversion, serialization,
+ * optimization, enabled validation or a save hook fails.
+ * @throws Synchronously if path resolution or temporary path reservation fails,
+ * the JSON contains a non-finite number or a `toJSON` method throws.
+ * @throws {TypeError} Synchronously if JSON serialization encounters a cycle or a BigInt.
+ * @throws Rejects if writing or renaming the temporary file fails.
+ */
 export function writeDifficultyFile<
    TVersion extends InferBeatmapVersion<'difficulty'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'difficulty'>,
@@ -41,6 +57,10 @@ export function writeDifficultyFile<
    data: TWrapper,
    options?: IWriteOptions<'difficulty', TVersion, TWrapper, TSerial>,
 ): Promise<TSerial>;
+/**
+ * @throws Synchronous save, path and JSON serialization failures propagate.
+ * The promise rejects if writing or renaming the temporary file fails.
+ */
 export function writeDifficultyFile<
    TVersion extends InferBeatmapVersion<'difficulty'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'difficulty'>,
@@ -63,6 +83,13 @@ export function writeDifficultyFile<
 /**
  * Writes a difficulty file synchronously. See {@linkcode writeDifficultyFile} for defaults and side effects.
  *
+ * @throws If the wrapper or version is invalid, or conversion, serialization, optimization,
+ * enabled validation or a save hook fails.
+ * @throws If path resolution or temporary path reservation fails, the JSON contains
+ * a non-finite number or a `toJSON` method throws.
+ * @throws {TypeError} If JSON serialization encounters a cycle or a BigInt.
+ * @throws If writing or renaming the temporary file fails.
+ *
  * @example
  * ```ts
  * import { readDifficultyFileSync, writeDifficultyFileSync } from '@kvl/bsmap';
@@ -80,6 +107,16 @@ export function writeDifficultyFileSync<
    version?: TVersion | null,
    options?: IWriteOptions<'difficulty', TVersion, TWrapper, TSerial>,
 ): TSerial;
+/**
+ * Writes a difficulty file synchronously using the wrapper version.
+ *
+ * @throws If the wrapper or version is invalid, or conversion, serialization, optimization,
+ * enabled validation or a save hook fails.
+ * @throws If path resolution or temporary path reservation fails, the JSON contains
+ * a non-finite number or a `toJSON` method throws.
+ * @throws {TypeError} If JSON serialization encounters a cycle or a BigInt.
+ * @throws If writing or renaming the temporary file fails.
+ */
 export function writeDifficultyFileSync<
    TVersion extends InferBeatmapVersion<'difficulty'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'difficulty'>,
@@ -88,6 +125,9 @@ export function writeDifficultyFileSync<
    data: TWrapper,
    options?: IWriteOptions<'difficulty', TVersion, TWrapper, TSerial>,
 ): TSerial;
+/**
+ * @throws Propagates save, path, JSON serialization and filesystem errors.
+ */
 export function writeDifficultyFileSync<
    TVersion extends InferBeatmapVersion<'difficulty'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'difficulty'>,

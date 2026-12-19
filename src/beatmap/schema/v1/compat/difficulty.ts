@@ -11,6 +11,11 @@ import { tag } from './_common.ts';
 
 /**
  * Checks if beatmap data is compatible with v1 `Difficulty` schema.
+ *
+ * @throws {Error} If `options.throwOn.mappingExtensions` is enabled and the beatmap uses
+ * Mapping Extensions values.
+ * @throws {Error} If `options.throwOn.incompatibleObject` is enabled and the beatmap has
+ * BPM or NJS events, arcs, chains, waypoints, event box groups, or event type keywords.
  */
 export function compatDifficulty<T extends IWrapBeatmap>(
    bm: T,

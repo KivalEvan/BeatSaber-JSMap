@@ -34,8 +34,11 @@ function tag(name: string): string[] {
  * ```
  *
  * **WARNING:** Custom data may be lost on conversion, as well as other incompatible attributes.
- * @throws If track transforms cannot be represented safely, or different lanes
- * at the same beat cannot be represented by one rotation timeline.
+ *
+ * @throws {Error} If both custom event lists contain entries, an environment entry is invalid, or
+ * a track transform mixes track types or has a position that cannot be scaled.
+ * @throws {Error} If legacy rotation events coexist with nonzero object lanes or objects at the
+ * same beat require different rotations modulo 360°.
  */
 export function toV3Beatmap<T extends IWrapBeatmap>(
    data: T,
@@ -104,6 +107,10 @@ function fromV1<T extends IWrapBeatmap>(bm: T) {
    delete bm.difficulty.customData._bookmarks;
 }
 
+/**
+ * @throws {Error} If both custom event lists contain entries, an environment entry is invalid, or
+ * a track transform mixes track types or has a position that cannot be scaled.
+ */
 function fromV2<T extends IWrapBeatmap>(bm: T) {
    const logger = getLogger();
    convertDifficultyCustomData(bm.difficulty.customData, convertCustomData);
@@ -238,6 +245,10 @@ function fromV2<T extends IWrapBeatmap>(bm: T) {
    bm.lightshow.useNormalEventsAsCompatibleEvents = true;
 }
 
+/**
+ * @throws {Error} If an environment entry is invalid or a track transform cannot be converted to
+ * v3.
+ */
 function convertCustomData(cd: ICustomDataDifficulty) {
    const { transformTracks, pointDefinitions } = getTrackContext(cd);
    cd.fakeColorNotes = [];
@@ -458,6 +469,10 @@ function convertCustomData(cd: ICustomDataDifficulty) {
    }
 }
 
+/**
+ * @throws {Error} If legacy rotation events coexist with nonzero object lanes or objects at the
+ * same beat require different rotations modulo 360°.
+ */
 function fromV4<T extends IWrapBeatmap>(bm: T) {
    convertV4Rotation(bm);
 }

@@ -10,6 +10,7 @@ import type { InferBeatmapDeserializationOptions } from '../shared/types/infer.t
 /** Serialize beatmap v4 `Info` object into schema object.
  * @param data The unwrapped beatmap object.
  * @returns The serialized schema object.
+ * @throws {TypeError} If a required color is missing from a color scheme.
  */
 export function serializeInfo(data: IWrapInfo): IInfo {
    return {
@@ -63,6 +64,8 @@ export function serializeInfo(data: IWrapInfo): IInfo {
  * @param data The serialized schema object.
  * @param options Deserialization polyfills and custom data ownership options.
  * @returns The unwrapped beatmap object.
+ * @throws {TypeError} If a required color is missing or is not a string.
+ * @throws {Error} If a color scheme contains an invalid hexadecimal color.
  */
 export function deserializeInfo(
    data: IInfo,

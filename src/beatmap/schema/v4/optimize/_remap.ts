@@ -47,6 +47,7 @@ class TableRemap {
       return index !== undefined && this.source?.[index] != null;
    }
 
+   /** @throws {Error} If the effective index cannot be resolved to a non-nullish row. */
    remap(original: number | undefined): number | undefined {
       if (original === undefined && this.source === undefined) return;
       const index = original === undefined ? 0 : original;
@@ -70,6 +71,7 @@ export class RemapPlan<T extends object> {
 
    constructor(private readonly data: T) {}
 
+   /** @throws {Error} If the supplied data table is not an array. */
    table<K extends TableKey<T>>(name: K, options?: { omitEmpty?: boolean }): TableRemap {
       const source = this.data[name] as unknown[] | undefined;
       if (source !== undefined && !Array.isArray(source)) resolveIndexed(source, 0, name);
@@ -81,6 +83,11 @@ export class RemapPlan<T extends object> {
       return new TableRemap(name, source, indices);
    }
 
+   /**
+    * @throws {TypeError} If the non-nullish reference collection is not an array.
+    * @throws {Error} If an index cannot be resolved or two references require different
+    * remaps of the same field.
+    */
    addRows(rows: IndexFields[] | undefined, name: string, key: IndexKey, table: TableRemap): void {
       const references = referenceRows(rows, name);
       for (let i = 0; i < references.length; i++) {
@@ -88,6 +95,10 @@ export class RemapPlan<T extends object> {
       }
    }
 
+   /**
+    * @throws {Error} If the index cannot be resolved or two references require different
+    * remaps of the same field.
+    */
    add(row: IndexFields, key: IndexKey, table: TableRemap): void {
       const mapped = table.remap(row[key]);
       if (!this.hasChanges || mapped === undefined) return;
@@ -103,7 +114,11 @@ export class RemapPlan<T extends object> {
       fields[key] = mapped;
    }
 
-   /** An index into an untouched table must stay unchanged even on a shared row. */
+   /**
+    * An index into an untouched table must stay unchanged even on a shared row.
+    *
+    * @throws {Error} If a pending remap would change an index into the untouched table.
+    */
    checkUnchanged(rows: IndexFields[] | undefined, name: string, key: IndexKey): void {
       if (!rows?.length || !this.updates.size) return;
       for (const row of rows) {
@@ -114,6 +129,7 @@ export class RemapPlan<T extends object> {
       }
    }
 
+   /** @throws {Error} If a pending remap would change a payload field on a shared table row. */
    apply(): void {
       // A shared box and event can use the same field for an index and a payload value.
       if (this.updates.size) {

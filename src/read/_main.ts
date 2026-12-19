@@ -23,6 +23,13 @@ export function tag(name: string): string[] {
    return ['reader', name];
 }
 
+/**
+ * Resolve a beatmap path, read its JSON and load the wrapper.
+ *
+ * @throws Synchronously if resolving the path or starting the file read fails.
+ * @throws {SyntaxError} Rejects if the file contains invalid JSON.
+ * @throws Rejects if the file cannot be read or {@linkcode loadBeatmap} fails.
+ */
 export function handleRead<
    TFileType extends BeatmapFileType,
    TVersion extends InferBeatmapVersion<TFileType>,
@@ -67,6 +74,12 @@ export function handleRead<
    });
 }
 
+/**
+ * Resolve a beatmap path, read its JSON and load the wrapper synchronously.
+ *
+ * @throws If the path cannot be resolved, the file cannot be read or {@linkcode loadBeatmap} fails.
+ * @throws {SyntaxError} If the file contains invalid JSON.
+ */
 export function handleReadSync<
    TFileType extends BeatmapFileType,
    TVersion extends InferBeatmapVersion<TFileType>,

@@ -22,6 +22,7 @@ export function fixBoolean(value: unknown): boolean;
  * @throws {TypeError} If the input has any other type, including `undefined`.
  */
 export function fixBoolean(value: unknown, defaultValue: boolean): boolean;
+/** @throws {TypeError} If the input cannot be interpreted as a boolean. */
 export function fixBoolean(value: unknown, defaultValue?: boolean): boolean {
    switch (typeof value) {
       case 'boolean':
@@ -65,6 +66,7 @@ export function fixInt<T extends number>(
    defaultValue: T | [T, T],
    range: T[],
 ): T;
+/** @throws {TypeError} If the value, default or range cannot produce an integer. */
 export function fixInt<T extends number>(
    value: unknown,
    defaultValue?: T | [T, T],
@@ -128,6 +130,7 @@ export function fixFloat(
    min: number,
    max: number,
 ): number;
+/** @throws {TypeError} If a non-finite default is supplied or the value cannot be repaired. */
 export function fixFloat(
    value: unknown,
    defaultValue?: number,
@@ -175,6 +178,7 @@ export function fixString<T extends string>(value: unknown): T;
  * @throws {TypeError} If the default is empty or contains only whitespace.
  */
 export function fixString<T extends string>(value: unknown, defaultValue: T): T;
+/** @throws {TypeError} If the default is blank or the value cannot be repaired. */
 export function fixString<T extends string>(
    value: unknown,
    defaultValue?: T,
@@ -202,6 +206,8 @@ export function fixString<T extends string>(
 
 /**
  * Fix string array value by interpreting unknown value as string array or return default value.
+ *
+ * @throws {TypeError} If an element is processed and the default is empty or whitespace.
  */
 export function fixStringAry(value: unknown[], defaultValue: string): string[] {
    return value.map((v) => fixString(v, defaultValue));
@@ -209,6 +215,8 @@ export function fixStringAry(value: unknown[], defaultValue: string): string[] {
 
 /**
  * Fix vector value by interpreting unknown value as vector or return default value.
+ *
+ * @throws {TypeError} If the input is an array and any default component is non-finite.
  */
 export function fixVector2(value: unknown, defaultValue: Vector2): Vector2 {
    return Array.isArray(value)
@@ -221,6 +229,8 @@ export function fixVector2(value: unknown, defaultValue: Vector2): Vector2 {
 
 /**
  * Fix vector value by interpreting unknown value as vector or return default value.
+ *
+ * @throws {TypeError} If the input is an array and any default component is non-finite.
  */
 export function fixVector3(value: unknown, defaultValue: Vector3): Vector3 {
    return Array.isArray(value)
@@ -234,6 +244,8 @@ export function fixVector3(value: unknown, defaultValue: Vector3): Vector3 {
 
 /**
  * Fix vector value by interpreting unknown value as vector or return default value.
+ *
+ * @throws {TypeError} If the input is an array and any default component is non-finite.
  */
 export function fixVector4(value: unknown, defaultValue: Vector4): Vector4 {
    return Array.isArray(value)
@@ -248,6 +260,8 @@ export function fixVector4(value: unknown, defaultValue: Vector4): Vector4 {
 
 /**
  * Fix color value by interpreting unknown value as color or return default value.
+ *
+ * @throws {TypeError} If the input is an array and any default channel is non-finite.
  */
 export function fixColor(value: unknown, defaultValue: ColorArray): ColorArray {
    return Array.isArray(value)
@@ -294,6 +308,8 @@ function fixPointOptions(
 
 /**
  * Fix float point definition value by interpreting unknown value as float point definition or return default value.
+ *
+ * @throws {TypeError} If a numeric value is processed with a non-finite default.
  */
 export function fixPointDefinition1Base(
    value: unknown,
@@ -340,6 +356,9 @@ export function fixPointDefinition1Base(
 
 /**
  * Fix vector point definition value by interpreting unknown value as vector point definition or return default value.
+ *
+ * @throws {TypeError} If a component is processed with a non-finite default or a
+ * modifier operand has an invalid numeric value beyond the default vector's length.
  */
 export function fixPointDefinition3Base(
    value: unknown,
@@ -388,6 +407,9 @@ export function fixPointDefinition3Base(
 
 /**
  * Fix vector point definition value by interpreting unknown value as vector point definition or return default value.
+ *
+ * @throws {TypeError} If a component is processed with a non-finite default or a
+ * modifier operand has an invalid numeric value beyond the default vector's length.
  */
 export function fixPointDefinition4Base(
    value: unknown,

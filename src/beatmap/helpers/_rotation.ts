@@ -11,6 +11,10 @@ type RotationObject = IWrapGridObject | IWrapBaseSlider;
 type PendingFakeBeats = Partial<Record<'bombNotes' | 'colorNotes' | 'obstacles', number[]>>;
 
 // Plan against the objects the legacy converter will export before it edits the wrapper.
+/**
+ * @throws {Error} If legacy rotation events coexist with nonzero object lanes or objects at the
+ * same beat require different rotations modulo 360°.
+ */
 export function prepareV4Rotation(bm: IWrapBeatmap, fakeBeats?: PendingFakeBeats):
    | (() => void)
    | undefined {

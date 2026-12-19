@@ -23,6 +23,10 @@ class Globals {
    get directory(): string {
       return this.#directory;
    }
+   /**
+    * @throws {TypeError} If the assigned value is not a string.
+    * @throws {Error} If the path shim cannot resolve the directory.
+    */
    set directory(value: string) {
       const logger = getLogger();
 

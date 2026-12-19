@@ -24,8 +24,10 @@ import { loadBeatmap, tag } from './_main.ts';
  * const info = loadInfo(json, 4);
  * ```
  *
- * @throws If the input or version is invalid, conversion fails, or enabled
- * schema validation rejects the JSON.
+ * @throws {TypeError} If the input or a hook result is not a JSON object, a version field is
+ * not a string, or a required v4 color is missing or not a string.
+ * @throws {Error} If a version is invalid or unsupported, a v4 color is not valid hexadecimal,
+ * or validation or conversion fails.
  */
 export function loadInfo<
    TVersion extends InferBeatmapVersion<'info'>,
@@ -36,6 +38,10 @@ export function loadInfo<
    version?: TVersion | null,
    options?: ILoadOptions<'info', TVersion, TWrapper, TSerial>,
 ): TWrapper;
+/**
+ * @throws If the input, version or a hook result is invalid, or validation, deserialization or
+ * conversion fails.
+ */
 export function loadInfo<
    TVersion extends InferBeatmapVersion<'info'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'info'>,

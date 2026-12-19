@@ -2,6 +2,7 @@ import fsMod from './_fs.ts';
 import fspMod from './_fsp.ts';
 import type { IShimsFileSystem } from './types.ts';
 
+/** @throws {Error} Always, for an unavailable filesystem operation. */
 function noFsFunctionProvided(): never {
    throw new Error(
       '`fs` function not provided; please supply `fs` function inside the `fs` object from the module',
@@ -13,6 +14,10 @@ declare let Deno: any;
 // deno-lint-ignore no-explicit-any
 declare let Bun: any;
 
+/**
+ * @throws {Deno.errors.IsADirectory} Rejects if the path is a directory.
+ * @throws Rejects if checking or removing the path fails.
+ */
 async function denoUnlinkNonDirectory(path: string): Promise<void> {
    const entry = await Deno.lstat(path);
    if (entry.isDirectory) {
@@ -103,6 +108,7 @@ export const fs: IShimsFileSystem = {
       }
       return noFsFunctionProvided();
    },
+   /** @throws {Deno.errors.IsADirectory} In Deno if the path is a directory. */
    unlinkSync: (path: string): void => {
       if (typeof Deno !== 'undefined') {
          const entry = Deno.lstatSync(path);

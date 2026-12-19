@@ -136,6 +136,9 @@ function v3<T extends IWrapBeatmap>(data: T): void {
 
 /**
  * Update custom data for beatmap given version.
+ *
+ * @throws {TypeError} If a custom data collection being updated has an invalid shape,
+ * such as a null v3 point definition.
  */
 export function customDataUpdate<T extends IWrapBeatmap>(
    data: T,

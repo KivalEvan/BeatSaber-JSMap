@@ -24,8 +24,10 @@ import { loadBeatmap, tag } from './_main.ts';
  * }, 4);
  * ```
  *
- * @throws If the input or version is invalid, conversion fails, or enabled
- * schema validation rejects the JSON.
+ * @throws {TypeError} If the input or a hook result is not a JSON object, or a version field is
+ * not a string.
+ * @throws {Error} If the version is invalid or unsupported, a data index cannot be resolved, or
+ * enabled validation rejects the lightshow.
  */
 export function loadLightshow<
    TVersion extends InferBeatmapVersion<'lightshow'>,
@@ -36,6 +38,10 @@ export function loadLightshow<
    version?: TVersion | null,
    options?: ILoadOptions<'lightshow', TVersion, TWrapper, TSerial>,
 ): TWrapper;
+/**
+ * @throws If the input, version or a hook result is invalid, or validation, deserialization or
+ * conversion fails.
+ */
 export function loadLightshow<
    TVersion extends InferBeatmapVersion<'lightshow'>,
    TWrapper extends Record<string, any> = InferBeatmapWrapper<'lightshow'>,

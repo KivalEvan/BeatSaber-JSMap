@@ -68,6 +68,7 @@ export const lightshowDeserializerMap: DeserializerMap<'lightshow'> = {
    4: { deserialize: deserializeV4Lightshow },
 };
 
+/** @throws {Error} If no deserializer is registered for the file type and version. */
 function resolveDeserializer<
    TFileType extends BeatmapFileType,
    TVersion extends InferBeatmapVersion<TFileType>,
@@ -92,6 +93,10 @@ function resolveDeserializer<
  * @param data The serial contents of the beatmap file.
  * @param options The custom data ownership context. The default copies custom data.
  * @returns The newly-transformed wrapper contents of the beatmap file.
+ * @throws {Error} If the file type or version has no deserializer or an indexed reference cannot
+ * be resolved.
+ * @throws {Error} If a v4 color scheme contains an invalid hexadecimal color.
+ * @throws {TypeError} If a required v4 color is missing or is not a string.
  */
 export function deserializeBeatmap<
    TFileType extends BeatmapFileType,

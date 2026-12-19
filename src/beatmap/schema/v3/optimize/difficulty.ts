@@ -6,8 +6,13 @@ import { cleanCustomData, purgeZeros, remapDedupe } from '../../../helpers/optim
 import { isEmpty } from '../../../../utils/misc/json.ts';
 import { referenceRows, resolveIndexed } from '../../shared/_lookup.ts';
 
-// FX indices may also be used as event types or mod data. Those numbers must not move.
+/**
+ * FX indices may also be used as event types or mod data.
+ *
+ * @throws {Error} If remapping an FX index list would change a shared payload.
+ */
 function checkFxPayloads(data: IDifficulty, lists: Set<number[]>, indices: number[]) {
+   /** @throws {Error} If a payload contains an FX index list that would change. */
    function check(value: unknown): void {
       if (!value || typeof value !== 'object') return;
       if (Array.isArray(value) && lists.has(value) && value.some((i) => indices[i] !== i)) {
@@ -45,6 +50,11 @@ function checkFxPayloads(data: IDifficulty, lists: Set<number[]>, indices: numbe
    }
 }
 
+/**
+ * @throws {Error} If the float FX table is invalid, an index cannot be resolved, or a
+ * remap would change a shared payload.
+ * @throws {TypeError} If a non-nullish FX group, box, or index collection is not an array.
+ */
 function deduplicateFx(data: IDifficulty, shared: WeakSet<object> | null) {
    const floats = data._fxEventsCollection?._fl;
    const tableName = '_fxEventsCollection._fl';
@@ -85,6 +95,13 @@ function deduplicateFx(data: IDifficulty, shared: WeakSet<object> | null) {
 
 /**
  * Optimize v3 `Difficulty` schema data.
+ *
+ * @throws {Error} If `options.deduplicate` is enabled and the float FX table is invalid,
+ * an FX index cannot be resolved, or remapping would change a shared payload.
+ * @throws {TypeError} If `options.deduplicate` is enabled and a non-nullish FX group,
+ * box, or index collection is not an array.
+ * @throws {Error} If `options.throwNullish` is enabled and custom data cleanup finds
+ * an unexpected `null` value, `undefined` array element, or hole in an array.
  */
 export function optimizeDifficulty(
    data: IDifficulty,

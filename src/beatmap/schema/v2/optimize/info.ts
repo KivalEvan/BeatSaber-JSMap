@@ -6,6 +6,9 @@ import { isEmpty } from '../../../../utils/misc/json.ts';
 
 /**
  * Optimize v2 `Info` schema data.
+ *
+ * @throws {Error} If `options.throwNullish` is enabled and cleanup finds an unexpected
+ * `null` value, `undefined` array element, or array hole in a color scheme or custom data.
  */
 export function optimizeInfo(
    // deno-lint-ignore no-explicit-any

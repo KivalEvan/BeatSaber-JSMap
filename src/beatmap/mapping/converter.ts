@@ -27,6 +27,7 @@ type ConverterMap<T extends BeatmapFileType> = {
    ) => TWrapper;
 };
 
+/** @throws {Error} If no converter is registered for the target version. */
 function resolveConverter<
    TFileType extends BeatmapFileType,
    TVersion extends InferBeatmapVersion<TFileType>,
@@ -72,6 +73,10 @@ export const beatmapConvertMap: ConverterMap<'difficulty' | 'lightshow'> = {
  * @param data The wrapper contents of the beatmap file.
  * @param sourceVersion The original map format. Lightshow sources include lighting embedded in v1–v3 difficulties.
  * @returns The converted wrapper contents of the beatmap file.
+ * @throws {Error} If a supplied version is unsupported, the converter is missing, or the target
+ * cannot represent the rotations, environment or custom events.
+ * @throws {RangeError} If conversion to v2 cannot expand AnimateTrack repeats within array and
+ * finite beat limits.
  */
 export function convertBeatmap<
    TFileType extends BeatmapFileType,

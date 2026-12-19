@@ -86,6 +86,10 @@ export class Parity<
       },
    };
 
+   /**
+    * @throws {TypeError} If starting parity or rotation is inferred from a note
+    * matching a `type` other than red or blue.
+    */
    constructor(
       notes: TColorNote[],
       bombs: TBombNote[],
@@ -109,6 +113,11 @@ export class Parity<
       this.position = this.predictStartPosition(notes, type);
    }
 
+   /**
+    * @throws {Error} If `noteContext` is empty and the current state is not neutral.
+    * @throws {TypeError} If a cut direction is resolved in a nonneutral state
+    * and this checker's note color is neither red nor blue.
+    */
    check(noteContext: TColorNote[], bombContext: TBombNote[]): ParityStatus {
       if (this.state === 'neutral') {
          return 'none';
@@ -187,6 +196,11 @@ export class Parity<
 
       return 'none';
    }
+   /**
+    * @throws {Error} If `noteContext` is empty or no note establishes a parity from neutral.
+    * @throws {TypeError} If neutral parity is inferred from a note whose color is neither
+    * red nor blue, or a cut direction is resolved and this checker's color is unsupported.
+    */
    next(noteContext: TColorNote[], bombContext: TBombNote[]): void {
       if (this.check(noteContext, bombContext) !== 'error') {
          switch (this.state) {

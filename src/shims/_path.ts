@@ -1,3 +1,10 @@
+/**
+ * Optional runtime path module.
+ *
+ * @module
+ * @throws If a non-`TypeError` import failure prevents module initialization.
+ */
+
 import type pathType from 'node:path';
 import { isBun, isDeno, isNode } from './_utils.ts';
 

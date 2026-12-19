@@ -116,6 +116,7 @@ const obstacleDefault = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ createObst
 const rotationEventDefault = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ createRotationEvent());
 const waypointDefault = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ createWaypoint());
 
+/** @throws {TypeError} If the BPM cannot be read as a finite number. */
 function fixBpmEvent(obj: IWrapBPMEvent): void {
    obj.time = fixFloat(obj.time, bpmEventDefault.time);
    obj.bpm = fixFloat(obj.bpm);
@@ -248,6 +249,7 @@ function fixWaypoint(obj: IWrapWaypoint): void {
    obj.direction = fixInt(obj.direction, waypointDefault.direction);
 }
 
+/** @throws {TypeError} If the event type, value or custom data cannot be repaired. */
 function fixBasicEvent(obj: IWrapBasicEvent): void {
    obj.time = fixFloat(obj.time, basicEventDefault.time);
    obj.type = fixInt(obj.type, basicEventDefault.type);
@@ -528,6 +530,11 @@ function fixFxEventFloat(obj: IWrapFxEventFloat): void {
 
 /**
  * Verifies and corrects data type for beatmap data.
+ *
+ * @throws {TypeError} If an integer or boolean field has an unsupported type, a BPM
+ * cannot be read as a finite number, or {@linkcode fixCustomDataEvent} or
+ * {@linkcode fixCustomDataObject} cannot correct an object's custom data.
+ * @throws {TypeError} If a required beatmap object collection cannot be traversed.
  */
 export function patchBeatmap<T extends IWrapBeatmap>(data: T): void {
    const logger = getLogger();

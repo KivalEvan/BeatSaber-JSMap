@@ -46,7 +46,12 @@ export function retrieveVersion<T extends Record<string, any>>(
    return undefined;
 }
 
-/** @internal Detect formats without a version field before falling back to the implicit version. */
+/**
+ * @internal Detect formats without a version field before falling back to the implicit version.
+ *
+ * @throws {TypeError} If the selected version property is present but explicitly set to
+ * `undefined`.
+ */
 export function detectVersion(type: BeatmapFileType, json: object): unknown {
    const version = retrieveVersion(json);
    if (version !== undefined) return version;

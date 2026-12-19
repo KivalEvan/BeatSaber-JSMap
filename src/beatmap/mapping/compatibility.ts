@@ -70,6 +70,11 @@ const defaultOptions: ICompatibilityOptions = {
  * @param data The wrapper contents of the beatmap file.
  * @param version The implied map format of the beatmap file.
  * @param options The options supplied to the compatibility checker.
+ * @throws {Error} If an enabled check rejects incompatible data or the conversion preview fails.
+ * Competing custom event lists and ambiguous v2 fog can fail even when
+ * `throwOn.incompatibleObject` is false.
+ * @throws {RangeError} If a v2 difficulty preview encounters an invalid AnimateTrack repeat or
+ * nonfinite beat.
  */
 export function compatibilityCheck<
    TFileType extends BeatmapFileType,

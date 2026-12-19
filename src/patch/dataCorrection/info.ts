@@ -45,6 +45,11 @@ function fixColorObject(val: unknown, req?: boolean) {
 
 /**
  * Verifies and corrects data type for beatmap info.
+ *
+ * @throws {TypeError} If shuffle or shuffle period cannot be read as a finite number,
+ * a color-scheme override flag cannot be interpreted as a boolean or a difficulty's
+ * color scheme or environment ID has an unsupported type.
+ * @throws {TypeError} If `environmentNames` cannot be mapped or a required Info section is missing.
  */
 export function patchInfo<T extends IWrapInfo>(data: T): void {
    const logger = getLogger();

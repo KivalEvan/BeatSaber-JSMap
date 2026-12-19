@@ -1,34 +1,39 @@
 # Changelog
 
-## 3.2.0 [Unreleased]
+## 3.2.0 [2026-12-20]
+
+[Upgrading from 3.1.5](./GUIDE.md#upgrading-to-320) ·
+[Game and SongCore compatibility](./BEATMAP.md#game-compatibility)
 
 ```diff
-+ Added the Rock Mixtape 2 environment, color scheme, and lighting tracks
++ Added convertObjectCustomData for v2/v3, resolveNoodleExtensionsPosition and getNonFakeObjects
 + Exported IReadOptions and IWriteOptions
-+ Added burstSliderElements to Vivify prefab types and kept the legacy burstSlidersElement spelling
-+ Added opt-in helpers for editing object custom data, resolving Noodle positions, and excluding fake objects from analysis
-* Kept difficulty and lightshow reads in the same directory throughout a batch
-* Fixed BPM lookups, timing after BPM and offset edits, and audio sample boundaries
-* Fixed peak NPS, swing analysis, note ordering, and initial parity detection
-* Fixed quadratic Bézier endpoints, chain link positions, and arc mid-anchor checks
-* Fixed chain scoring order and arc endpoint matching
-* Fixed grid comparisons, missing environment tracks, event labels, and nested null selectors
-* Fixed track removal, generated light IDs, and color and NJS gradients on unsorted input
-* Preserved Noodle coordinate fallbacks when mirroring, repairing, and saving objects
-* Fixed Info indices, numeric defaults, fake notes, links, light IDs, and animation data during repair
-* Preserved custom data keys, track names, and named animation references during saves
-* Fixed shared v3 FX and v4 index remapping and reduced v4 table deduplication time
-* Fixed Mapping Extensions values bypassing incompatible object checks on v1 and v3 saves
-* Restored the original beatmap after failed cross-version difficulty and lightshow saves
-* Checked target note angles before export and preserved Noodle rotations and animations in v2
-* Fixed vanilla -60° rotations being saved as Mapping Extensions events in v1 and v2
++ Added Vivify's burstSliderElements spelling and kept the burstSlidersElement alias
++ Added the Rock Mixtape 2 environment, color scheme and lighting tracks
+# calculateNpsPeak only needs toRealTime and eventTypeRename accepts custom environment names
+# Cross-version difficulty and lightshow saves reject unsupported custom events by default
+# Converting between v2 and v3/v4 rejects competing _customEvents and customEvents lists
+# Converting v4 to v1 now rejects conflicting lane rotations at the same beat
+# Noodle coordinate types allow missing or null axes. Getters return null for incomplete pairs
+# Invalid audio timing, invalid repeat counts and stalled light pulses now throw RangeError
+# schemaCheck requires synchronous validators and catches fatal errors beyond the first 100 issues
+# Deduplication rejects invalid or conflicting references before changing indices
+* Failed cross-version difficulty and lightshow saves undo built-in conversion and sorting
+* Preserved class methods in conversion previews and fixed proxy support in TimeProcessor and where
+* Preserved custom data keys, track names, animation references and v2 Noodle rotations
+* Preserved Chroma fog animations on v2 export. V2 supports one global fog track
+* Preserved Vivify camera resets and corrected camera property types
+* Ignored unused nulls in old ChroMapper BPM markers and Chroma light IDs
+* Fixed v1/v2 -60° rotations and v1/v3 compatibility checks for Mapping Extensions
+* Fixed shared v3 FX references and sped up v4 deduplication
+* Fixed timing after BPM and offset edits, audio sample boundaries and peak NPS across BPM changes
+* Fixed note ordering, swing analysis and parity detection
+* Fixed arc and chain geometry and scoring. midAnchorCondition checks tailPosX when available
+* Fixed track removal, light IDs and gradients
+* Fixed repairs to Info indices, fake notes, animations and Chroma ring name filters
+* Kept batch reads in one directory, including paired v4 lightshows
 * Fixed npm declaration generation with Valibot 1.6
-# Difficulty exports reject unsupported custom events unless incompatible object loss is allowed
-# Noodle position helpers return null when either coordinate axis is missing
-# AudioData.getBpmEvents requires a positive sample rate when BPM regions exist
-# schemaCheck rejects asynchronous validators and enforces fatal issues beyond the reporting limit
-# Invalid expansion counts and light pulses that cannot advance now throw
-# Deduplication rejects invalid or conflicting references before applying index changes
+- Standalone lightshow files require v4. Read and save v3 lighting with the difficulty
 ```
 
 ## 3.1.5 [2026-11-30]

@@ -10,6 +10,7 @@ import { deepCopy } from '../../utils/misc/json.ts';
 import { BaseItem } from './abstract/baseItem.ts';
 import { createAudioData } from '../../beatmap/schema/wrapper/audioData.ts';
 
+/** @throws {RangeError} If the frequency is nonpositive or nonfinite. */
 function assertPositiveFrequency(frequency: number): void {
    if (!Number.isFinite(frequency) || frequency <= 0) {
       throw new RangeError('Audio frequency must be finite and positive');
@@ -149,6 +150,12 @@ export class AudioData extends BaseItem implements IWrapAudioData {
       return this;
    }
 
+   /**
+    * Read BPM events from the stored audio regions. An empty region list returns an empty array.
+    *
+    * @throws {RangeError} If the region list is nonempty and the frequency, a region's
+    * duration in seconds, or a region's span in beats is nonpositive or nonfinite.
+    */
    getBpmEvents(): IWrapBPMEvent[] {
       const { bpmData } = this;
       if (!bpmData.length) return [];

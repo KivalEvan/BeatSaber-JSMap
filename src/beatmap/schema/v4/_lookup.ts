@@ -5,16 +5,15 @@ import { resolveIndexed } from '../shared/_lookup.ts';
 /**
  * Resolve an object from an index in a v4 data array.
  *
- * An omitted array and index resolves to an empty object; an omitted index
- * defaults to 0. Any explicit reference that cannot be resolved throws,
- * including explicit non-array values.
+ * Omitting both the array and index yields an empty object. If an array is
+ * provided, an omitted index defaults to 0.
  *
  * @param array The data array to look up from.
  * @param index The index to resolve.
  * @param arrayName Name of the array for error reporting.
  * @returns The resolved object.
- * @throws Error when an explicit reference is missing, unresolvable, or the
- * array is not an array.
+ * @throws {Error} If the effective index cannot be resolved to a non-nullish
+ * element or the supplied data array is invalid.
  */
 export function lookupIndexed<T extends Record<string, any>>(
    array: T[] | undefined,
