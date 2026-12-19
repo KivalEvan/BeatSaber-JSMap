@@ -41,6 +41,7 @@ export function optimizeDifficulty(
          plan.add(row, 'ti', notes);
       }
       plan.addRows(data.spawnRotations, 'spawnRotations', 'i', rotations);
+      plan.checkUnchanged(data.njsEvents, 'njsEvents', 'i');
       plan.apply();
    }
 

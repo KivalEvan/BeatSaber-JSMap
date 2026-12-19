@@ -103,6 +103,17 @@ export class RemapPlan<T extends object> {
       fields[key] = mapped;
    }
 
+   /** An index into an untouched table must stay unchanged even on a shared row. */
+   checkUnchanged(rows: IndexFields[] | undefined, name: string, key: IndexKey): void {
+      if (!rows?.length || !this.updates.size) return;
+      for (const row of rows) {
+         const mapped = this.updates.get(row)?.[key];
+         if (mapped !== undefined && mapped !== row[key]) {
+            throw new Error(`Conflicting remap of shared index "${key}" in "${name}".`);
+         }
+      }
+   }
+
    apply(): void {
       // A shared box and event can use the same field for an index and a payload value.
       if (this.updates.size) {

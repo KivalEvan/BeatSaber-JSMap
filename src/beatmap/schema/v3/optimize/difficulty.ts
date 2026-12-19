@@ -6,6 +6,83 @@ import { cleanCustomData, purgeZeros, remapDedupe } from '../../../helpers/optim
 import { isEmpty } from '../../../../utils/misc/json.ts';
 import { referenceRows, resolveIndexed } from '../../shared/_lookup.ts';
 
+// FX indices may also be used as event types or mod data. Those numbers must not move.
+function checkFxPayloads(data: IDifficulty, lists: Set<number[]>, indices: number[]) {
+   function check(value: unknown): void {
+      if (!value || typeof value !== 'object') return;
+      if (Array.isArray(value) && lists.has(value) && value.some((i) => indices[i] !== i)) {
+         throw new Error('Conflicting remap of shared FX indices.');
+      }
+      for (const key in value) check((value as Record<string, unknown>)[key]);
+   }
+
+   check(data.basicEventTypesWithKeywords);
+   check(data.customData);
+   const fx = data._fxEventsCollection;
+   for (const rows of [...Object.values(data), fx?._fl, fx?._il]) {
+      if (Array.isArray(rows)) {
+         for (const row of rows) check(row?.customData);
+      }
+   }
+   for (
+      const groups of [
+         data.lightColorEventBoxGroups,
+         data.lightRotationEventBoxGroups,
+         data.lightTranslationEventBoxGroups,
+         data.vfxEventBoxGroups,
+      ]
+   ) {
+      for (const group of groups ?? []) {
+         for (const box of group.e ?? []) {
+            check(box.customData);
+            check(box.f?.customData);
+            const events = 'e' in box ? box.e : 'l' in box ? box.l : undefined;
+            for (const event of events ?? []) {
+               if (typeof event === 'object') check(event?.customData);
+            }
+         }
+      }
+   }
+}
+
+function deduplicateFx(data: IDifficulty, shared: WeakSet<object> | null) {
+   const floats = data._fxEventsCollection?._fl;
+   const tableName = '_fxEventsCollection._fl';
+   if (floats !== undefined && !Array.isArray(floats)) {
+      resolveIndexed(floats, 0, tableName);
+   }
+   const [rows, indices] = remapDedupe(floats ?? []);
+   // Shared FX lists must be remapped once, after every reference is valid.
+   const lists = new Set<number[]>();
+   const groups = referenceRows(data.vfxEventBoxGroups, 'vfxEventBoxGroups');
+   for (const group of groups) {
+      for (const box of referenceRows(group.e, 'vfxEventBoxGroups[].e')) {
+         const list = box.l;
+         if (list == null || lists.has(list)) continue;
+         const source = referenceRows(list, 'vfxEventBoxGroups[].e[].l');
+         for (let i = 0; i < source.length; i++) {
+            if (i in source) resolveIndexed(floats, source[i], tableName);
+         }
+         lists.add(list);
+      }
+   }
+   if (floats && rows.length < floats.length && lists.size) {
+      // Fast mode already found every shared list. Ordinary serialized FX lists are unique.
+      for (const list of lists) {
+         if (!shared || shared.has(list)) {
+            checkFxPayloads(data, lists, indices);
+            break;
+         }
+      }
+      for (const list of lists) {
+         for (let i = 0; i < list.length; i++) {
+            if (i in list) list[i] = indices[list[i]];
+         }
+      }
+   }
+   if (floats) data._fxEventsCollection!._fl = rows;
+}
+
 /**
  * Optimize v3 `Difficulty` schema data.
  */
@@ -14,38 +91,8 @@ export function optimizeDifficulty(
    options: IOptimizeOptions,
 ) {
    const compact = options.fastMode ?? true;
-   if (options.deduplicate) {
-      const floats = data._fxEventsCollection?._fl;
-      const tableName = '_fxEventsCollection._fl';
-      if (floats !== undefined && !Array.isArray(floats)) {
-         resolveIndexed(floats, 0, tableName);
-      }
-      const [rows, indices] = remapDedupe(floats ?? []);
-      // Shared FX lists must be remapped once, after every reference is valid.
-      const lists = new Set<number[]>();
-      const groups = referenceRows(data.vfxEventBoxGroups, 'vfxEventBoxGroups');
-      for (const group of groups) {
-         for (const box of referenceRows(group.e, 'vfxEventBoxGroups[].e')) {
-            const list = box.l;
-            if (list == null || lists.has(list)) continue;
-            const source = referenceRows(list, 'vfxEventBoxGroups[].e[].l');
-            for (let i = 0; i < source.length; i++) {
-               if (i in source) resolveIndexed(floats, source[i], tableName);
-            }
-            lists.add(list);
-         }
-      }
-      if (floats && rows.length < floats.length) {
-         for (const list of lists) {
-            for (let i = 0; i < list.length; i++) {
-               if (i in list) list[i] = indices[list[i]];
-            }
-         }
-      }
-      if (floats) data._fxEventsCollection!._fl = rows;
-   }
-
    const shared = compact ? sharedData(data) : null;
+   if (options.deduplicate) deduplicateFx(data, shared);
 
    // deno-lint-ignore no-explicit-any
    const d = data as Record<string, any>;

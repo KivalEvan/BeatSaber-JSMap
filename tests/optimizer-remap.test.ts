@@ -37,6 +37,27 @@ Deno.test('v4 difficulty remaps a shared row once and preserves omitted referenc
    assertEquals(v4.deserializeDifficulty(data), expected);
 });
 
+Deno.test('v4 difficulty keeps shared NJS indices intact during note deduplication', () => {
+   const shared = { b: 4, i: 1 };
+   const data = {
+      version: '4.1.0',
+      colorNotes: [{ b: 2, i: 1 }, shared],
+      colorNotesData: [{ x: 1 }, { x: 1 }],
+      njsEvents: [shared],
+      njsEventData: [{ d: 1 }, { d: 2 }],
+   } satisfies v4.IDifficulty;
+   const original = structuredClone(data);
+   assertThrows(() => v4.optimizeDifficulty(data, deduplicate), Error, 'njsEvents');
+   assertEquals(data, original);
+
+   // The same row is safe when only the other note needs a new index.
+   data.colorNotesData = [{ x: 1 }, { x: 2 }, { x: 2 }];
+   data.colorNotes[0].i = 2;
+   v4.optimizeDifficulty(data, deduplicate);
+   assert(data.colorNotes[1] === shared && data.njsEvents[0] === shared);
+   assertEquals([data.colorNotes[0].i, shared.i], [1, 1]);
+});
+
 Deno.test('v4 lightshow rejects conflicting remaps of a shared event reference', () => {
    for (let rotationFirst = 0; rotationFirst < 2; rotationFirst++) {
       const data = v4.serializeLightshow(wrapper.createBeatmap());
@@ -129,6 +150,25 @@ Deno.test('v3 difficulty keeps shared FX lists and rejects dangling FX indices',
    assert(!Object.hasOwn(list, 0));
    assertEquals(list[1], 2);
    assertEquals(v3.deserializeDifficulty(data), expected);
+});
+
+Deno.test('v3 rejects FX remaps that would overwrite other event data', () => {
+   for (const fastMode of [true, false]) {
+      const data = v3.serializeDifficulty(wrapper.createBeatmap());
+      const list = [1, 2];
+      data.vfxEventBoxGroups = [{ t: 1, e: [{ f: {}, l: [1] }, { f: {}, l: list }] }];
+      data._fxEventsCollection = { _fl: [{ v: 1 }, { v: 1 }, { v: 2 }] };
+      data.basicEventTypesWithKeywords = { d: [{ k: 'test', e: list }] };
+      const original = structuredClone(data);
+      const optimize = () => v3.optimizeDifficulty(data, { ...deduplicate, fastMode });
+      assertThrows(optimize, Error, 'shared FX');
+      assertEquals(data, original);
+
+      data.basicEventTypesWithKeywords.d = [];
+      data.customData = { extra: { values: list } };
+      assertThrows(optimize, Error, 'shared FX');
+      assertEquals(list, [1, 2]);
+   }
 });
 
 Deno.test('v4 rejects a remap that would overwrite a shared event field', () => {
