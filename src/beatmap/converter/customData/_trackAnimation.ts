@@ -4,6 +4,15 @@ import type { ICustomEventDataAnimateTrack as V2TrackData } from '../../schema/v
 import type { ICustomEventDataAnimateTrack as V3TrackData } from '../../schema/v3/types/custom/customEvent.ts';
 import { animationV2Names, animationV3Names, renameKeys } from './_helpers.ts';
 
+// V2 has one global fog track. Separate component targets cannot be combined.
+export function resolveFogTrack(track: string | string[], previous?: string | string[]): string {
+   if (Array.isArray(track) && track.length === 1) track = track[0];
+   if (typeof track !== 'string' || !track || (previous !== undefined && previous !== track)) {
+      throw new Error('Cannot convert AnimateComponent fog to v2 without a single fog track.');
+   }
+   return track;
+}
+
 // TransformController positions changed from lane units to meters in v3.
 // Noodle's offsetPosition did not. Resolve only this property's reference and
 // create new points: the definition may also be used by an unscaled property.

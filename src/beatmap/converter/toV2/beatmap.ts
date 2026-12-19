@@ -1,4 +1,7 @@
 import { getLogger } from '../../../logger.ts';
+import type { Easings } from '../../../types/easings.ts';
+import type { FloatPointDefinition } from '../../schema/shared/types/custom/heck.ts';
+import type { ICustomEventAssignFogTrack } from '../../schema/v2/types/custom/customEvent.ts';
 import type { IChromaMaterial } from '../../schema/v2/types/custom/chroma.ts';
 import type { ICustomDataNote } from '../../schema/v2/types/custom/note.ts';
 import type { ICustomDataObstacle } from '../../schema/v2/types/custom/obstacle.ts';
@@ -11,7 +14,11 @@ import { vectorMul } from '../../../utils/math/vector.ts';
 import eventToV2 from '../customData/_eventToV2.ts';
 import objectToV2 from '../customData/_objectToV2.ts';
 import { convertDifficultyCustomData, renameCustomDataKey } from '../customData/_helpers.ts';
-import { checkAnimateTrackExpansion, trackAnimationToV2 } from '../customData/_trackAnimation.ts';
+import {
+   checkAnimateTrackExpansion,
+   resolveFogTrack,
+   trackAnimationToV2,
+} from '../customData/_trackAnimation.ts';
 import { prepareV4Rotation } from '../../helpers/_rotation.ts';
 
 function tag(name: string): string[] {
@@ -34,7 +41,7 @@ function tag(name: string): string[] {
  *
  * Serialization to v2 omits data that the format cannot represent.
  * @throws If AnimateTrack repeats cannot be expanded, track transforms cannot be represented
- * safely, or different lanes at the same beat require conflicting rotations.
+ * safely, fog targets multiple tracks, both custom event lists have entries, or lanes conflict.
  */
 export function toV2Beatmap<T extends IWrapBeatmap>(
    data: T,
@@ -171,6 +178,13 @@ function fromV3<T extends IWrapBeatmap>(bm: T) {
    });
 }
 
+// Keep accepting bare scalars. Heck reads point arrays or named definitions.
+function fogPoints(
+   value: number | string | FloatPointDefinition | undefined,
+): string | FloatPointDefinition | undefined {
+   return typeof value === 'number' ? [value] : value;
+}
+
 function convertCustomData(cd: ICustomDataDifficulty) {
    const logger = getLogger();
    const pointDefinitions = cd.pointDefinitions ?? {};
@@ -178,6 +192,7 @@ function convertCustomData(cd: ICustomDataDifficulty) {
    for (const k in cd) {
       if (k === 'customEvents') {
          cd._customEvents = [];
+         let assignment: ICustomEventAssignFogTrack | undefined;
          for (const ce of cd.customEvents!) {
             if (ce.t === 'AnimateTrack') {
                for (let i = 0, repeat = ce.d.repeat ?? 0; i <= repeat; i++) {
@@ -217,23 +232,26 @@ function convertCustomData(cd: ICustomDataDifficulty) {
                });
             }
             if (ce.t === 'AnimateComponent' && ce.d.BloomFogEnvironment) {
+               const fog = ce.d.BloomFogEnvironment;
+               const track = resolveFogTrack(ce.d.track, assignment?._data._track);
+               // Chroma reads only the track name from AssignFogTrack.
+               if (!assignment) {
+                  assignment = { _time: ce.b, _type: 'AssignFogTrack', _data: { _track: track } };
+                  cd._customEvents.push(assignment);
+               } else if (ce.b < assignment._time) {
+                  assignment._time = ce.b;
+               }
                cd._customEvents.push({
                   _time: ce.b,
-                  _type: 'AssignFogTrack',
+                  _type: 'AnimateTrack',
                   _data: {
-                     _track: ce.d.track,
-                     _attenuation: typeof ce.d.BloomFogEnvironment.attenuation === 'number'
-                        ? ce.d.BloomFogEnvironment.attenuation
-                        : 0,
-                     _height: typeof ce.d.BloomFogEnvironment.height === 'number'
-                        ? ce.d.BloomFogEnvironment.height
-                        : 0,
-                     _offset: typeof ce.d.BloomFogEnvironment.offset === 'number'
-                        ? ce.d.BloomFogEnvironment.offset
-                        : 0,
-                     _startY: typeof ce.d.BloomFogEnvironment.startY === 'number'
-                        ? ce.d.BloomFogEnvironment.startY
-                        : 0,
+                     _track: track,
+                     _duration: ce.d.duration,
+                     _easing: ce.d.easing as Easings | undefined,
+                     _attenuation: fogPoints(fog.attenuation),
+                     _height: fogPoints(fog.height),
+                     _offset: fogPoints(fog.offset),
+                     _startY: fogPoints(fog.startY),
                   },
                });
             }

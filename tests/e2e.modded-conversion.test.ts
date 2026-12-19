@@ -4,10 +4,13 @@ import {
    assertExists,
    assertThrows,
    Beatmap,
+   beatmapConvertMap,
    compatibilityCheck,
+   type FloatPointDefinition,
    loadDifficulty,
    loadLightshow,
    saveDifficulty,
+   saveLightshow,
    toV2Beatmap,
    toV3Beatmap,
    type v2,
@@ -201,16 +204,155 @@ Deno.test('Unsupported custom events require explicit loss even when repeats hid
       assertThrows(() => saveDifficulty(map, target), Error, message);
       assertEquals(map, original);
    }
-   const saved = saveDifficulty(map, 2, permitV2Loss);
+   const saved = saveDifficulty(map, 2, permitConversionLoss);
    assertEquals(saved._customData?._customEvents?.map((event) => event._time), [1, 2]);
    assertEquals(map.version, 2);
    const legacy = loadDifficulty({
       _version: '2.6.0',
       _customData: { _customEvents: [{ _time: 1, _type: 'UnknownMod', _data: {} }] },
    });
+   const before = structuredClone(legacy);
+   assertThrows(() => compatibilityCheck('lightshow', legacy, 4), Error, 'UnknownMod');
+   assertThrows(() => saveLightshow(legacy, 4), Error, 'UnknownMod');
+   assertEquals(legacy, before);
+   saveLightshow(before, 4, permitConversionLoss);
+   assertEquals(before.version, 4);
    assertThrows(() => saveDifficulty(legacy, 3), Error, 'UnknownMod');
    assertEquals(legacy.version, 2);
    saveDifficulty(legacy, 3, { validate: { enabled: false } });
+});
+
+Deno.test('V2 assigns one fog track and animates only the authored properties', () => {
+   const curve: FloatPointDefinition = [[0.001, 0], [0, 1, 'easeOutExpo']];
+   const initial = { track: ['fog'], BloomFogEnvironment: { startY: [-10], height: 'fogHeight' } };
+   const fade = {
+      track: 'fog',
+      duration: 2,
+      easing: 'easeInQuad',
+      BloomFogEnvironment: { attenuation: curve, offset: [0] },
+   };
+   const map = loadDifficulty({
+      version: '3.3.0',
+      customData: {
+         pointDefinitions: { fogHeight: [[2, 0]] },
+         customEvents: [
+            { b: 1, t: 'AnimateComponent', d: initial },
+            { b: 4, t: 'AnimateComponent', d: fade },
+         ],
+      },
+   });
+   compatibilityCheck('difficulty', map, 2);
+   const saved = json(saveDifficulty(map, 2))._customData!;
+   assertEquals(saved._pointDefinitions, [{ _name: 'fogHeight', _points: [[2, 0]] }]);
+   assertEquals(saved._customEvents, [
+      { _time: 1, _type: 'AssignFogTrack', _data: { _track: 'fog' } },
+      {
+         _time: 1,
+         _type: 'AnimateTrack',
+         _data: { _track: 'fog', _startY: [-10], _height: 'fogHeight' },
+      },
+      {
+         _time: 4,
+         _type: 'AnimateTrack',
+         _data: {
+            _track: 'fog',
+            _duration: 2,
+            _easing: 'easeInQuad',
+            _attenuation: curve,
+            _offset: [0],
+         },
+      },
+   ]);
+});
+
+Deno.test('V2 cannot merge fog tracks or discard a second component', () => {
+   const fog = { track: 'a', BloomFogEnvironment: { height: [1] } };
+   const conflicts = [
+      { track: 'b' },
+      { track: ['a', 'b'] },
+      { TubeBloomPrePassLight: { colorAlphaMultiplier: [1] } },
+   ];
+   for (const other of conflicts) {
+      const customEvents = [
+         { b: 0, t: 'AnimateComponent', d: fog },
+         { b: 1, t: 'AnimateComponent', d: { ...fog, ...other } },
+      ];
+      const map = loadDifficulty({ version: '3.3.0', customData: { customEvents } });
+      const before = structuredClone(map);
+      assertThrows(() => compatibilityCheck('difficulty', map, 2), Error, 'AnimateComponent');
+      assertThrows(() => saveDifficulty(map, 2), Error, 'AnimateComponent');
+      assertEquals(map, before);
+   }
+});
+
+Deno.test('Cross-version exports keep one populated event list and reject competing lists', () => {
+   const old = { _time: 1, _type: 'AnimateTrack', _data: { _track: 'one' } } as const;
+   const modern = { b: 2, t: 'AnimateTrack', d: { track: 'two' } } as const;
+   const legacy = loadDifficulty({ _version: '2.6.0', _customData: { _customEvents: [] } });
+   legacy.difficulty.customData.customEvents = [modern];
+   const current = loadDifficulty({ version: '3.3.0', customData: { customEvents: [] } });
+   current.difficulty.customData._customEvents = [old];
+
+   const shared = structuredClone(legacy);
+   saveLightshow(shared, 4);
+   assertEquals(shared.difficulty.customData.customEvents, [modern]);
+   assertEquals(saveDifficulty(structuredClone(current), 2)._customData?._customEvents, [old]);
+
+   legacy.difficulty.customData._customEvents = [old];
+   current.difficulty.customData.customEvents = [modern];
+   for (const [map, version] of [[legacy, 3], [current, 2]] as const) {
+      const before = structuredClone(map);
+      assertThrows(() => compatibilityCheck('difficulty', map, version), Error, '_customEvents');
+      assertThrows(() => saveDifficulty(map, version), Error, '_customEvents');
+      assertEquals(map, before);
+   }
+   assertThrows(() => compatibilityCheck('lightshow', legacy, 4), Error, '_customEvents');
+   assertThrows(() => saveLightshow(legacy, 4), Error, '_customEvents');
+});
+
+Deno.test('An untyped custom event cannot hide a later unsupported event', () => {
+   const modern = {
+      version: '3.3.0',
+      customData: { customEvents: [{ b: 0, d: {} }, { b: 1, t: 'DestroyObject', d: { id: 'x' } }] },
+   };
+   const legacy = {
+      _version: '2.6.0',
+      _customData: {
+         _customEvents: [{ _time: 0, _data: {} }, { _time: 1, _type: 'UnknownMod', _data: {} }],
+      },
+   };
+   for (const [source, target] of [[modern, 1], [modern, 2], [legacy, 1], [legacy, 3]] as const) {
+      const map = loadDifficulty(source);
+      const original = structuredClone(map);
+      assertThrows(() => compatibilityCheck('difficulty', map, target), Error, 'missing type');
+      assertThrows(() => saveDifficulty(map, target), Error, 'missing type');
+      assertEquals(map, original);
+      saveDifficulty(map, target, permitConversionLoss);
+      assertEquals(map.version, target);
+   }
+});
+
+Deno.test('Custom converters can use core methods on an isolated compatibility preview', () => {
+   const map = new Beatmap({ version: 3, difficulty: { colorNotes: [{ time: 2 }, { time: 1 }] } });
+   map.customData = { metadata: { track: 'preview' } };
+   const original = beatmapConvertMap[2];
+   const first = map.colorNotes[0];
+   try {
+      beatmapConvertMap[2] = (data, version) => {
+         assert(data instanceof Beatmap);
+         data.sort();
+         data.colorNotes[0].setCustomData({ track: data.customData.metadata.track });
+         delete data.customData.metadata.track;
+         return original(data, version);
+      };
+      compatibilityCheck('difficulty', map, 2);
+      assert(map.version === 3 && map.colorNotes[0] === first);
+      assertEquals(map.customData.metadata.track, 'preview');
+      assertEquals(map.colorNotes[1].customData, {});
+      assertEquals(saveDifficulty(map, 2)._notes?.[0]._customData?._track, 'preview');
+   } finally {
+      beatmapConvertMap[2] = original;
+   }
 });
 
 Deno.test('Strict compatibility checks follow the target angle encoding without mutating notes', () => {
@@ -635,7 +777,7 @@ Deno.test('E2E conversion: ECHO complete original mod payloads in both direction
    });
 });
 
-const permitV2Loss = {
+const permitConversionLoss = {
    validate: { compatibility: { enabled: true, throwOn: { incompatibleObject: false } } },
 } as const;
 
@@ -866,7 +1008,7 @@ Deno.test('E2E downgrade: Bad Apple rich v3 → v2 rejects unsupported objects u
          'not compatible with v2',
       );
    });
-   const saved = json(saveDifficulty(loadDifficulty(source, 3), 2, permitV2Loss));
+   const saved = json(saveDifficulty(loadDifficulty(source, 3), 2, permitConversionLoss));
    await assertRetainedV2(t, saved, source);
    await t.step('opt-in loss is limited to chains and the four unsupported event-box kinds', () => {
       assertEquals(source.burstSliders?.length, 148);
@@ -1059,7 +1201,7 @@ Deno.test('E2E downgrade: Angel Voices rich v4 → v2 retains original shared da
    await t.step('default save rejects NJS, chains and advanced lighting', () => {
       assertThrows(() => saveDifficulty(load(), 2), Error, 'not compatible with v2');
    });
-   const saved = json(saveDifficulty(load(), 2, permitV2Loss));
+   const saved = json(saveDifficulty(load(), 2, permitConversionLoss));
    await assertRetainedV2(t, saved, angelVanilla(source, lightshow));
    await t.step('opt-in cannot claim v2 representations for NJS/chains/event boxes', () => {
       assertEquals(source.njsEvents?.length, 240);

@@ -95,13 +95,25 @@ export const animationV2Names = {
    time: '_time',
 };
 
+export function checkCustomEventLists(data: ICustomDataDifficulty): void {
+   if (data.customEvents?.length && data._customEvents?.length) {
+      throw new Error('Resolve both _customEvents and customEvents before converting custom data.');
+   }
+}
+
 // Transform events and environments before changing objects. The converter only
 // replaces top-level entries, so keep both the payloads and the caller's root.
 export function convertDifficultyCustomData(
    data: ICustomDataDifficulty,
    convert: (draft: ICustomDataDifficulty) => void,
 ): void {
+   checkCustomEventLists(data);
    const draft = { ...data };
+   // An empty source list must not replace events already in the target format.
+   if (draft.customEvents && draft._customEvents) {
+      if (draft.customEvents.length) delete draft._customEvents;
+      else if (draft._customEvents.length) delete draft.customEvents;
+   }
    convert(draft);
    for (const key of Object.keys(data)) {
       if (!hasOwn(draft, key)) delete data[key];

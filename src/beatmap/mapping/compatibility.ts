@@ -12,10 +12,9 @@ import { compatAudioData as compatV4AudioData } from '../schema/v4/compat/audioD
 import { compatDifficulty as compatV4Difficulty } from '../schema/v4/compat/difficulty.ts';
 import { compatInfo as compatV4Info } from '../schema/v4/compat/info.ts';
 import { compatLightshow as compatV4Lightshow } from '../schema/v4/compat/lightshow.ts';
-import { deepCopy } from '../../utils/misc/json.ts';
 import { convertBeatmap } from './converter.ts';
 import { isSupportedMajorVersion } from '../helpers/version.ts';
-import { previewDifficulty } from './_preview.ts';
+import { copyForConverter, previewDifficulty } from './_preview.ts';
 import { checkCustomEvents, usesBuiltInConverter } from './_customEvents.ts';
 import { getLogger } from '../../logger.ts';
 
@@ -67,6 +66,7 @@ const defaultOptions: ICompatibilityOptions = {
 /**
  * Ensures the wrapper contents of a beatmap file has proper compatibility with the indicated map format.
  * For cross-version difficulty checks, preview the conversion without changing the input.
+ * Lightshow checks also flag custom events lost when converting the shared wrapper.
  * This does not run serialization, optimization or output schema checks.
  * @param type The beatmap file type.
  * @param data The wrapper contents of the beatmap file.
@@ -122,12 +122,15 @@ export function compatibilityCheck<
             usesBuiltInConverter(target) && compatFn === builtInChecks[target];
          const converted = builtIn
             ? previewDifficulty(beatmap, target, !!opt.throwOn.mappingExtensions || !!logger)
-            : convertBeatmap('difficulty', target, deepCopy(beatmap), source);
+            : convertBeatmap('difficulty', target, copyForConverter(beatmap), source);
          return compatFn(converted, opt);
       }
       case 'lightshow': {
-         const compatFn = lightshowCompatibilityMap[version as InferBeatmapVersion<'lightshow'>];
-         return compatFn(data as InferBeatmapWrapper<'lightshow'>, opt);
+         const target = version as InferBeatmapVersion<'lightshow'>;
+         const check = lightshowCompatibilityMap[target];
+         const beatmap = data as InferBeatmapWrapper<'lightshow'>;
+         if (beatmap.version !== target) checkCustomEvents(beatmap, target, opt);
+         return check(beatmap, opt);
       }
       default: {
          logger?.tWarn(tag(type), `No compatibility map found. Skipping compatibility checks.`);

@@ -1,6 +1,6 @@
 import { getLogger } from '../../../logger.ts';
 import type { IWrapBeatmap } from '../../schema/wrapper/types/beatmap.ts';
-import { sortObjectFn } from '../../helpers/sort.ts';
+import { prepareV4Rotation } from '../../helpers/_rotation.ts';
 
 function tag(name: string): string[] {
    return ['convert', 'toV1Beatmap', name];
@@ -21,6 +21,7 @@ function tag(name: string): string[] {
  * ```
  *
  * Serialization to v1 omits data that the format cannot represent.
+ * @throws If lanes at the same beat conflict or native lanes are mixed with legacy v4 events.
  */
 export function toV1Beatmap<T extends IWrapBeatmap>(
    data: T,
@@ -39,11 +40,13 @@ export function toV1Beatmap<T extends IWrapBeatmap>(
          data.version = 1;
          fromV3(data);
          break;
-      case 4:
-         data.version = 1;
+      case 4: {
+         const applyRotation = prepareV4Rotation(data);
          fromV3(data);
-         fromV4(data);
+         applyRotation?.();
+         data.version = 1;
          break;
+      }
       default:
          logger?.tWarn(
             tag('main'),
@@ -71,58 +74,4 @@ function fromV3<T extends IWrapBeatmap>(bm: T) {
    delete bm.difficulty.customData.time;
    delete bm.difficulty.customData.BPMChanges;
    delete bm.difficulty.customData.bookmarks;
-}
-
-function fromV4<T extends IWrapBeatmap>(bm: T) {
-   if (bm.difficulty.rotationEvents.length) return;
-
-   const logger = getLogger();
-   let impossibleRotationEvt = false;
-   const mapTime: Record<number, number> = {};
-
-   const objects = [
-      bm.difficulty.arcs,
-      bm.difficulty.bombNotes,
-      bm.difficulty.chains,
-      bm.difficulty.colorNotes,
-      bm.difficulty.obstacles,
-      bm.lightshow.waypoints,
-   ]
-      .flat()
-      .sort(sortObjectFn);
-
-   for (let i = 0; i < objects.length; i++) {
-      const obj = objects[i];
-      if (!(obj.time in mapTime)) {
-         mapTime[obj.time] = obj.laneRotation;
-      } else if (mapTime[obj.time] !== obj.laneRotation) {
-         impossibleRotationEvt = true;
-         break;
-      }
-   }
-
-   if (impossibleRotationEvt) {
-      logger?.warn(tag('fromV4'), 'Impossible rotation event cannot be represented in v1!');
-   } else {
-      bm.difficulty.rotationEvents = [];
-      let currentRotation = 0;
-      // Numeric object keys enumerate integer beats before fractional beats.
-      for (let i = 0; i < objects.length; i++) {
-         const { time, laneRotation } = objects[i];
-         const difference = laneRotation - currentRotation;
-         if (difference === 0) continue;
-         currentRotation = laneRotation;
-         bm.difficulty.rotationEvents.push({
-            time,
-            rotation: difference,
-            executionTime: 0,
-            customData: {},
-         });
-      }
-   }
-   for (let i = 0; i < objects.length; i++) {
-      const obj = objects[i];
-      obj.laneRotation = 0;
-      if ('tailLaneRotation' in obj) obj.tailLaneRotation = 0;
-   }
 }

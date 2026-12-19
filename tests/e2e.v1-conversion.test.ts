@@ -1,12 +1,14 @@
 import {
    assertEquals,
    assertThrows,
+   compatibilityCheck,
    loadDifficulty,
    loadInfo,
    loadLightshow,
    saveDifficulty,
    saveInfo,
    saveLightshow,
+   toV1Beatmap,
    type v1,
    type v2,
    type v3,
@@ -466,6 +468,32 @@ Deno.test('E2E v1 explicitly loses unsupported per-object custom data and event 
    assertEquals(reloaded.lightshow.basicEvents[0].floatValue, 1);
    assertEquals(JSON.stringify(source), original);
 });
+
+for (
+   const [route, convert] of [
+      [
+         'compatibility check',
+         (beatmap: wrapper.IWrapBeatmap) => compatibilityCheck('difficulty', beatmap, 1),
+      ],
+      ['direct conversion', toV1Beatmap],
+      ['default save', (beatmap: wrapper.IWrapBeatmap) => saveDifficulty(beatmap, 1)],
+   ] as const
+) {
+   Deno.test(`E2E v1 ${route} rejects conflicting v4 rotation lanes without mutation`, () => {
+      const beatmap = loadDifficulty(
+         {
+            version: '4.1.0',
+            colorNotes: [{ b: 1.5, r: 15 }, { b: 1.5, r: 30 }],
+            colorNotesData: [{ x: 1, y: 2, c: 1, d: 3 }],
+            customData: { bookmarks: [{ b: 1.5, n: 'Rotation' }] },
+         } satisfies v4.IDifficulty,
+         4,
+      );
+      const before = json(beatmap);
+      assertThrows(() => convert(beatmap), Error, 'conflicting rotation constraints at beat 1.5');
+      assertFixtureJson(beatmap, before);
+   });
+}
 
 for (const version of [1, 2] as const) {
    Deno.test(`E2E v${version} compatibility rotation events retain fractional-beat ordering`, () => {

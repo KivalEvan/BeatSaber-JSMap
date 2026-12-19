@@ -5,8 +5,20 @@ import {
    checkLegacyTrackTransforms,
 } from '../converter/customData/_trackAnimation.ts';
 import { convertBeatmap } from './converter.ts';
+import { deepCopy } from '../../utils/misc/json.ts';
 
 type Version = InferBeatmapVersion<'difficulty'>;
+
+// Core adapters rebuild their nested classes in clone(). The Beatmap constructor
+// only copies file data, so keep wrapper-level metadata separately.
+export function copyForConverter(data: IWrapBeatmap): IWrapBeatmap {
+   if ('clone' in data && typeof data.clone === 'function') {
+      const copy: IWrapBeatmap = data.clone();
+      copy.customData = deepCopy(data.customData);
+      return copy;
+   }
+   return deepCopy(data);
+}
 
 // A repeat can emit thousands of identical payloads. Check each transform once
 // without expanding the track, and leave unrelated lighting data alone.

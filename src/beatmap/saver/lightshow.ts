@@ -13,7 +13,8 @@ import { saveBeatmap, tag } from './_main.ts';
  * Without a target version, the wrapper's version is used. A different
  * supported target converts the wrapper by default. Set `forceConvert` to
  * `false` to reject a mismatch. Successful conversion and sorting mutate the wrapper.
- * A rejected cross-version save rolls back built-in conversion and sorting changes.
+ * Converting a shared wrapper also converts its difficulty. By default the save rejects
+ * unsupported custom events before conversion and rolls back failed conversion or sorting.
  *
  * @example
  * ```ts

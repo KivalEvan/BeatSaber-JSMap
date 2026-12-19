@@ -11,6 +11,7 @@ import {
    serializeV4Difficulty,
    serializeV4Lightshow,
    serializeV4RotationEvent,
+   toV1Beatmap,
    toV2Beatmap,
    toV3Beatmap,
    toV4Beatmap,
@@ -770,6 +771,7 @@ for (const version of ['4.0.0', '4.1.0'] as const) {
                      toV4Beatmap,
                      toV3Beatmap,
                      toV2Beatmap,
+                     toV1Beatmap,
                   ]
                ) {
                   const loaded = loadDifficulty(source, 4, {

@@ -137,7 +137,8 @@ export function saveBeatmap<
             isSupportedMajorVersion('difficulty', attribute.version)
          ) {
             const beatmap = attribute as InferBeatmapWrapper<'difficulty'>;
-            if (type === 'difficulty' && opt.validate.enabled) {
+            // A lightshow conversion also replaces the shared wrapper's difficulty events.
+            if (opt.validate.enabled) {
                checkCustomEvents(beatmap, ver, opt.validate.compatibility);
             }
             restore = captureConversion(beatmap, ver, opt.sort);
