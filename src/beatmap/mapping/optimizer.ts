@@ -7,7 +7,6 @@ import { optimizeInfo as optimizeV1Info } from '../schema/v1/optimize/info.ts';
 import { optimizeDifficulty as optimizeV2Difficulty } from '../schema/v2/optimize/difficulty.ts';
 import { optimizeInfo as optimizeV2Info } from '../schema/v2/optimize/info.ts';
 import { optimizeDifficulty as optimizeV3Difficulty } from '../schema/v3/optimize/difficulty.ts';
-import { optimizeLightshow as optimizeV3Lightshow } from '../schema/v3/optimize/lightshow.ts';
 import { optimizeDifficulty as optimizeV4Difficulty } from '../schema/v4/optimize/difficulty.ts';
 import { optimizeInfo as optimizeV4Info } from '../schema/v4/optimize/info.ts';
 import { optimizeLightshow as optimizeV4Lightshow } from '../schema/v4/optimize/lightshow.ts';
@@ -41,7 +40,6 @@ export const difficultyOptimizeMap: OptimizeMap<'difficulty'> = {
 
 /** Optimize function version map for schema beatmap lightshow. */
 export const lightshowOptimizeMap: OptimizeMap<'lightshow'> = {
-   3: optimizeV3Lightshow,
    4: optimizeV4Lightshow,
 } as const satisfies OptimizeMap<'lightshow'>;
 

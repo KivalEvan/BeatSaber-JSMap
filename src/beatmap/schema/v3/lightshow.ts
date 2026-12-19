@@ -70,7 +70,7 @@ export function serializeLightshow(data: IWrapBeatmap): ILightshow {
  */
 export function deserializeLightshow(
    data: ILightshow,
-   options?: InferBeatmapDeserializationOptions<'lightshow', 3>,
+   options?: InferBeatmapDeserializationOptions<'difficulty', 3>,
 ): IWrapBeatmap {
    const deserializationOptions: IDeserializationOptions = {
       customDataOwnership: options?.customDataOwnership ?? 'copy',

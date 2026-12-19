@@ -10,10 +10,8 @@ import { loadBeatmap, tag } from './_main.ts';
 
 /**
  * Load lightshow JSON into a normalized wrapper.
- * Without a target version, the loader uses the detected source version.
- * If the version is absent, it uses the format’s fallback version.
- * A different supported target converts the wrapper by default. Set
- * `forceConvert` to `false` to reject a mismatch.
+ * If the version is absent, the loader assumes v4. Schema validation still requires the
+ * version field. Use loadDifficulty for lighting embedded in a v3 difficulty.
  *
  * @example
  * ```ts

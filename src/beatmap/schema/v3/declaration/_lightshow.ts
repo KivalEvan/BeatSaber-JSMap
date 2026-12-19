@@ -17,9 +17,8 @@ export function LightshowSchema(): v.ObjectSchema<
    InferObjectEntries<ILightshow>,
    undefined
 > {
-   return entity<
-      InferObjectEntries<ILightshow>
-   >(() => '3.0.0', {
+   // This versionless model includes the translation and FX fields emitted by serializeLightshow.
+   return entity<InferObjectEntries<ILightshow>>(() => '3.3.0', {
       basicBeatmapEvents: field(v.optional(v.array(BasicEventSchema())), {
          version: '3.0.0',
       }),

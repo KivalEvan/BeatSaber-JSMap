@@ -9,7 +9,8 @@ import type {
 import { saveBeatmap, tag } from './_main.ts';
 
 /**
- * Serialize normalized lightshow to a versioned JSON object.
+ * Serialize a standalone v4 lightshow.
+ * Use saveDifficulty for lighting embedded in a v3 difficulty.
  * Without a target version, the wrapper's version is used. A different
  * supported target converts the wrapper by default. Set `forceConvert` to
  * `false` to reject a mismatch. Successful conversion and sorting mutate the wrapper.

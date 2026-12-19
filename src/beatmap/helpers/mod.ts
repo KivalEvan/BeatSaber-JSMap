@@ -10,4 +10,10 @@ export * from './rotation.ts';
 export * from './score.ts';
 export * from './sort.ts';
 export * from './timeProcessor.ts';
-export * from './version.ts';
+export {
+   compareVersion,
+   implicitVersion,
+   isSupportedMajorVersion,
+   parseMajorVersion,
+   retrieveVersion,
+} from './version.ts';

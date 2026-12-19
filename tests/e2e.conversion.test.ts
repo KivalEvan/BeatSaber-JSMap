@@ -3,6 +3,7 @@ import {
    assertEquals,
    assertExists,
    assertThrows,
+   convertBeatmap,
    loadDifficulty,
    loadLightshow,
    saveDifficulty,
@@ -274,9 +275,10 @@ for (
       const reloaded = loadDifficulty(intermediate, 3, { forceConvert: false });
       const returned = saveV4(loadDifficulty(intermediate, 4));
 
-      await t.step('conversion on load agrees with conversion on save for both files', () => {
+      await t.step('separately loaded files agree with conversion on save', () => {
          const converted = loadDifficulty(source, 3);
-         converted.lightshow = loadLightshow(lightshow, 3).lightshow;
+         converted.lightshow = convertBeatmap('difficulty', 3, loadLightshow(lightshow, 4), 4)
+            .lightshow;
          assertFixtureJson(
             throughJson(saveDifficulty(converted, 3, options)),
             intermediate,

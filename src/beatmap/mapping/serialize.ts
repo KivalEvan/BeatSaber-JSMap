@@ -12,7 +12,6 @@ import { serializeAudioData as serializeV2AudioData } from '../schema/v2/audioDa
 import { serializeDifficulty as serializeV2Difficulty } from '../schema/v2/difficulty.ts';
 import { serializeInfo as serializeV2Info } from '../schema/v2/info.ts';
 import { serializeDifficulty as serializeV3Difficulty } from '../schema/v3/difficulty.ts';
-import { serializeLightshow as serializeV3Lightshow } from '../schema/v3/lightshow.ts';
 import { serializeAudioData as serializeV4AudioData } from '../schema/v4/audioData.ts';
 import { serializeDifficulty as serializeV4Difficulty } from '../schema/v4/difficulty.ts';
 import { serializeInfo as serializeV4Info } from '../schema/v4/info.ts';
@@ -61,7 +60,6 @@ export const difficultySerializerMap: SerializerMap<'difficulty'> = {
 
 /** Serializer version map for beatmap lightshow. */
 export const lightshowSerializerMap: SerializerMap<'lightshow'> = {
-   3: { serialize: serializeV3Lightshow },
    4: { serialize: serializeV4Lightshow },
 };
 

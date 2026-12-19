@@ -20,8 +20,6 @@ export function implicitVersion(type: BeatmapFileType): Version {
       case 'info':
       case 'difficulty':
          return '2.0.0';
-      case 'lightshow':
-         return '3.0.0';
       default:
          return '4.0.0';
    }
@@ -46,6 +44,19 @@ export function retrieveVersion<T extends Record<string, any>>(
    if (hasOwn(json, '_version')) return json._version;
    if (hasOwn(json, 'version')) return json.version;
    return undefined;
+}
+
+/** @internal Detect formats without a version field before falling back to the implicit version. */
+export function detectVersion(type: BeatmapFileType, json: object): unknown {
+   const version = retrieveVersion(json);
+   if (version !== undefined) return version;
+   if (hasOwn(json, '_version') || hasOwn(json, 'version')) {
+      throw new TypeError(`Malformed ${type} beatmap version undefined: expected a version string`);
+   }
+   // Legacy Info has no version field. Its required keys identify the format.
+   if (type === 'info' && hasOwn(json, 'songName') && hasOwn(json, 'difficultyLevels')) {
+      return '1.0.0';
+   }
 }
 
 // matches `System.Version` grammar: two to four dot-separated unsigned decimal parts
@@ -88,11 +99,8 @@ export function parseMajorVersion(version: string): number | undefined {
 }
 
 /**
- * Check if the beatmap file type supports the given major schema version.
- *
- * Supported versions follow each file type's schema availability:
- * info supports v1/v2/v4, audio data supports v2/v4,
- * difficulty supports v1/v2/v3/v4, and lightshow supports v3/v4.
+ * Check whether a major version has a known schema.
+ * V3 lighting is embedded in a difficulty. Only v4 has built-in standalone file handlers.
  *
  * @param type Beatmap file type
  * @param major Major version number; must be an integer
@@ -118,7 +126,7 @@ export function isSupportedMajorVersion(
       case 'difficulty':
          return major >= 1 && major <= 4;
       case 'lightshow':
-         return major === 3 || major === 4;
+         return major === 4;
    }
 }
 

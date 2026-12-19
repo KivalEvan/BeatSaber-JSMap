@@ -12,7 +12,6 @@ import { deserializeAudioData as deserializeV2AudioData } from '../schema/v2/aud
 import { deserializeDifficulty as deserializeV2Difficulty } from '../schema/v2/difficulty.ts';
 import { deserializeInfo as deserializeV2Info } from '../schema/v2/info.ts';
 import { deserializeDifficulty as deserializeV3Difficulty } from '../schema/v3/difficulty.ts';
-import { deserializeLightshow as deserializeV3Lightshow } from '../schema/v3/lightshow.ts';
 import { deserializeAudioData as deserializeV4AudioData } from '../schema/v4/audioData.ts';
 import { deserializeDifficulty as deserializeV4Difficulty } from '../schema/v4/difficulty.ts';
 import { deserializeInfo as deserializeV4Info } from '../schema/v4/info.ts';
@@ -66,7 +65,6 @@ export const difficultyDeserializerMap: DeserializerMap<'difficulty'> = {
 
 /** Deserializer version map for beatmap lightshow. */
 export const lightshowDeserializerMap: DeserializerMap<'lightshow'> = {
-   3: { deserialize: deserializeV3Lightshow },
    4: { deserialize: deserializeV4Lightshow },
 };
 

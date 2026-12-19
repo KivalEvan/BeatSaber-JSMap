@@ -10,16 +10,15 @@ import type {
 } from '../schema/shared/types/infer.ts';
 import type { BeatmapFileType } from '../schema/shared/types/schema.ts';
 import {
+   detectVersion,
    implicitVersion,
    isSupportedMajorVersion,
    parseMajorVersion,
-   retrieveVersion,
 } from '../helpers/version.ts';
 import { convertBeatmap } from '../mapping/converter.ts';
 import { deserializeBeatmap } from '../mapping/deserialize.ts';
 import { validateJSON } from '../mapping/validator.ts';
 import { isRecord, jsonTypeName } from '../../utils/misc/json.ts';
-import { hasOwn } from '../../utils/misc/_hasOwn.ts';
 
 export function tag(name: string): string[] {
    return ['loader', name];
@@ -90,25 +89,15 @@ export function loadBeatmap<
       assertJSONObject(type, `Invalid output from preprocess function #${i + 1}`, serial);
    });
 
-   const jsonVersion = retrieveVersion(serial);
+   const jsonVersion = detectVersion(type, serial);
    let jsonVer: TVersion;
    if (jsonVersion === undefined) {
-      if (hasOwn(serial, '_version') || hasOwn(serial, 'version')) {
-         throw new TypeError(
-            `Malformed ${type} beatmap version undefined: expected a version string`,
-         );
-      }
-      if (type === 'info' && hasOwn(serial, 'songName') && hasOwn(serial, 'difficultyLevels')) {
-         // Legacy Info has no version field; its required keys identify the format.
-         jsonVer = 1 as TVersion;
-      } else {
-         jsonVer = +implicitVersion(type).at(0)! as TVersion;
-         logger?.tWarn(
-            tag('loadBeatmap'),
-            'Could not identify beatmap version from JSON, assume implicit version',
-            jsonVer,
-         );
-      }
+      jsonVer = +implicitVersion(type).at(0)! as TVersion;
+      logger?.tWarn(
+         tag('loadBeatmap'),
+         'Could not identify beatmap version from JSON, assume implicit version',
+         jsonVer,
+      );
    } else if (jsonVersion === null) {
       throw new TypeError(
          `Malformed ${type} beatmap version null: expected a version string`,

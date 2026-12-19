@@ -109,6 +109,7 @@ export function saveBeatmap<
          ver,
       );
    }
+   // Reject unavailable standalone output before converting or sorting the shared wrapper.
    if (!isSupportedMajorVersion(type, ver)) {
       throw new Error(
          `Unsupported ${type} beatmap version ${ver}, prevented from saving.`,

@@ -70,7 +70,7 @@ export const beatmapConvertMap: ConverterMap<'difficulty' | 'lightshow'> = {
  * @param type The beatmap file type.
  * @param targetVersion The new map format to convert the beatmap file into.
  * @param data The wrapper contents of the beatmap file.
- * @param sourceVersion The original map format. Lightshow sources include lighting embedded in v1/v2 difficulties.
+ * @param sourceVersion The original map format. Lightshow sources include lighting embedded in v1–v3 difficulties.
  * @returns The converted wrapper contents of the beatmap file.
  */
 export function convertBeatmap<

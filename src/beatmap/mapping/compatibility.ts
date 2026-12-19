@@ -7,7 +7,6 @@ import { compatAudioData as compatV2AudioData } from '../schema/v2/compat/audioD
 import { compatDifficulty as compatV2Difficulty } from '../schema/v2/compat/difficulty.ts';
 import { compatInfo as compatV2Info } from '../schema/v2/compat/info.ts';
 import { compatDifficulty as compatV3Difficulty } from '../schema/v3/compat/difficulty.ts';
-import { compatLightshow as compatV3Lightshow } from '../schema/v3/compat/lightshow.ts';
 import { compatAudioData as compatV4AudioData } from '../schema/v4/compat/audioData.ts';
 import { compatDifficulty as compatV4Difficulty } from '../schema/v4/compat/difficulty.ts';
 import { compatInfo as compatV4Info } from '../schema/v4/compat/info.ts';
@@ -52,7 +51,6 @@ export const difficultyCompatibilityMap: CompatibilityMap<'difficulty'> = {
 
 /** Compatibility function version map for beatmap lightshow. */
 export const lightshowCompatibilityMap: CompatibilityMap<'lightshow'> = {
-   3: compatV3Lightshow,
    4: compatV4Lightshow,
 } as const satisfies CompatibilityMap<'lightshow'>;
 
@@ -100,6 +98,11 @@ export function compatibilityCheck<
       `Performing compatibility checks for ${type} with version ${version}`,
    );
 
+   // Both file types convert the same wrapper and can consume its custom events.
+   if ((type === 'difficulty' || type === 'lightshow') && data.version !== version) {
+      checkCustomEvents(data as InferBeatmapWrapper<'difficulty'>, version, opt);
+   }
+
    switch (type) {
       case 'info': {
          const compatFn = infoCompatibilityMap[version as InferBeatmapVersion<'info'>];
@@ -115,7 +118,6 @@ export function compatibilityCheck<
          const beatmap = data as InferBeatmapWrapper<'difficulty'>;
          if (beatmap.version === target) return compatFn(beatmap, opt);
 
-         checkCustomEvents(beatmap, target, opt);
          const source = beatmap.version as InferBeatmapVersion<'difficulty'>;
          // Replacements may need the whole wrapper, including unrelated lighting.
          const builtIn = isSupportedMajorVersion('difficulty', source) &&
@@ -126,11 +128,8 @@ export function compatibilityCheck<
          return compatFn(converted, opt);
       }
       case 'lightshow': {
-         const target = version as InferBeatmapVersion<'lightshow'>;
-         const check = lightshowCompatibilityMap[target];
-         const beatmap = data as InferBeatmapWrapper<'lightshow'>;
-         if (beatmap.version !== target) checkCustomEvents(beatmap, target, opt);
-         return check(beatmap, opt);
+         const compatFn = lightshowCompatibilityMap[version as InferBeatmapVersion<'lightshow'>];
+         return compatFn(data as InferBeatmapWrapper<'lightshow'>, opt);
       }
       default: {
          logger?.tWarn(tag(type), `No compatibility map found. Skipping compatibility checks.`);

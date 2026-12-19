@@ -31,6 +31,25 @@ import {
 const badAppleDirectory = './tests/resources/examples/Bad Apple!!';
 const angelVoicesDirectory = './tests/resources/examples/Angel Voices';
 
+Deno.test('Standalone lighting defaults to v4 while v3 lighting stays in the difficulty', () => {
+   const standalone = loadLightshow({
+      basicEvents: [{ b: 2, i: 0 }],
+      basicEventsData: [{ t: 1, i: 1 }],
+   });
+   assertEquals(standalone.version, 4);
+   assertEquals(standalone.lightshow.basicEvents[0].time, 2);
+
+   const lights = { basicBeatmapEvents: [{ b: 2, et: 1, i: 1 }] };
+   const map = loadDifficulty({ version: '3.3.0', ...lights });
+   assertEquals(map.lightshow.basicEvents[0].time, 2);
+   assertThrows(
+      () => loadLightshow({ version: '3.3.0', ...lights }),
+      Error,
+      'Unsupported lightshow beatmap version "3.3.0"',
+   );
+   assertThrows(() => saveLightshow(map), Error, 'lightshow beatmap version 3');
+});
+
 Deno.test('E2E: Bad Apple!! preserves v3 gameplay, lighting, and Chroma data', async (t) => {
    const info = await readInfoFile('Info.dat', 2, {
       directory: badAppleDirectory,

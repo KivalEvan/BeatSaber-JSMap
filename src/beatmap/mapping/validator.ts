@@ -8,7 +8,6 @@ import { DifficultySchema as V2DifficultySchema } from '../schema/v2/declaration
 import { InfoSchema as V4InfoSchema } from '../schema/v4/declaration/_info.ts';
 import { DifficultySchema as V3DifficultySchema } from '../schema/v3/declaration/_difficulty.ts';
 import { DifficultySchema as V4DifficultySchema } from '../schema/v4/declaration/_difficulty.ts';
-import { LightshowSchema as V3LightshowSchema } from '../schema/v3/declaration/_lightshow.ts';
 import { LightshowSchema as V4LightshowSchema } from '../schema/v4/declaration/_lightshow.ts';
 import type { ISchemaCheckOptions } from './types/schema.ts';
 import type { BeatmapFileType } from '../schema/shared/types/schema.ts';
@@ -47,7 +46,6 @@ export const difficultyCheckMap: CheckMap<'difficulty'> = {
 
 /** Data check version map for schema beatmap lightshow. */
 export const lightshowCheckMap: CheckMap<'lightshow'> = {
-   3: V3LightshowSchema,
    4: V4LightshowSchema,
 } as const satisfies CheckMap<'lightshow'>;
 
