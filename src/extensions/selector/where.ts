@@ -39,37 +39,65 @@ export function where<T extends Record<string, any>, U extends DeepPartial<T>>(
    objects: T[],
    filter: IFilter<U> = {},
 ): T[] {
-   return objects
-      .filter((o) => {
-         let result = false;
-         for (const k in filter.include) {
-            const key = k as keyof T;
-            const value = filter.include[k];
-            if (Array.isArray(value)) {
-               result = value.some((p) => compareValue(p, o[key]));
-            } else {
-               result = compareValue(value, o[key]);
-            }
-            if (result) {
-               break;
-            }
-         }
-         return result;
-      })
-      .filter((o) => {
-         let result = false;
-         for (const k in filter.exclude) {
-            const key = k as keyof T;
-            const value = filter.exclude[k];
-            if (Array.isArray(value)) {
-               result = value.some((p) => compareValue(p, o[key]));
-            } else {
-               result = compareValue(value, o[key]);
-            }
-            if (result) {
-               break;
-            }
-         }
-         return !result;
+   function include(o: T): boolean {
+      for (const k in filter.include) {
+         const key = k as keyof T;
+         const value = filter.include[k];
+         const match = Array.isArray(value)
+            ? value.some((p) => compareValue(p, o[key]))
+            : compareValue(value, o[key]);
+         if (match) return true;
+      }
+      return false;
+   }
+
+   function keep(o: T): boolean {
+      for (const k in filter.exclude) {
+         const key = k as keyof T;
+         const value = filter.exclude[k];
+         const match = Array.isArray(value)
+            ? value.some((p) => compareValue(p, o[key]))
+            : compareValue(value, o[key]);
+         if (match) return false;
+      }
+      return true;
+   }
+
+   const select = objects.filter;
+   if (select !== Array.prototype.filter || !Array.isArray(objects)) {
+      return Reflect.apply(select, objects, [include]).filter(keep);
+   }
+
+   // Match filter's read order. A proxy can supply a constructor without an own property.
+   const length = Math.trunc(objects.length);
+   const constructor = objects.constructor;
+   if (constructor !== Array && constructor !== undefined) {
+      // Let filter handle Symbol.species. A fresh target avoids extra descriptor
+      // checks on the caller's proxy while forwarding sparse array lookups.
+      const source = new Proxy([], {
+         has: (_, key) => key in objects,
+         get(_, key) {
+            if (key === 'length') return length;
+            if (key === 'constructor') return constructor;
+            return Reflect.get(objects, key);
+         },
       });
+      return Reflect.apply(select, source, [include]).filter(keep);
+   }
+
+   const included: T[] = [];
+   for (let i = 0; i < length; i++) {
+      if (!(i in objects)) continue;
+      const o = objects[i];
+      if (include(o)) included.push(o);
+   }
+
+   // Finish every inclusion check before reading exclusions.
+   let count = 0;
+   for (let i = 0; i < included.length; i++) {
+      const o = included[i];
+      if (keep(o)) included[count++] = o;
+   }
+   included.length = count;
+   return included;
 }

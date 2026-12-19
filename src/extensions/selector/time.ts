@@ -16,9 +16,22 @@ export function at<T extends Pick<IWrapBaseObject, 'time'>>(
 ): T[] {
    timeProc = timeProc ?? settings.timeProcessor;
    if (Array.isArray(times)) {
-      return objects.filter((o) =>
-         times.some((time) => timeProc ? timeProc.adjustTime(o.time) === time : o.time === time)
-      );
+      if (timeProc) {
+         return objects.filter((o) => times.some((time) => timeProc.adjustTime(o.time) === time));
+      }
+      return objects.filter((o) => {
+         const some = times.some;
+         if (some !== Array.prototype.some) {
+            return Reflect.apply(some, times, [(time: number) => o.time === time]);
+         }
+         // Match some's initial length, holes and read order, including stateful time getters.
+         for (let i = 0, len = times.length; i < len; i++) {
+            if (!(i in times)) continue;
+            const time = times[i];
+            if (o.time === time) return true;
+         }
+         return false;
+      });
    }
    return objects.filter((o) =>
       timeProc ? timeProc.adjustTime(o.time) === times : o.time === times

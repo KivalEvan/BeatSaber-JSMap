@@ -76,3 +76,25 @@ Deno.test('Nested selector comparisons distinguish null from objects', () => {
    assertEquals(where(objects, { include: withNull }), [withNull]);
    assertEquals(where(objects, { include: withObject, exclude: withNull }), [withObject]);
 });
+
+Deno.test('Selection reads a proxied array constructor once and respects its result type', () => {
+   class Events extends Array<{ time: number }> {}
+   for (const constructor of [Array, Events]) {
+      const reads: PropertyKey[] = [];
+      const objects = new Proxy([{ time: 1 }, { time: 2 }], {
+         get(target, key, receiver) {
+            if (key === 'length' || key === 'constructor') reads.push(key);
+            if (key === 'constructor') return constructor;
+            return Reflect.get(target, key, receiver);
+         },
+         getOwnPropertyDescriptor(target, key) {
+            reads.push(key);
+            return Reflect.getOwnPropertyDescriptor(target, key);
+         },
+      });
+      const selected = where(objects, { include: { time: 1 } });
+      assertEquals(reads, ['length', 'constructor']);
+      assert(selected.constructor === constructor);
+      assert(selected.length === 1 && selected[0] === objects[0]);
+   }
+});

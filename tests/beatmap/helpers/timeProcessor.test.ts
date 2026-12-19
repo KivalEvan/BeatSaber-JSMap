@@ -206,6 +206,18 @@ Deno.test('Time Processor base BPM and offset changes refresh legacy beat conver
    assertAlmostEquals(bpm.toJsonTime(15), 12, EPSILON);
 });
 
+Deno.test('Time Processor refreshes timing through a transparent proxy', () => {
+   const target = new TimeProcessor(120, [{ b: 4, m: 240 }]);
+   const bpm = new Proxy(target, {});
+   assertEquals(bpm.getBpmAtTime(5), 240);
+   assertAlmostEquals(bpm.toRealTime(8), 3, EPSILON);
+   bpm.bpm = 240;
+   assertAlmostEquals(target.toRealTime(8), 2, EPSILON);
+   target.bpm = 60;
+   assertAlmostEquals(bpm.toRealTime(8), 5, EPSILON);
+   assertEquals(structuredClone(target), JSON.parse(JSON.stringify(bpm)));
+});
+
 Deno.test('Time Processor adjust beat time', () => {
    const bpm = new TimeProcessor(
       120,

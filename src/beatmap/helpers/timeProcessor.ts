@@ -12,6 +12,10 @@ function tag(name: string): string[] {
    return ['helpers', 'timeProcessor', name];
 }
 
+// Symbol keys keep timing caches out of JSON and allow transparent proxies to forward reads.
+const PREPARED_BPM = Symbol('TimeProcessor.preparedBpm');
+const DERIVED_SCALES = Symbol('TimeProcessor.derivedScales');
+
 function legacyChangeTime(
    time: number,
    previous: IBPMChangeTime | undefined,
@@ -44,8 +48,8 @@ export class TimeProcessor {
    private _bpmChange: IBPMChangeTime[];
    private _timeScale: IBPMTimeScale[];
    private _offset: number;
-   #preparedBpm: number;
-   #derivedScales?: WeakMap<IBPMTimeScale, { scale: number; usesBaseBpm: boolean }>;
+   private [PREPARED_BPM]: number;
+   private [DERIVED_SCALES]?: WeakMap<IBPMTimeScale, { scale: number; usesBaseBpm: boolean }>;
 
    constructor(
       bpm: number,
@@ -62,7 +66,7 @@ export class TimeProcessor {
       const logger = getLogger();
 
       this.bpm = bpm;
-      this.#preparedBpm = bpm;
+      this[PREPARED_BPM] = bpm;
       this._offset = offset / 1000;
       this._timeScale = this.getTimeScale(
          bpmChange.filter(
@@ -148,10 +152,16 @@ export class TimeProcessor {
    // Keep bpm a public field. Recalculate only when its value or the legacy offset changes.
    private refreshTiming(offset = this._offset): void {
       const bpm = this.bpm;
-      const bpmChanged = !Object.is(bpm, this.#preparedBpm);
+      const bpmChanged = !Object.is(bpm, this[PREPARED_BPM]);
       if (!bpmChanged && Object.is(offset, this._offset)) return;
 
       if (bpmChanged) this.refreshScales(bpm);
+      this.refreshChanges(bpm, offset);
+      this[PREPARED_BPM] = bpm;
+      this._offset = offset;
+   }
+
+   private refreshChanges(bpm: number, offset: number): void {
       for (let i = 0; i < this._bpmChange.length; i++) {
          const change = this._bpmChange[i];
          const newTime = legacyChangeTime(change.time, this._bpmChange[i - 1], bpm, offset);
@@ -159,31 +169,30 @@ export class TimeProcessor {
          if (Object.isFrozen(this._bpmChange)) this._bpmChange = this._bpmChange.slice();
          this._bpmChange[i] = { ...change, newTime };
       }
-      this.#preparedBpm = bpm;
-      this._offset = offset;
    }
 
    private refreshScales(bpm: number): void {
-      if (!this.#derivedScales || !this._timeScale.length) return;
+      const derivedScales = this[DERIVED_SCALES];
+      if (!derivedScales || !this._timeScale.length) return;
       if (Object.isFrozen(this._timeScale)) this._timeScale = this._timeScale.slice();
       const replacements = new Map<IBPMTimeScale, IBPMTimeScale>();
       for (let i = 0; i < this._timeScale.length; i++) {
          const event = this._timeScale[i];
-         const derived = this.#derivedScales.get(event);
+         const derived = derivedScales.get(event);
          if (!derived) continue;
          if (event.scale !== undefined && !Object.is(event.scale, derived.scale)) {
             // A caller explicitly edited this live scale.
-            this.#derivedScales.delete(event);
+            derivedScales.delete(event);
             continue;
          }
          let next = replacements.get(event);
          if (!next) {
-            const usesBaseBpm = derived.usesBaseBpm && event.bpm === this.#preparedBpm;
+            const usesBaseBpm = derived.usesBaseBpm && event.bpm === this[PREPARED_BPM];
             const eventBpm = usesBaseBpm ? bpm : event.bpm;
             const scale = usesBaseBpm ? 1 : bpm / eventBpm;
             // Other processors may still be using the original row.
             next = { ...event, bpm: eventBpm, scale };
-            this.#derivedScales.set(next, { scale, usesBaseBpm });
+            derivedScales.set(next, { scale, usesBaseBpm });
             replacements.set(event, next);
          }
          this._timeScale[i] = next;
@@ -252,8 +261,8 @@ export class TimeProcessor {
             const time = hasBpm ? el.time : el.b || 0;
             const scale = usesBaseBpm ? 1 : this.bpm / bpm;
             const event = { time, bpm, scale };
-            this.#derivedScales ??= new WeakMap();
-            this.#derivedScales.set(event, { scale, usesBaseBpm });
+            this[DERIVED_SCALES] ??= new WeakMap();
+            this[DERIVED_SCALES].set(event, { scale, usesBaseBpm });
             return event;
          });
    }
